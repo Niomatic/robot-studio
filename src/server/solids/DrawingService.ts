@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { boresOf, unmatched } from '@core/drawing/bores';
+import { unmatched } from '@core/drawing/bores';
+import { conventionalThreads, designTolerances, drawingBores } from '@core/drawing/featureThreads';
 import { marksDxf } from '@core/drawing/dxf';
 import { notFlat, outlineDxf, outlineSvg } from '@core/drawing/outline';
 import { sheetPdf } from '@core/drawing/pdf';
@@ -11,6 +12,7 @@ import { nearestCircle, nearestSnap, snapPoints } from '@core/drawing/snap';
 import { sheetSvg } from '@core/drawing/svg';
 import type { DrawingGeometry, Sheet, ViewRequest } from '@core/drawing/types';
 import { extent, mainFrame, sectionAt, viewRequests } from '@core/drawing/views';
+import { manufacturingProcesses, outlineUnavailable } from '@core/makingProcesses';
 import type { FeatureRef, FeatureTolerance, ModuleDef, Vec2, Vec3 } from '@core/types';
 import type { KernelApi } from '../kernel/Kernel';
 import type { ProjectStore } from '../store';
@@ -69,11 +71,17 @@ export class DrawingService {
   }
 
   private measure(def: ModuleDef & { solid: NonNullable<ModuleDef['solid']> }, views: ViewRequest[]): Promise<DrawingGeometry> {
-    const key = JSON.stringify([def.solid.features, views]);
+    // The shop drawing uses a conventional, dimensioned thread. A cutting outline is always an exact section.
+    const original = def.solid.features;
+    const features = views.some((v) => v.id === 'outline') ? original : conventionalThreads(original);
+    const key = JSON.stringify([original, views]);
     let known = this.measured.get(key);
     if (!known) {
       if (this.measured.size >= KEPT) this.measured.clear();
-      known = this.kernel.drawing(def.solid.features, this.solids.assetsFor(def.solid.features), views);
+      const assets = this.solids.assetsFor(original);
+      known = this.kernel.drawing(features, assets, views);
+      // A later feature can explicitly depend on a helical edge.
+      if (features !== original) known = known.catch(() => this.kernel.drawing(original, assets, views));
       this.measured.set(key, known);
       known.catch(() => this.measured.delete(key));
     }
@@ -86,7 +94,8 @@ export class DrawingService {
     const { derived, topology } = await this.solids.geometry(moduleId);
     const frame = mainFrame(derived.bounds, topology);
     const projection = this.store.project.projection ?? 'first';
-    const views = viewRequests(frame, projection, sectionAt(frame, derived.bounds, topology, def.manufacturing?.tolerances));
+    const tolerances = designTolerances(def);
+    const views = viewRequests(frame, projection, sectionAt(frame, derived.bounds, topology, tolerances));
     return composeDrawing({
       def,
       bounds: derived.bounds,
@@ -180,10 +189,10 @@ export class DrawingService {
 
   /** The feature tolerances of a part that find nothing on its solid to apply to. */
   async strayTolerances(def: ModuleDef): Promise<FeatureTolerance[]> {
-    const tolerances = def.manufacturing?.tolerances;
-    if (!tolerances?.length || !def.solid) return [];
+    const tolerances = designTolerances(def);
+    if (!tolerances.length || !def.solid) return [];
     const { cylinders } = await this.measure(def as ModuleDef & { solid: NonNullable<ModuleDef['solid']> }, []);
-    return unmatched(boresOf(cylinders), tolerances);
+    return unmatched(drawingBores(cylinders, def.solid.features), tolerances);
   }
 
   /** The holes and shafts the steps of a part's route name that its solid does not have: each with its step, counted from 1. */
@@ -191,7 +200,7 @@ export class DrawingService {
     const named = (def.manufacturing?.steps ?? []).flatMap((s, i) => (s.on ?? []).map((ref) => ({ step: i + 1, ref })));
     if (!named.length || !def.solid) return [];
     const { cylinders } = await this.measure(def as ModuleDef & { solid: NonNullable<ModuleDef['solid']> }, []);
-    const stray = new Set(unmatched(boresOf(cylinders), named.map((n) => n.ref)));
+    const stray = new Set(unmatched(drawingBores(cylinders, def.solid.features), named.map((n) => n.ref)));
     return named.filter((n) => stray.has(n.ref));
   }
 
@@ -212,22 +221,26 @@ export class DrawingService {
 
   /**
    * Writes the outline a flat part is cut by, as DXF or SVG at 1 : 1: the section half-way through
-   * its thickness. A part that is more than its outline (a step, a chamfer) is still
-   * written, with a warning that says what the outline leaves out.
+   * its thickness. A non-sheet solid may be sectioned with a warning about the geometry left out.
    */
   async outline(moduleId: string, file?: string, format: 'dxf' | 'svg' = 'dxf'): Promise<{ module: string; path: string; bytes: number; thickness_mm: number; outlines: number; warning?: string }> {
     const def = this.solid(moduleId);
+    const unavailable = outlineUnavailable(def.manufacturing);
+    if (unavailable) throw new Error(`${def.name}: ${unavailable}`);
     const { derived, topology } = await this.solids.geometry(moduleId);
     // A sheet part is cut across its thinnest side, whichever way its holes run.
     const frame = mainFrame(derived.bounds);
     const span = extent(derived.bounds, frame.w);
+    const why = notFlat(topology, frame.w, span);
+    const processes = manufacturingProcesses(def.manufacturing);
+    if (why && (processes.includes('laser-cut') || processes.includes('sheet-metal')))
+      throw new Error(`${def.name} needs a flat sheet profile for its cutting outline: ${why}.`);
     const { views } = await this.measure(def, [{ id: 'outline', out: frame.w, right: frame.u, hidden: false, cutAt: (span[0] + span[1]) / 2 }]);
     const loops = views[0].cut ?? [];
     if (views[0].error || !loops.length) throw new Error(`No outline could be cut from ${def.name}: ${views[0].error ?? 'the plane half-way through it met no material'}.`);
     const text = format === 'svg' ? outlineSvg(loops) : outlineDxf(loops);
     const path = file ?? join(this.solids.exportsDir, `${slug(def.name)}-outline.${format}`);
     writeFileSync(path, text);
-    const why = notFlat(topology, frame.w, span);
     return { module: moduleId, path, bytes: Buffer.byteLength(text), thickness_mm: Math.round((span[1] - span[0]) * 1000) / 1000, outlines: loops.length, ...(why ? { warning: `${def.name} is not only its outline: ${why}. The file holds the section half-way through its ${Math.round((span[1] - span[0]) * 100) / 100} mm.` } : {}) };
   }
 }

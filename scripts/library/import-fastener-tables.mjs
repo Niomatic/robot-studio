@@ -401,10 +401,13 @@ for (const family of FAMILIES) {
 
 // Threads: the coarse pitch, and the clearance holes of ISO 273.
 const threads = {};
+// ISO 273:1979, section 2. The upstream CSV rounds these medium and coarse series up.
+const iso273Corrections = { M12: [13, 13.5, 14.5], M14: [15, 15.5, 16.5], M16: [17, 17.5, 18.5] };
 for (const key of THREADS) {
   const P = bd.hex_nut_parameters.pitch.get(key), other = fs.ISO4032def.get(key, 'P');
   if (other !== undefined && other !== P) disagreements.push({ family: 'thread', key, name: 'P', taken: P, from: BD, other, otherFrom: FS });
-  threads[key] = [P, bd.clearance_hole_sizes.get(key, 'Close') ?? null, bd.clearance_hole_sizes.get(key, 'Normal') ?? null, bd.clearance_hole_sizes.get(key, 'Loose') ?? null];
+  const clearance = iso273Corrections[key] ?? ['Close', 'Normal', 'Loose'].map(series => bd.clearance_hole_sizes.get(key, series) ?? null);
+  threads[key] = [P, ...clearance];
 }
 
 // ───────────────────────────── writing ─────────────────────────────

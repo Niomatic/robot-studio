@@ -4,6 +4,7 @@ import { groupOf } from '@core/groups';
 import { makeLookup } from '@core/project';
 import { dispatch, redo, undo, useApp } from '@/state/store';
 import { openViewSelector } from '@/features/robot/cube/ViewSelector';
+import { cancelPartPlacement } from '@/features/robot/fromParts';
 import { openRobotMenu } from '@/features/robot/RobotMenu';
 import { chordOf, robotKey, type RobotAction } from './keymap';
 import { openKeys } from './KeysSheet';
@@ -20,6 +21,10 @@ const pressable = (t: EventTarget | null) => t instanceof HTMLElement && !!t.clo
  * alone — in control mode. Returns whether the key was one of them; the window's own keys handle the rest.
  */
 export function runRobotKey(e: KeyboardEvent): boolean {
+  if (e.key === 'Escape' && cancelPartPlacement()) {
+    e.preventDefault();
+    return true;
+  }
   const s = useApp.getState();
   // Until the project has come there is nothing to act on.
   const act = s.project ? robotKey(chordOf(e), s.workspace) : null;

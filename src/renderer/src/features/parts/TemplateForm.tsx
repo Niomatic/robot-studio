@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import { TEMPLATES, TEMPLATE_MATERIALS, type PartTemplate } from '@core/templates';
+import { TEMPLATE_MATERIALS, type PartTemplate } from '@core/templates';
 import { PROCESS_LABEL, type ManufacturingProcess } from '@core/types';
 import { NumberField } from '@/ui/NumberField';
 import { ProcessIcon } from './ProcessGraphic';
-import { TemplateIcon } from './TemplateIcon';
+import { StartingShapePicker } from './StartingShapePicker';
 
 /** What the user has chosen for the part being designed. */
 export interface Design {
@@ -21,27 +21,26 @@ interface TemplateFormProps {
   /** Id of the custom module being edited, if any. */
   editing: string | null;
   error: string | null;
+  showProcess?: boolean;
   onChange(patch: Partial<Design>): void;
   onPickTemplate(id: string): void;
 }
 
 /** Template picker and the parameters of the chosen template. */
-export function TemplateForm({ design, template, editing, error, onChange, onPickTemplate }: TemplateFormProps) {
+export function TemplateForm({ design, template, editing, error, showProcess = true, onChange, onPickTemplate }: TemplateFormProps) {
   const fieldId = useId();
   const [shapesOpen, setShapesOpen] = useState(!editing);
-  const usual = TEMPLATE_MATERIALS.find((m) => m.id === design.material)?.process ?? 'other';
+  const usual = template.recommendedProcess ?? TEMPLATE_MATERIALS.find((m) => m.id === design.material)?.process ?? 'other';
+  const defaultLabel = template.recommendedProcess ? 'Template default' : 'Material default';
   const process = design.process || usual;
   return (
     <>
       <details className="parts-form-section parts-shapes" open={shapesOpen} onToggle={(event) => setShapesOpen(event.currentTarget.open)}>
         <summary className="parts-form-title"><span>Starting shape</span><span>{template.name}</span></summary>
-        <div className="parts-template-grid">
-          {TEMPLATES.map((t) => (
-            <button type="button" key={t.id} className={`parts-template ${t.id === design.templateId ? 'active' : ''}`} disabled={!!editing} aria-pressed={t.id === design.templateId} title={editing ? 'Start a new design to use another template' : t.description} onClick={() => { onPickTemplate(t.id); setShapesOpen(false); }}>
-              <TemplateIcon templateId={t.id} /><span>{t.name}</span>
-            </button>
-          ))}
-        </div>
+        {!editing && shapesOpen && <StartingShapePicker selectedId={design.templateId} onSelect={(id) => {
+          if (id !== design.templateId) onPickTemplate(id);
+          setShapesOpen(false);
+        }} />}
         <p className="parts-form-description">{template.description}</p>
       </details>
 
@@ -63,7 +62,7 @@ export function TemplateForm({ design, template, editing, error, onChange, onPic
         </div>
       </section>
 
-      <section className="parts-form-section" aria-labelledby={`${fieldId}-process`}>
+      {showProcess && <section className="parts-form-section" aria-labelledby={`${fieldId}-process`}>
         <h2 className="parts-form-title" id={`${fieldId}-process`}>How it is made</h2>
         <div className="parts-process-picker" role="group" aria-labelledby={`${fieldId}-process`}>
           {(Object.keys(PROCESS_LABEL) as ManufacturingProcess[]).map((p) => (
@@ -73,11 +72,11 @@ export function TemplateForm({ design, template, editing, error, onChange, onPic
           ))}
         </div>
         <div className="parts-process-default">
-          {design.process === '' ? <span>Material default · {PROCESS_LABEL[usual]}</span> : (
-            <button type="button" className="parts-text-button" onClick={() => onChange({ process: '' })}>Use material default · {PROCESS_LABEL[usual]}</button>
+          {design.process === '' ? <span>{defaultLabel} · {PROCESS_LABEL[usual]}</span> : (
+            <button type="button" className="parts-text-button" onClick={() => onChange({ process: '' })}>Use {defaultLabel.toLowerCase()} · {PROCESS_LABEL[usual]}</button>
           )}
         </div>
-      </section>
+      </section>}
 
       <section className="parts-form-section" aria-labelledby={`${fieldId}-dimensions`}>
         <h2 className="parts-form-title" id={`${fieldId}-dimensions`}>Dimensions</h2>

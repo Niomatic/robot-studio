@@ -26,6 +26,15 @@ Threads are the first and second choice of ISO 261 from M1.6 to M24 (M1.6, M2, M
 M3.5, M4, M5, M6, M8, M10, M12, M14, M16, M18, M20, M22, M24) — each family in the sizes
 its standard has.
 
+The Part editor and `list_hole_presets` share the clearance diameters in this package.
+M12, M14 and M16 use the medium and coarse values from section 2 of
+[ISO 273:1979](https://www.iso.org/standard/4183.html).
+The cutting-tap drills follow Tables 1 and 2 of [ISO 2306](https://www.iso.org/standard/7135.html).
+Socket cap recesses use series 1 of [DIN 974-1](https://www.dinmedia.de/en/standard/din-974-1/103701730)
+with the recommended flush depth for an ISO 4762 head without a washer.
+The 90° recess for an ISO 10642 screw follows form F, Table 3 of
+[DIN 74](https://www.dinmedia.de/de/norm/din-74/312308391).
+
 ## A family
 
 | Field | What it says |
@@ -125,8 +134,8 @@ exist for some (ISO 4017:2022, ISO 10642:2019) and were not read.
 **What the third reading does not cover is a transcription's alone:** ISO 4762 head and
 socket dimensions of eight sizes (the two transcriptions agree on them); ISO 4017 M3.5;
 ISO 4032 / 4035 M1.6, M2.5, M3.5, M14, M18, M22; rings above 150 mm; the nominal lengths of
-ISO 8734; the thread table (pitch and ISO 273 holes, bd_warehouse — the washer tables
-agree with its fine holes for every size).
+ISO 8734; the coarse pitch in the thread table. Its clearance hole series were checked
+against the ISO 273 table in [SIST EN 20273](https://cdn.standards.iteh.ai/samples/8249/1499a931691544b1935937354a5b8a41/SIST-EN-20273-1996.pdf).
 
 ## Not in the library
 

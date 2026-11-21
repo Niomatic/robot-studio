@@ -1,11 +1,13 @@
-import { CodeXml } from 'lucide-react';
+import { CodeXml, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { addModule } from '@/features/add/addModule';
 import { useApp } from '@/state/store';
+import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { CodeEditor } from './editor/CodeEditor';
 import { useBuildMarkers } from './editor/useBuildMarkers';
 import { useSourceModels } from './editor/useSourceModels';
-import { place } from './ide/actions';
+import { GitWindow } from './git/GitWindow';
+import { place, runAction } from './ide/actions';
 import { Breadcrumbs } from './ide/Breadcrumbs';
 import { useCode } from './ide/codeStore';
 import { filesOf, useControllers } from './ide/controllers';
@@ -56,17 +58,21 @@ function NoControllers() {
 export function FirmwareView() {
   const controllers = useControllers();
   const project = useApp((s) => s.project)!;
+  const filePath = useApp((s) => s.filePath);
   const active = useCode((s) => s.active);
+  const gitOpen = useCode((s) => s.open.left === 'git');
   const authors = useCode((s) => s.authors);
   const saver = useDebouncedSave();
   const root = useRef<HTMLDivElement>(null);
   const markers = useMarkers();
   const [picking, setPicking] = useState(false);
+  const [gitHost, setGitHost] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     place.saver = saver;
     return () => { if (place.saver === saver) place.saver = null; };
   }, [saver]);
+  useEffect(() => { saver.forget(); }, [saver, project.id]);
   useSourceModels(saver);
   useBuildMarkers();
   usePlaceKeys(root);
@@ -89,31 +95,42 @@ export function FirmwareView() {
     useApp.getState().openCode(null);
   }, [codeTarget]);
 
-  if (!controllers.length) return <NoControllers />;
-  const controller = controllers.find((c) => c.part.id === active?.partId) ?? controllers[0];
-  const problems = markers.filter((m) => m.partId === controller.part.id && m.severity !== 'info').length;
+  const controller = controllers.find((c) => c.part.id === active?.partId) ?? controllers[0] ?? null;
+  const problems = markers.filter((m) => m.partId === controller?.part.id && m.severity !== 'info').length;
   const agent = Object.values(authors).filter((a) => a.marks.includes('agent')).length;
 
   return (
     <div className="ide" ref={root}>
       <MainToolbar controller={controller} onPickController={() => setPicking(true)} />
-      <div className="ide-body">
+      <div className="ide-body workspace-dock-area">
         <ToolStripe edge="left" badges={{ problems }} />
-        <ToolWindows side="left" controllers={controllers} controller={controller} markers={markers} />
+        {gitOpen
+          ? <GitWindow key={`${project.id}:${filePath}`} saver={saver} diffHost={gitHost} />
+          : <ToolWindows side="left" controllers={controllers} controller={controller} markers={markers} />}
         <div className="ide-center">
           <div className="ide-editor">
             <EditorTabs />
-            <div className="ide-editor-area">
-              <CodeEditor />
-              <InspectionWidget markers={markers} />
-              {!active && <div className="ide-editor-empty">Open a file in Project (Alt+1), or find one with Ctrl+Shift+N.</div>}
-            </div>
             <Breadcrumbs />
+            <div className="ide-editor-area">
+              {controller ? (
+                <>
+                  <CodeEditor />
+                  <InspectionWidget markers={markers} />
+                  {!active && <div className="ide-editor-empty">Open a file in Project (Alt+1), or find one with Ctrl+Shift+N.</div>}
+                </>
+              ) : <NoControllers />}
+              <div className="code-git-slot" ref={setGitHost} />
+            </div>
           </div>
           <ToolWindows side="bottom" controllers={controllers} controller={controller} markers={markers} />
         </div>
         <ToolWindows side="right" controllers={controllers} controller={controller} markers={markers} />
         <ToolStripe edge="right" badges={{ agent }} />
+        <WorkspaceDock label="Code tools">
+          <button className="tool" title="Search Everywhere — files, symbols, actions (Shift Shift)" onClick={() => runAction('searchEverywhere')}>
+            <Search size={15} /> Search <kbd>⇧⇧</kbd>
+          </button>
+        </WorkspaceDock>
       </div>
       <StatusLine controller={controller} />
       <CodePopups controllers={controllers} picking={picking} onPicked={() => setPicking(false)} />

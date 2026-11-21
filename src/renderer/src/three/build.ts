@@ -121,8 +121,8 @@ export function moduleEdges(def: ModuleDef): THREE.BufferGeometry {
   return edges;
 }
 
-/** The colours a part glows in when it is selected, was just changed by an agent, or collides. */
-export const HIGHLIGHT = { selected: 0x2f6fe8, agent: 0x1fa893, problem: 0xc8323a };
+/** The colours for selection, reveal from Parts, recent agent edits and collisions. */
+export const HIGHLIGHT = { selected: 0x2f6fe8, revealed: 0x24c65d, agent: 0x1fa893, problem: 0xc8323a };
 
 /** `studio`: the realistic display — glossier surfaces that take more of the studio's light. */
 function makeMaterials(emissive: number | null, studio = false): Record<MaterialKind, THREE.Material> {
@@ -144,6 +144,8 @@ function makeMaterials(emissive: number | null, studio = false): Record<Material
 
 export const MATERIALS = makeMaterials(null);
 export const MATERIALS_SELECTED = makeMaterials(HIGHLIGHT.selected);
+const revealed = new THREE.MeshStandardMaterial({ color: HIGHLIGHT.revealed, emissive: HIGHLIGHT.revealed, emissiveIntensity: 0.32, roughness: 0.6 });
+export const MATERIALS_REVEALED: typeof MATERIALS = { metal: revealed, plastic: revealed, rubber: revealed, pcb: revealed, emissive: revealed };
 export const MATERIALS_AGENT = makeMaterials(HIGHLIGHT.agent);
 /** Parts that collide with another part. */
 export const MATERIALS_PROBLEM = makeMaterials(HIGHLIGHT.problem);

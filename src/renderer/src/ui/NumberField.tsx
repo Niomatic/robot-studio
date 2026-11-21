@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 interface NumberFieldProps {
   value: number;
@@ -14,9 +14,11 @@ interface NumberFieldProps {
 /** Numeric input that commits on Enter or blur and reverts on Escape. */
 export function NumberField({ value, onCommit, step = 1, min, max, disabled, className = '', title }: NumberFieldProps) {
   const [text, setText] = useState(String(value));
+  const cancelled = useRef(false);
   useEffect(() => setText(String(value)), [value]);
 
   const commit = () => {
+    if (cancelled.current) { cancelled.current = false; setText(String(value)); return; }
     const n = Number(text);
     if (text.trim() === '' || !Number.isFinite(n)) {
       setText(String(value));
@@ -30,7 +32,7 @@ export function NumberField({ value, onCommit, step = 1, min, max, disabled, cla
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
     else if (e.key === 'Escape') {
-      setText(String(value));
+      cancelled.current = true;
       (e.target as HTMLInputElement).blur();
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();

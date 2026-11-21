@@ -89,7 +89,7 @@ function Simulation({ loaded, source, play }: { loaded: LoadedToolpath; source: 
   const workshop = useWorkshop();
   const slicer = useSlicer();
   const machine = workshop.machines.find((m) => m.id === source.machine);
-  // Opened by a person it shows what will be made; opened by an agent it plays from the start.
+  // The preview opens on the finished toolpath. Playback begins with its first move.
   const clock = useMemo(() => {
     const c = new PlayClock(tp.totals.time_s, play ? 0 : tp.totals.time_s);
     if (play) c.playing = true;

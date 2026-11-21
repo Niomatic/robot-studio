@@ -146,6 +146,14 @@ async function main(): Promise<void> {
         return r.canceled ? null : (r.filePaths[0] ?? null);
       },
       revealPath: (path) => void shell.openPath(path),
+      revealProjectEntry: async (path, kind) => {
+        if (kind === 'file') {
+          shell.showItemInFolder(path);
+          return;
+        }
+        const error = await shell.openPath(path);
+        if (error) throw new Error(error);
+      },
       openWindow: (view, atCursor) => windows?.open(view, { atCursor }),
       focusWindow: (id) => windows?.focus(id),
       closeWindow: (id) => windows?.close(id),

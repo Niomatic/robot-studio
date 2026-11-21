@@ -195,6 +195,43 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(primitive.content[0].text).toMatch(/no exact geometry to export/);
   });
 
+  it('discovers, assigns and validates making guides through MCP', async () => {
+    const catalogue = await call('list_making_guides');
+    const { guides } = await call('list_making_guides', { op: 'insert' });
+    expect(guides.length).toBeGreaterThan(0);
+    expect(guides.every((guide: { operations: string[] }) => guide.operations.includes('insert'))).toBe(true);
+    expect(catalogue.guides.length).toBeGreaterThan(guides.length);
+    const guide = guides[0];
+    expect(guide).toMatchObject({ id: expect.any(String), title: expect.any(String), summary: expect.any(String), phases: expect.any(Array) });
+    expect(guide.phases.length).toBeGreaterThan(0);
+
+    const { moduleId } = await call('create_solid_part', { name: 'Guide test bracket', material: 'petg', features: [{ op: 'box', size: [20, 15, 6] }] });
+    const standard = { kind: 'standard', id: guide.id };
+    const custom = {
+      kind: 'custom', title: 'Break the edge', frames: [{ title: 'Deburr', description: 'Remove the burr around the edge.', shapes: [
+        { type: 'rect', x: 30, y: 60, width: 80, height: 50, rx: 4, fill: 'part' },
+        { type: 'circle', cx: 56, cy: 83, r: 5, stroke: 'accent' },
+        { type: 'line', x1: 28, y1: 55, x2: 96, y2: 55, stroke: 'tool', strokeWidth: 3 },
+        { type: 'path', d: 'M 34 55 L 80 55', stroke: 'hardware', move: { x: 8, y: 0 } },
+      ] }],
+    };
+    const steps = [{ op: 'print' }, { op: 'insert', guide: standard }, { op: 'deburr', guide: custom }];
+    const assigned = await call('set_making', { moduleId, steps });
+    expect(assigned.manufacturing.steps).toEqual(steps);
+    const make = (await call('get_build_plan')).make;
+    const part = make.groups.flatMap((group: { parts: unknown[] }) => group.parts).find((item: { module: string }) => item.module === moduleId);
+    expect(part).toMatchObject({ route: [expect.stringContaining('3D print'), expect.any(String), expect.any(String)], steps });
+    expect(make.bench.filter((item: { part: string }) => item.part === 'Guide test bracket')).toMatchObject([{ guide: standard }, { guide: custom }]);
+
+    expect((await raw('set_making', { moduleId, steps: [{ op: 'print' }, { op: 'finish', guide: standard }] })).isError).toBe(true);
+    const unsafe = { ...custom, frames: [{ ...custom.frames[0], shapes: [{ type: 'path', d: 'M 34 55 <script />' }] }] };
+    expect((await raw('set_making', { moduleId, steps: [{ op: 'print' }, { op: 'deburr', guide: unsafe }] })).isError).toBe(true);
+    const external = { ...custom, frames: [{ ...custom.frames[0], shapes: [{ ...custom.frames[0].shapes[0], href: 'https://example.invalid/shape.svg' }] }] };
+    expect((await raw('set_making', { moduleId, steps: [{ op: 'print' }, { op: 'deburr', guide: external }] })).isError).toBe(true);
+    const saved = (await call('get_bom')).make.find((item: { moduleId: string }) => item.moduleId === moduleId);
+    expect(saved.manufacturing.steps).toEqual(steps);
+  });
+
   it('tells the agent when its change makes two parts collide, and when that is fixed', async () => {
     // A bearing sitting on its motor shaft shares no volume with it — bounding boxes used to say otherwise.
     const start = await call('run_checks');

@@ -13,9 +13,8 @@
 .ai-side { position: absolute; left: var(--gap); top: var(--gap); bottom: var(--gap); width: 300px; display: flex; flex-direction: column; overflow: hidden; }
 .ai-side-head { flex: none; padding: 12px 14px 12px; border-bottom: 1px solid var(--line); }
 .ai-side-head .section-title { margin-bottom: 4px; }
-.ai-side-head p { margin: 0 0 10px; font-size: 12px; line-height: 1.45; color: var(--text-2); }
-.ai-side-head .btn { justify-content: center; gap: 6px; }
-.ai-side-list { flex: 1; overflow-y: auto; padding: 6px 6px 10px; }
+.ai-side-head p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-2); }
+.ai-side-list { --workspace-scroll-padding: 10px; flex: 1; overflow-y: auto; padding-block-start: 6px; padding-inline: 6px; }
 .ai-group { display: flex; align-items: center; padding: 10px 8px 4px; font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
 .ai-group span { margin-left: auto; font-weight: 500; letter-spacing: 0; }
 
@@ -57,7 +56,7 @@
 .ai-stage.todo .ai-stage-text b { color: var(--text-2); }
 .ai-stage-arrow { position: absolute; right: 6px; color: var(--text-3); }
 
-.ai-body { flex: 1; overflow-y: auto; padding: 16px 20px 28px; }
+.ai-body { --workspace-scroll-padding: 28px; flex: 1; overflow-y: auto; padding-block-start: 16px; padding-inline: 20px; }
 .ai-finding { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; line-height: 1.45; background: var(--warn-soft); color: var(--text); }
 .ai-finding svg { flex: none; margin-top: 2px; color: var(--warn); }
 .ai-finding.error { background: var(--err-soft); }
@@ -179,8 +178,6 @@
 .ai-none-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 16px; color: var(--accent); background: var(--accent-soft); }
 .ai-none-box h2 { margin: 0 0 8px; font-size: 17px; font-weight: 650; }
 .ai-none-box p { margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: var(--text-2); }
-.ai-none-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.ai-none-ways .btn { gap: 6px; }
 
 /* ── adding a model ── */
 .ai-dialog { width: min(720px, calc(100vw - 48px)); height: min(600px, calc(100vh - 80px)); }

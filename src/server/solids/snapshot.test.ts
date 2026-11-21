@@ -54,6 +54,37 @@ function aligned(snapshot: GeometrySnapshot, bytes: Uint8Array) {
 }
 
 describe('solid geometry snapshots', () => {
+  it('shares the editor mesh and provenance across callers, independently of ordinary topology snapshots', async () => {
+    const builds = vi.spyOn(localKernel, 'snapshot');
+    const { store, solids } = setup();
+    const part = plate();
+    store.dispatch({ type: 'module.define', module: part }, 'test');
+    const [normal, editor, repeated] = await Promise.all([
+      solids.geometry(part.id), solids.geometry(part.id, true), solids.geometryFeatures(part.solid!.features, true),
+    ]);
+    expect(builds).toHaveBeenCalledTimes(2);
+    expect(editor.hash).toBe(repeated.hash);
+    expect(editor.hash).not.toBe(normal.hash);
+    expect(normal.topology.faceOwners).toBeUndefined();
+    const hole = editor.topology.faces.findIndex((face) => face.hole);
+    expect(editor.topology.faceOwners?.[hole]).toEqual([[1]]);
+    expect(await solids.topology(part.id, editor.hash, true)).toEqual(editor.topology);
+    aligned(editor, (await solids.mesh(editor.hash))!);
+  });
+
+  it('picks the unpublished shaft before a feature without registering or changing any module', async () => {
+    const { store, solids } = setup();
+    const revision = store.rev;
+    const shaft: Feature = { op: 'cylinder', radius: 3, height: 12 };
+    const base = await solids.geometryFeatures([shaft]);
+    expect(base.topology.faces.find((f) => f.kind === 'cylinder')?.rims).toHaveLength(2);
+    expect(base.derived.volume_mm3).toBeCloseTo(Math.PI * 9 * 12, 2);
+    const changed = await solids.geometryFeatures([{ ...shaft, radius: 4 }]);
+    expect(changed.hash).not.toBe(base.hash);
+    expect(decodeMesh((await solids.mesh(base.hash))!).indices.length).toBe(base.topology.indices);
+    expect(store.rev).toBe(revision);
+  });
+
   it('serves aligned geometry for a catalog bearing and a custom plate without changing either module', async () => {
     const { store, solids } = setup();
     store.dispatch({ type: 'module.define', module: plate() }, 'test');

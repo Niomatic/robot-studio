@@ -2,15 +2,19 @@
    Every class starts with bd- : short class names are global in this window. */
 
 .bd-place { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 45%, var(--bg-2), var(--bg-0) 72%); }
+.bd-layout {
+  --workspace-scroll-padding: var(--gap); --workspace-scroll-clearance: 0px;
+  display: grid; grid-template-columns: clamp(222px, 22vw, 300px) minmax(0, 1fr); gap: var(--gap); height: 100%; padding: var(--gap);
+}
 
 /* ── the steps, or the build folder as files ── */
-.bd-side { position: absolute; left: var(--gap); top: var(--gap); bottom: var(--gap); width: 300px; display: flex; flex-direction: column; overflow: hidden; }
+.bd-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .bd-side-head { flex: none; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
 .bd-side-head .section-title { margin-bottom: 2px; }
 .bd-side-title { font-size: 14px; font-weight: 650; line-height: 1.3; }
 .bd-seg { margin-top: 10px; }
 .bd-seg button { flex: 1; justify-content: center; }
-.bd-side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; }
+.bd-side-body { --workspace-scroll-padding: 6px; --workspace-scroll-clearance: var(--workspace-dock-clearance); flex: 1; min-height: 0; overflow-y: auto; padding: 6px; }
 
 .bd-steps { position: relative; }
 /* The steps are one path: a rail joins their numbers, green as far as the steps are ready. */
@@ -85,11 +89,10 @@
 .bd-folder { display: flex; align-items: center; gap: 2px; min-width: 0; }
 /* The end of a long path is what tells folders apart: cut it at the start. */
 .bd-path { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: rtl; text-align: left; font: 11.5px var(--mono); color: var(--text-2); }
-.bd-side-foot > .btn { justify-content: center; height: 34px; }
 .bd-last { text-align: center; font-size: 11.5px; color: var(--text-3); }
 
 /* ── the sheet of a step ── */
-.bd-sheet { position: absolute; left: calc(2 * var(--gap) + 300px); right: var(--gap); top: var(--gap); bottom: var(--gap); display: flex; flex-direction: column; overflow: hidden; }
+.bd-sheet { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .bd-head { flex: none; display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px 14px; border-bottom: 1px solid var(--line); }
 .bd-head-icon { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .bd-head-text { min-width: 0; }
@@ -101,7 +104,23 @@
 .bd-verdict.ready { color: var(--ok); }
 .bd-verdict.todo { color: var(--warn); }
 .bd-actions { flex: none; display: flex; gap: 6px; margin-left: auto; }
-.bd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 24px; }
+.bd-body { --workspace-scroll-padding: 12px; --workspace-scroll-clearance: var(--workspace-dock-clearance); flex: 1; min-height: 0; overflow-y: auto; padding: 4px clamp(8px, 1.5vw, 20px) 12px; }
+
+@media (max-width: 950px) {
+  .bd-step { gap: 6px; }
+  .bd-step-top { gap: 5px; }
+  .bd-orb { width: 19px; height: 19px; margin-left: -8px; }
+}
+
+@media (max-width: 650px) {
+  .bd-layout { --workspace-scroll-clearance: var(--workspace-dock-clearance); display: flex; flex-direction: column; overflow-y: auto; }
+  .bd-side, .bd-sheet { flex: none; }
+  .bd-side-body { max-height: 290px; }
+  .bd-head { gap: 9px; padding: 12px; }
+  .bd-side-body, .bd-body { --workspace-scroll-clearance: 0px; }
+  .bd-dock .tool { gap: 5px; padding-inline: 6px; }
+  .bd-dock .sep { margin-inline: 3px; }
+}
 
 .bd-block { margin-top: 18px; scroll-margin-top: 12px; }
 .bd-block-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }

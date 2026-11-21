@@ -23,7 +23,7 @@ const KIND_ICON: Record<string, string> = { ordinates: 'Places', size: 'Size', c
 
 export function DrawingPanel({ moduleId, drawn, selected, select }: { moduleId: string; drawn: Drawn; selected: string | null; select(owner: string | null): void }) {
   return (
-    <aside className="dw-panel" aria-label="Drawing properties">
+    <aside className="dw-panel workspace-dock-scroll" aria-label="Drawing properties">
       {selected ? <Picked moduleId={moduleId} drawn={drawn} owner={selected} select={select} /> : <Sheet moduleId={moduleId} drawn={drawn} select={select} />}
     </aside>
   );

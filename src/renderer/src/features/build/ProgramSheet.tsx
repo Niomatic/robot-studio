@@ -26,7 +26,7 @@ export function ProgramSheet({ plan, status, folder, show }: SheetProps) {
       <SheetHead step="program" icon={Cpu} title="Program the controllers" lead="Every controller of the robot gets its program: how it gets onto it, the guided way there, and its files." status={status}>
         {any && <ExportButton folder={folder} steps={['program']} label="Export the programs" />}
       </SheetHead>
-      <div className="bd-body">
+      <div className="bd-body workspace-dock-scroll">
         {!any && <p className="bd-none">The robot has no controller yet. A board that runs a program — an ESP32, an Arduino, a Raspberry Pi — appears here when it is added.</p>}
         {boards.map((board) => (
           <section key={board.id} className="bd-shop" id={`bd-program-board-${board.id}`}>

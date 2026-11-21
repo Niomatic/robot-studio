@@ -6,6 +6,7 @@
  */
 
 import type { DrawingSetup } from './drawing/setup';
+import type { MakingGuideRef } from './makingGuides';
 import type { ComputeProfile } from './compute';
 import type { TrainingRun } from './ai/training';
 import type { LearningTask } from './ai/tasks';
@@ -368,6 +369,10 @@ export interface MakingStep {
   note?: string;
   /** The holes or shafts it works on, found by what they are; left out: whatever its kind of work applies to. */
   on?: FeatureRef[];
+  /** A planned press-brake operation. Its signed angle is the change in sheet direction. */
+  bend?: { angle_deg?: number; inside_radius_mm?: number };
+  /** The illustrated procedure chosen by the part designer. */
+  guide?: MakingGuideRef;
 }
 
 /** ISO 2768-1: fine, medium, coarse, very coarse. */
@@ -393,7 +398,7 @@ export interface FeatureTolerance extends FeatureRef {
   /** Roughness of this surface, Ra in µm. */
   ra_um?: number;
   note?: string;
-  /** A metric thread: "M3", or with a fine pitch "M8x1" (core/drawing/thread.ts). The feature is modelled at the thread's nominal diameter. */
+  /** A metric thread, e.g. "M3" or "M8x1". Its drawing reference uses the nominal screw diameter. */
   thread?: string;
   /** How far the thread runs, mm; left out: the whole length of the feature. */
   thread_depth?: number;
@@ -915,7 +920,7 @@ export interface UiState {
 }
 
 /** The tool windows of the Code place (brief 116), as agents name them. */
-export const CODE_TOOLS = ['project', 'structure', 'bookmarks', 'problems', 'find', 'build', 'run', 'serial', 'robot', 'agent'] as const;
+export const CODE_TOOLS = ['project', 'git', 'structure', 'bookmarks', 'problems', 'find', 'build', 'run', 'serial', 'robot', 'agent'] as const;
 export type CodeTool = (typeof CODE_TOOLS)[number];
 
 export interface ActivityEntry {

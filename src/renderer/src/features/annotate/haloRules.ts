@@ -47,7 +47,7 @@ const RULES: ((el: Element, y: number) => Halo | null)[] = [
 
 /** What a click on this element would pick, lit; null where nothing of it would be. */
 export function haloAt(el: Element | null, y: number): Halo | null {
-  if (!el || !inPlace(el) || el.closest('.annotate-ui, [role="dialog"], [role="menu"], .ctx-menu, canvas')) return null;
+  if (!el || !inPlace(el) || el.closest('.annotate-ui, .workspace-dock, [role="dialog"], [role="menu"], .ctx-menu, canvas')) return null;
   for (const rule of RULES) {
     const halo = rule(el, y);
     if (halo) return halo;

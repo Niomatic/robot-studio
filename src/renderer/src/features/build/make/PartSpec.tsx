@@ -1,4 +1,4 @@
-import { CircleCheck, Crosshair, FlaskConical, Loader, Ruler, Slice, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Crosshair, FlaskConical, Ruler, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { refRanges, type MakeGroup, type MakeItem, type PartFit } from '@core/build';
 import { TOLERANCE_CLASS_LABEL } from '@core/drawing/tolerance';
@@ -6,9 +6,10 @@ import { MAKING_OP } from '@core/making';
 import { materialSettingFor, materialValuesText, slotText } from '@core/materialSettings';
 import type { ModuleDef } from '@core/types';
 import type { Machine } from '@core/workshop';
+import { GuideButton } from '@/features/build/guides/GuideButton';
 import { useApp } from '@/state/store';
-import { SimulateButton, SliceLine, sliceParts, useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
 import { OP_ICON } from './ops';
+import { PartPrint, type PrintTarget } from './PartPrint';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >= 100 ? Math.round(g) : Math.round(g * 10) / 10} g`);
 
@@ -17,7 +18,7 @@ const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >
  * numbers it is made with; its specification — material, size, mass, how exact, threads and fits; and making it on the
  * machine of the workshop — whether it fits, its slice, and the way to the printer.
  */
-export function PartSpec({ item, group, def, fit, machine, printer }: { item: MakeItem; group: MakeGroup; def?: ModuleDef; fit?: PartFit; machine?: Machine; printer?: Machine }) {
+export function PartSpec({ item, group, def, fit, machine, print }: { item: MakeItem; group: MakeGroup; def?: ModuleDef; fit?: PartFit; machine?: Machine; print?: PrintTarget }) {
   const select = useApp((s) => s.select);
   const setWorkspace = useApp((s) => s.setWorkspace);
   return (
@@ -47,6 +48,7 @@ export function PartSpec({ item, group, def, fit, machine, printer }: { item: Ma
                     </b>
                     {s.facts && s.facts.length > 0 && <span className="mk-facts">{s.facts.join(' · ')}</span>}
                     {s.note && <i>{s.note}</i>}
+                    {s.guide && <GuideButton guide={s.guide} part={item.name} note={[s.on, ...(s.facts ?? []), s.note].filter(Boolean).join('\n')} />}
                   </span>
                 </li>
               );
@@ -77,40 +79,52 @@ export function PartSpec({ item, group, def, fit, machine, printer }: { item: Ma
         </dl>
       </section>
 
-      <section className="mk-spec-col">
-        <h4>{printer ? 'On the printer' : 'On the machine'}</h4>
-        {machine ? (
-          fit ? (
-            <p className={`mk-fit ${fit.fit.fits}`}>
-              {fit.fit.fits === 'yes' ? <CircleCheck size={13} /> : <TriangleAlert size={13} />}
-              <span>{fit.fit.fits === 'yes' ? `It fits ${machine.name}${item.print?.down ? ' as it is printed' : ''}.` : fit.fit.text}</span>
-            </p>
-          ) : (
-            <p className="mk-muted">Made on {machine.name}; its size is known once it has an exact solid.</p>
-          )
+      <section className="mk-spec-col mk-spec-machine">
+        {print ? (
+          <PartPrint item={item} {...print}>
+            {print.target && <MachineDetails item={item} machine={print.target} fit={fit} material={group.material} />}
+          </PartPrint>
         ) : (
-          <p className="mk-muted">The workshop has no machine for it yet: nothing checks that it fits one.</p>
+          <>
+            <h4>On the machine</h4>
+            <MachineDetails item={item} machine={machine} fit={fit} material={group.material} />
+          </>
         )}
-        {machine && group.material && <MaterialLine machine={machine} material={group.material} sheet={item.sheet_mm} />}
-        {printer && <Slicing item={item} printer={printer} />}
-        <div className="mk-spec-actions">
-          <button
-            className="btn sm ghost"
-            onClick={() => {
-              select(item.refs);
-              setWorkspace('assembly');
-            }}
-          >
-            <Crosshair size={13} /> Show in the robot
-          </button>
-          {def && item.formats.includes('pdf') && (
-            <button className="btn sm ghost" onClick={() => useApp.getState().openWindow({ drawing: def.id })}>
-              <Ruler size={13} /> Its drawing
-            </button>
-          )}
-        </div>
       </section>
+      <div className="mk-spec-actions">
+        <button
+          className="btn sm ghost"
+          onClick={() => {
+            select(item.refs);
+            setWorkspace('assembly');
+          }}
+        >
+          <Crosshair size={13} /> Show in the robot
+        </button>
+        {def && item.formats.includes('pdf') && (
+          <button className="btn sm ghost" onClick={() => useApp.getState().openWindow({ drawing: def.id })}>
+            <Ruler size={13} /> Its drawing
+          </button>
+        )}
+      </div>
     </div>
+  );
+}
+
+function MachineDetails({ item, machine, fit, material }: { item: MakeItem; machine?: Machine; fit?: PartFit; material?: string }) {
+  if (!machine) return <p className="mk-muted">The workshop has no machine for it yet: nothing checks that it fits one.</p>;
+  return (
+    <>
+      {fit ? (
+        <p className={`mk-fit ${fit.fit.fits}`}>
+          {fit.fit.fits === 'yes' ? <CircleCheck size={13} /> : <TriangleAlert size={13} />}
+          <span>{fit.fit.fits === 'yes' ? `It fits ${machine.name}${item.print?.down ? ' as it is printed' : ''}.` : fit.fit.text}</span>
+        </p>
+      ) : (
+        <p className="mk-muted">Made on {machine.name}. Its size is known once it has an exact solid.</p>
+      )}
+      {material && <MaterialLine machine={machine} material={material} sheet={item.sheet_mm} />}
+    </>
   );
 }
 
@@ -145,33 +159,3 @@ const Row = ({ k, children }: { k: string; children: ReactNode }) => (
     <dd>{children}</dd>
   </>
 );
-
-/** A printed part against its printer: its slice and the way to the printer, or the one thing that is missing. */
-function Slicing({ item, printer }: { item: MakeItem; printer: Machine }) {
-  const open = useApp((s) => s.setWorkshopDialog);
-  const { why, result, stale } = useSliceOf(item, printer);
-  const busy = useSlicing();
-  const mine = busy.ids.has(item.moduleId);
-  if (why) {
-    return (
-      <div className="mk-slice none">
-        <span>{why}.</span>
-        {item.formats.includes('stl') && (
-          <button className="btn sm" onClick={() => open({ machine: printer.id, tab: 'slicer' })}>
-            Set it up…
-          </button>
-        )}
-      </div>
-    );
-  }
-  return (
-    <div className="mk-slice">
-      {result && <SliceLine item={item} result={result} stale={stale} machine={printer} />}
-      <button className={`btn sm ${result && !stale ? '' : 'primary'}`} disabled={busy.name !== null} title={`Slices it for ${printer.name}: print time, filament and the G-code`} onClick={() => void sliceParts(printer, [item])}>
-        {mine ? <Loader size={13} className="spin" /> : <Slice size={13} />}
-        {mine ? 'Slicing…' : result ? 'Slice again' : `Slice it for ${printer.name}`}
-      </button>
-      {result && <SimulateButton moduleId={item.moduleId} machine={result.machine} />}
-    </div>
-  );
-}

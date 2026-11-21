@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isLocalHost, normalizePrinterLink } from '@core/printerLink';
 import type { SliceResult } from '@core/slicing';
@@ -84,10 +84,31 @@ describe('how a file reaches a printer', () => {
   });
 
   it('copies the file into a folder', async () => {
-    mkdirSync(join(dataDir, 'card'));
+    const folder = join(dataDir, 'card');
+    mkdirSync(folder);
+    // Keep the path typed as it might be in Workshop, with its original slash.
+    workshop.setMachine({ id: 'mk4', link: { kind: 'folder', address: `${folder}${sep}` } });
     const done = await printers.send('hexapod.tibia');
-    expect(done).toMatchObject({ moduleId: 'hexapod.tibia', machine: 'mk4', file: join(dataDir, 'card', 'tibia.gcode'), started: false });
+    expect(done).toMatchObject({ moduleId: 'hexapod.tibia', machine: 'mk4', file: join(folder, 'tibia.gcode'), folder, started: false });
     expect(readFileSync(done.file, 'utf8')).toBe(GCODE);
+  });
+
+  it('only reveals a directory that still matches the printer’s configured folder', () => {
+    const folder = join(dataDir, 'card');
+    expect(printers.folderToReveal('mk4', `${folder}${sep}`)).toBe(folder);
+    expect(() => printers.folderToReveal('mk4', dataDir)).toThrow(/destination folder no longer matches/);
+    expect(() => printers.folderToReveal('mk4', 'card')).toThrow(/destination folder no longer matches/);
+
+    const missing = join(dataDir, 'missing-card');
+    workshop.setMachine({ id: 'mk4', link: { kind: 'folder', address: missing } });
+    expect(() => printers.folderToReveal('mk4', folder)).toThrow(/destination folder no longer matches/);
+    expect(() => printers.folderToReveal('mk4', missing)).toThrow(/folder .* is not there/);
+
+    const file = join(dataDir, 'tibia.gcode');
+    workshop.setMachine({ id: 'mk4', link: { kind: 'folder', address: file } });
+    expect(() => printers.folderToReveal('mk4', file)).toThrow(/folder .* is not there/);
+    workshop.setMachine({ id: 'mk4', link: { kind: 'prusalink', address: base } });
+    expect(() => printers.folderToReveal('mk4', folder)).toThrow(/not set up to receive G-code in a folder/);
   });
 
   it('uploads to PrusaLink: onto the storage that can be written, with the key the person entered', async () => {
@@ -99,6 +120,7 @@ describe('how a file reaches a printer', () => {
     expect(printers.withKey).toEqual(['mk4']);
     const done = await printers.send('hexapod.tibia', { start: true });
     expect(done).toMatchObject({ file: 'tibia.gcode', started: true });
+    expect(done).not.toHaveProperty('folder');
     expect(last()).toMatchObject({ method: 'PUT', url: '/api/v1/files/usb/tibia.gcode', headers: { 'x-api-key': 'test-key', 'print-after-upload': '?1', overwrite: '?1', 'content-type': 'application/octet-stream' } });
     expect(last().body.toString()).toBe(GCODE);
     await printers.send('hexapod.tibia');

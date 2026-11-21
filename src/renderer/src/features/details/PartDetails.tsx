@@ -1,4 +1,4 @@
-import { Cable, CodeXml, Factory, FolderTree, Info, MapPin, Ruler, ScrollText } from 'lucide-react';
+import { Cable, CodeXml, Factory, FolderTree, Info, MapPin, PencilRuler, Ruler, ScrollText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { groupOf } from '@core/groups';
 import { partKind } from '@core/schematicAppearance';
@@ -10,7 +10,7 @@ import { CategoryIcon } from '@/ui/CategoryIcon';
 import { PartKindIcon } from '@/ui/PartKindIcon';
 import { PartDesign } from '@/features/editor/PartDesign';
 import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';
-import { partTabs, tabShown } from './detailsModel';
+import { partDesignTarget, partTabs, tabShown } from './detailsModel';
 import { Making } from './tabs/Making';
 import { PartOverview } from './tabs/PartOverview';
 import { Placement } from './tabs/Placement';
@@ -40,6 +40,8 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
   const project = useApp((s) => s.project)!;
   const asked = useApp((s) => s.detailsTab);
   const setDetails = useApp((s) => s.setDetails);
+  const openWindow = useApp((s) => s.openWindow);
+  const design = partDesignTarget(project, part);
   // An electrical part is shown as the kind of hardware it is, as in the outline (brief 193).
   const kind = partKind(project, useLookup(), part);
   const tabs = partTabs(part, def, pinned);
@@ -52,6 +54,11 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
         tint={`var(--group-${groupOf(part, def)})`}
         name={part.name}
         pinned={pinned}
+        action={!schematic && design && (
+          <button type="button" className="btn sm primary dt-edit-part" title={`Open ${def.name} in the part editor. Saving updates every instance of this design.`} onClick={() => openWindow(design)}>
+            <PencilRuler size={14} /> Edit part
+          </button>
+        )}
         onRename={(name) => void dispatch({ type: 'part.update', id: part.id, patch: { name } })}
         sub={
           <>
@@ -63,7 +70,7 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
       {/* The robot's hierarchy is the solid design's: on a schematic sheet it is not shown (brief 182). */}
       <DetailsTabs tabs={tabs.map((id) => ({ id, ...(id === 'placement' && !schematic ? HIERARCHY_TAB : TAB[id]) }))} tab={tab} onPick={go} />
       <DetailsBody of={`${part.id}/${tab}`}>
-        {tab === 'overview' && <PartOverview part={part} def={def} go={go} schematic={schematic} />}
+        {tab === 'overview' && <PartOverview part={part} def={def} go={go} schematic={schematic} projectPart={!!design} />}
         {tab === 'design' && <PartDesign def={def} />}
         {tab === 'making' && <Making def={def} />}
         {tab === 'specs' && <SpecSheet def={def} partId={part.id} />}

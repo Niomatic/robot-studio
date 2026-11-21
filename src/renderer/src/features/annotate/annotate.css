@@ -37,15 +37,17 @@
 .note-explain p { margin: 0 0 6px; }
 .note-explain-foot { padding-top: 6px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 11px; }
 @keyframes note-in { from { opacity: 0; transform: translateY(3px); } }
-/* Where a place has no bar for it: its own corner, bottom right. */
-.annotate-host.floating { position: fixed; z-index: 99; right: 16px; bottom: 16px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--bg-1); box-shadow: var(--shadow); }
-/* The background work's chip keeps clear of it in that corner. */
-body:has(.annotate-host.floating) .bg-work.float { right: 150px; }
+/* Floating controls sit over their own workspace. */
+.annotation-corner { display: flex; z-index: 99; padding: 4px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--bg-1); box-shadow: var(--shadow); }
+body:has(.workspace-dock) .bg-work.float { bottom: var(--workspace-dock-clearance); }
+.note-explain, .note-tray { max-width: calc(100vw - 16px); }
+.annotate-btn:focus-visible, .annotate-queue-btn:focus-visible { outline: 2px solid var(--note); outline-offset: -2px; }
 
 /* While annotating, a click writes a note: the place says so with its cursor. */
-.annotating .stage .workspace, .annotating .stage .workspace * {
+.annotating .stage .workspace, .annotating .stage .workspace :not(.workspace-dock, .workspace-dock *) {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 3h17a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4v-4H6a3 3 0 0 1-3-3Z' fill='%239333ea' stroke='white' stroke-width='1.5'/%3E%3Cpath d='M12.5 7v8M8.5 11h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, crosshair !important;
 }
+.workspace-dock { cursor: default; }
 
 /* ───────────── a note on a part, opened from the queue: a leader up and to the right, and a ring that ripples (brief 209) ───────────── */
 .note-pin3d { display: block; margin: -80px 0 0 -4px; overflow: visible; pointer-events: none; }

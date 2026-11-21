@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { closeSync, existsSync, mkdirSync, openSync, readSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, isAbsolute, join } from 'node:path';
 import type { AddonSlicer } from '@core/addons';
 import { slicePlan } from '@core/build';
 import { stlOnBed } from '@core/printing';
@@ -47,6 +48,7 @@ function ends(path: string, head = 4096, tail = 65536): string {
 }
 
 const lines = (value: unknown): string[] => (Array.isArray(value) ? value.filter((line): line is string => typeof line === 'string').map((line) => line.slice(0, 400)).slice(0, 60) : []);
+const sliceId = (moduleId: string, machineId: string) => `${machineId}:${moduleId}`;
 
 /**
  * Slicing printed parts (brief 174): whether each slicer is on this computer, installing its pinned release, which
@@ -110,7 +112,7 @@ export class SlicerService extends EventEmitter {
   }
 
   get state(): SlicerState {
-    return { cores: this.status, slices: [...this.results.values()] };
+    return { cores: this.status, slices: [...this.results.values()].reverse() };
   }
 
   /** The state once the slicers have been looked for. */
@@ -361,33 +363,45 @@ export class SlicerService extends EventEmitter {
     const filament = plan.filament ?? suggestFilament(made.material ?? '', this.prusa?.filamentTemplates() ?? []);
     if (!filament) throw new Error(`PrusaSlicer has no filament template for ${made.material ? `"${made.material}"` : 'a part without a material'}. Name the part's material as the plastic it is (PLA, PETG, ABS, ASA, TPU, PC, PA …) with set_making, or give ${machine.name} its maker's profiles (list_slicer_profiles).`);
 
-    return this.jobs.run({ key: `slice:${moduleId}`, label: `Slicing ${def.name}`, place: 'build', cancellable: true }, async (job) => {
+    const id = sliceId(moduleId, machine.id);
+    return this.jobs.run({ key: `slice:${id}`, label: `Slicing ${def.name} for ${machine.name}`, place: 'build', cancellable: true }, async (job) => {
       job.progress(0.02, 'Making the solid');
       const stl = await this.kernel.exportAs(features, this.solids.assetsFor(features), 'stl');
       job.check();
-      const work = join(this.workDir, 'work', slug(moduleId));
-      mkdirSync(work, { recursive: true });
-      const model = join(work, 'part.stl');
-      // Turned as the part says it lies on the bed: the slicer is not asked to turn anything.
-      writeFileSync(model, stlOnBed(stl, made.print?.down));
-      const out = join(opts.folder ?? join(this.solids.exportsDir, 'gcode'), `${slug(def.name)}.gcode`);
-      mkdirSync(dirname(out), { recursive: true });
-      const generic = { name: machine.name, size: machine.size, nozzle_mm: machine.nozzle_mm, firmware: machine.firmware, start_gcode: machine.start_gcode, end_gcode: machine.end_gcode };
-      // The part's settings and its printer's calibration go to the slicer as they are: each slicer says them in its own words.
-      const sliced = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, ...(plan.print ? { print: plan.print } : {}), ...(plan.compensation ? { compensation: plan.compensation } : {}), ...(plan.filament_settings ? { filament_settings: plan.filament_settings } : {}), ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
-      job.check();
-      if (!existsSync(out)) throw new Error(`${slicerName(core)} said it sliced ${def.name} and wrote no file.`);
-      const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: sliced.options ?? [], warnings: sliced.warnings, ...(setup ? {} : { generic: true }), ...(core !== PRUSASLICER.id ? { core } : {}), ...(sliced.plate ? { plate: sliced.plate } : {}), ...(made.material ? { material: made.material } : {}), ...sliceSummary(ends(out)) };
-      this.results.set(moduleId, result);
-      this.emit('change');
-      return result;
+      const folder = opts.folder ?? join(this.solids.exportsDir, 'gcode');
+      mkdirSync(folder, { recursive: true });
+      const partTag = createHash('sha256').update(moduleId).digest('hex').slice(0, 12);
+      const out = join(folder, `${slug(def.name).slice(0, 80)}--${machine.id}--${partTag}.gcode`);
+      mkdirSync(this.workDir, { recursive: true });
+      const work = mkdtempSync(join(this.workDir, 'slice-'));
+      const staged = join(folder, `.${basename(work)}.gcode`);
+      try {
+        const model = join(work, 'part.stl');
+        // Turned as the part says it lies on the bed: the slicer is not asked to turn anything.
+        writeFileSync(model, stlOnBed(stl, made.print?.down));
+        const generic = { name: machine.name, size: machine.size, nozzle_mm: machine.nozzle_mm, firmware: machine.firmware, start_gcode: machine.start_gcode, end_gcode: machine.end_gcode };
+        // A failed or interrupted slice cannot replace the previous file.
+        const sliced = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out: staged, ...(plan.print ? { print: plan.print } : {}), ...(plan.compensation ? { compensation: plan.compensation } : {}), ...(plan.filament_settings ? { filament_settings: plan.filament_settings } : {}), ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
+        job.check();
+        if (!existsSync(staged)) throw new Error(`${slicerName(core)} said it sliced ${def.name} and wrote no file.`);
+        const summary = sliceSummary(ends(staged));
+        renameSync(staged, out);
+        const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: sliced.options ?? [], warnings: sliced.warnings, ...(setup ? {} : { generic: true }), ...(core !== PRUSASLICER.id ? { core } : {}), ...(sliced.plate ? { plate: sliced.plate } : {}), ...(made.material ? { material: made.material } : {}), ...summary };
+        this.results.delete(id);
+        this.results.set(id, result);
+        this.emit('change');
+        return result;
+      } finally {
+        rmSync(staged, { force: true });
+        rmSync(work, { recursive: true, force: true });
+      }
     });
   }
 
   /** The slice of a part for a printer, when there is one of the part as it is now: what may be sent to that printer. */
   currentResult(moduleId: string, machine: Machine): SliceResult | undefined {
-    const result = this.results.get(moduleId);
+    const result = this.results.get(sliceId(moduleId, machine.id));
     const def = this.store.lookup(moduleId);
-    return result && def && result.machine === machine.id && slicePlan(def, machine)?.key === result.key ? result : undefined;
+    return result && def && slicePlan(def, machine)?.key === result.key ? result : undefined;
   }
 }

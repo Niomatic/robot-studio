@@ -19,8 +19,8 @@ class WorkerKernel implements KernelApi {
     return this.host.call('build', [features, assets]) as Promise<BuildResult>;
   }
 
-  snapshot(features: Feature[], assets: Record<string, Uint8Array>): Promise<SnapshotResult> {
-    return this.host.call('snapshot', [features, assets]) as Promise<SnapshotResult>;
+  snapshot(features: Feature[], assets: Record<string, Uint8Array>, featureOwners = false): Promise<SnapshotResult> {
+    return this.host.call('snapshot', [features, assets, featureOwners]) as Promise<SnapshotResult>;
   }
 
   exportAs(features: Feature[], assets: Record<string, Uint8Array>, format: ExportFormat): Promise<Uint8Array> {

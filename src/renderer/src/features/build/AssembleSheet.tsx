@@ -21,7 +21,7 @@ export function AssembleSheet({ plan, status, folder, show }: SheetProps) {
       <SheetHead step="assemble" icon={Hammer} title="Assemble the robot" lead="The made parts, the bought parts and the boards put together: the steps in the order they are done, and the kit of each sub-assembly." status={status}>
         {stages.length > 0 && <ExportButton folder={folder} steps={['assemble']} label="Export the assembly guide" />}
       </SheetHead>
-      <div className="bd-body">
+      <div className="bd-body workspace-dock-scroll">
         {!stages.length && <p className="bd-none">The robot has no parts yet. Once it has, the order it is put together in appears here.</p>}
         {stages.length > 0 &&
           (steps.length ? (

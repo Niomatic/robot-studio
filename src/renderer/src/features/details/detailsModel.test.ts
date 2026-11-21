@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import type { ModuleDef } from '@core/types';
-import { groupCounts, massText, netKind, partTabs, shareText, sizeOf, specParts, tabShown, travelShare } from './detailsModel';
+import { groupCounts, massText, netKind, partDesignTarget, partTabs, shareText, sizeOf, specParts, tabShown, travelShare } from './detailsModel';
 
 const def = (extra: Partial<ModuleDef>): ModuleDef => ({ id: 'm', name: 'M', domain: 'mechanical', category: 'custom', specs: {}, geometry: { primitives: [] }, ...extra }) as ModuleDef;
 
 describe('what the Details panel shows of a thing (brief 129)', () => {
+  it('opens the same design for repeated instances, even before a manufacturing process is set', () => {
+    const module = def({ id: 'custom.mount' });
+    const project = { customModules: [module] };
+    for (const id of ['P1', 'P2']) {
+      const part = { id, moduleId: module.id };
+      expect(partDesignTarget(project, part)).toEqual({ design: module.id });
+    }
+    expect(partDesignTarget(project, { moduleId: 'bearing.ball.608zz' })).toBeNull();
+    expect(partDesignTarget(project, { moduleId: module.id, route: [{ partId: 'P1' }, { partId: 'P2' }] })).toBeNull();
+    const pcb = def({ id: 'pcb.module', board: { id: 'PCB1', source: 'test' } });
+    expect(partDesignTarget({ customModules: [pcb] }, { moduleId: pcb.id })).toBeNull();
+  });
+
   it('gives a made part how it is made, and a bought one its data sheet', () => {
     expect(partTabs({}, def({ manufacturing: { process: '3d-print' } }))).toEqual(['overview', 'making', 'placement']);
     expect(partTabs({}, def({}))).toEqual(['overview', 'specs', 'placement']);

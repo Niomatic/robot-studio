@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeMesh } from '@core/meshCodec';
 import { normalizeFeatures, type Feature } from '@core/solid';
+import { Line3, Vector3 } from 'three';
 import { localKernel } from './Kernel';
 
 /** The faces and edges of solids whose answers are known by hand, from the real kernel. */
@@ -60,9 +61,27 @@ describe('kernel: faces and edges', () => {
     expect(found.faceRanges.reduce((n, [, count]) => n + count, 0)).toBe(mesh.indices.length);
     expect(found.edgeRanges).toHaveLength(found.edges.length);
     expect(found.edgeRanges.reduce((n, [, count]) => n + count, 0)).toBe(mesh.edges.length / 6);
+    found.edges.forEach((edge, i) => {
+      const [start, count] = found.edgeRanges[i];
+      const anchor = new Vector3(...edge.pickPoint!);
+      let distance = Infinity;
+      for (let j = start; j < start + count; j++) {
+        const line = new Line3(new Vector3().fromArray(mesh.edges, 6 * j), new Vector3().fromArray(mesh.edges, 6 * j + 3));
+        distance = Math.min(distance, line.closestPointToPoint(anchor, true, new Vector3()).distanceTo(anchor));
+      }
+      expect(distance).toBeLessThan(0.08);
+    });
     // and the triangles of the top face really lie in the top plane
     const top = found.faces.findIndex((f) => f.kind === 'plane' && f.axis[2] === 1);
     const [start, count] = found.faceRanges[top];
     for (let i = start; i < start + count; i++) expect(mesh.positions[mesh.indices[i] * 3 + 2]).toBeCloseTo(10, 4);
+  });
+
+  it('replays a picked circular rim as a single-edge chamfer on an off-axis shaft', async () => {
+    const shaft: Feature = { op: 'cylinder', radius: 5, height: 20, axis: [1, 1, 2], base: [2.4, -0.52, 1.2] };
+    const rim = (await topology([shaft])).edges.find((edge) => edge.kind === 'circle')!;
+    const { derived } = await localKernel.build(normalizeFeatures([shaft, { op: 'chamfer', distance: 1, edges: { near: rim.pickPoint } }]), {});
+    const oneChamfer = Math.PI * (5 - 1 / 3);
+    expect(derived.volume_mm3).toBeCloseTo(Math.PI * 25 * 20 - oneChamfer, 1);
   });
 });

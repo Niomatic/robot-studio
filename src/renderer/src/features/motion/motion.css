@@ -1,8 +1,9 @@
 /* The Motion place (brief 197): the robot above, the motion docked under it — its transport row and the sequencer. */
 .motion-place { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.motion-stage { position: relative; flex: 1 1 0; min-height: 0; }
+.motion-stage { flex: 1 1 0; min-height: 0; }
 .motion-bar { position: relative; flex: none; max-height: 52%; overflow: visible; display: flex; flex-direction: column; padding-bottom: 6px; background: var(--bg-1); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.08); }
-.motion-bar.empty-bar { flex-direction: row; align-items: center; justify-content: center; gap: 12px; height: 64px; padding: 0 16px; color: var(--text-3); font-size: 12.5px; }
+.motion-bar.empty-bar { position: absolute; inset: 52px auto auto 50%; transform: translateX(-50%); align-items: center; flex-direction: row; gap: 12px; width: max-content; max-width: calc(100% - 2 * var(--gap)); padding: 10px 12px; color: var(--text-3); font-size: 12.5px; }
+.motion-bar.empty-bar > .btn { flex: none; }
 
 /* The transport row */
 .mtx { display: flex; align-items: center; gap: 4px; height: 52px; flex: none; padding: 0 12px; min-width: 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--line); }

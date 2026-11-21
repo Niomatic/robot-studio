@@ -1,0 +1,48 @@
+.cad-model-stage { isolation: isolate; container-type: inline-size; overflow: hidden; background: var(--bg-0); }
+.cad-model-stage[data-picking] canvas { cursor: crosshair; }
+.cad-finish-actions { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--bg-1); border-top: 1px solid var(--line); }
+.cad-model-stage[data-empty] { background-color: color-mix(in srgb, var(--bg-0) 65%, var(--bg-1)); }
+.cad-model-stage[data-empty]::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(var(--line-strong) .8px, transparent 1px) center / 18px 18px; mask-image: radial-gradient(ellipse at center, black 15%, transparent 84%); }
+.cad-model-stage > .mech-preview { position: absolute; inset: 0; }
+.cad-model-selection { position: absolute; z-index: 3; top: 48px; left: 12px; width: max-content; max-width: calc(100% - 24px); border: 1px solid var(--line); border-radius: 6px; background: var(--float); color: var(--text-2); font-size: 11px; pointer-events: none; }
+.cad-model-selection-label, .cad-contributors { display: flex; align-items: center; gap: 6px; padding: 5px 8px; }
+.cad-model-selection-label strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-model-selection-label small { white-space: nowrap; color: var(--text-2); font-size: 10px; }
+.cad-model-selection[data-selected] .cad-model-selection-label { color: var(--accent); pointer-events: auto; }
+.cad-model-stage:has(.cad-model-selection[data-hovered]) canvas { cursor: pointer; }
+.cad-contributors { pointer-events: auto; border-top: 1px solid var(--line); white-space: nowrap; }
+.cad-model-edit-actions { display: flex; gap: 3px; padding: 2px 4px 4px; pointer-events: auto; }
+.cad-model-edit-actions button { display: inline-flex; align-items: center; gap: 4px; padding: 3px 5px; border: 0; border-radius: 4px; background: var(--bg-2); color: var(--accent); font: 550 11px var(--font); cursor: pointer; }
+.cad-model-edit-actions button:hover { background: var(--accent-soft); }
+.cad-contributors select { min-width: 0; max-width: 19ch; border: 1px solid var(--line); border-radius: 4px; font: inherit; color: var(--text); background: var(--bg-1); }
+.cad-model-stage .preview-badge { bottom: var(--cad-dock-clearance); max-width: calc(100% - 24px); border-radius: 6px; line-height: 1.45; font-size: 11px; overflow-wrap: anywhere; pointer-events: none; }
+.cad-model-head { position: absolute; inset: 12px 12px auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; z-index: 3; pointer-events: none; }
+.cad-model-head > span { display: flex; align-items: center; gap: 6px; padding: 7px 2px; color: var(--text-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.cad-model-views { display: flex; align-items: stretch; margin-left: auto; color: var(--text-2); background: var(--float); border: 1px solid var(--line-strong); border-radius: 6px; pointer-events: auto; }
+.cad-model-views > :is(button, label) { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; background: none; border: 0; border-radius: 5px; font: 600 11px var(--font); color: inherit; cursor: pointer; }
+.cad-model-views > label { border-left: 1px solid var(--line); border-radius: 0 5px 5px 0; }
+.cad-model-views > :is(button, label):hover { color: var(--text); background: var(--bg-2); }
+.cad-model-views label:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cad-model-views select { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.cad-model-views option { color: var(--text); background: var(--bg-1); }
+.cad-model-views > label.cad-snap-control { border-left: 0; border-right: 1px solid var(--line); border-radius: 5px 0 0 5px; }
+.cad-snap-control { white-space: nowrap; }
+@container (max-width: 370px) { .cad-model-stage:has(.cad-snap-control) .cad-model-head > span { display: none; } }
+.cad-model-start { position: absolute; inset: 38px 8px var(--cad-dock-clearance); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.cad-datums { display: block; width: min(80%, 400px); height: auto; min-height: 0; max-height: 49%; overflow: visible; }
+.cad-datum { stroke: currentColor; }
+.cad-datum rect { fill: currentColor; fill-opacity: .10; stroke-opacity: .75; stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+.cad-datum path { fill: none; stroke-dasharray: 3 3; stroke-opacity: .42; stroke-width: .75px; vector-effect: non-scaling-stroke; }
+.cad-datum.yz, .cad-datum-axis.x { color: var(--lane-4); }
+.cad-datum.xz, .cad-datum-axis.y { color: var(--lane-3); }
+.cad-datum.xy, .cad-datum-axis.z { color: var(--lane-1); }
+.cad-datum-axis { stroke: currentColor; fill: none; stroke-width: 1.15px; }
+.cad-datum-axis text { stroke: none; fill: currentColor; font: 600 10px var(--mono); }
+.cad-datum-origin { fill: var(--bg-1); stroke: var(--text); stroke-width: 1.6px; }
+.cad-datum-labels path { fill: none; stroke: var(--text-3); stroke-width: .8px; }
+.cad-datum-labels text { fill: var(--text-2); font: 11px var(--font); }
+.cad-model-start h2 { margin: 0 0 14px; font-size: clamp(15px, 4cqw, 23px); line-height: 1.3; text-align: center; font-weight: 600; letter-spacing: -.035em; }
+.cad-model-start-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.cad-model-start-actions > button { min-height: 36px; padding-inline: 11px; font-size: 12px; }
+.cad-model-pick { position: absolute; inset: auto auto var(--cad-dock-clearance) 50%; translate: -50% 0; z-index: 6; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 20px); padding: 5px 5px 5px 11px; background: var(--float); border: 1px solid var(--accent); border-radius: 6px; color: var(--text); font-size: 12px; }
+@container (max-width: 290px) { .cad-model-head { inset: 8px 8px auto; } .cad-model-head > span { gap: 3px; font-size: 10px; } .cad-model-views > :is(button, label) { padding: 5px; gap: 3px; } }

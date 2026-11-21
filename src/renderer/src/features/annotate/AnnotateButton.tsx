@@ -1,5 +1,5 @@
 import { ChevronDown, MessageSquarePlus, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '@/state/store';
 import { useAnnotate } from './annotateStore';
@@ -25,30 +25,29 @@ function Explanation({ anchor, mode, queued }: { anchor: DOMRect; mode: boolean;
 }
 
 /**
- * The purple button of the notes for the agent (briefs 204, 209, 210): "AI Annotate", the same in every place, set where each place has
- * room for it — in its own bar, or floating in a corner where it has none (`floating`). Its main part switches the mode in which
+ * The annotation control. Its main part switches the mode in which
  * what a click will pick lights up and a click writes a note on it; behind a line, how many notes wait for the agent and a chevron
  * that opens the queue — closed until it is asked for, so the place stays clear.
  */
-export function AnnotateButton({ floating = false }: { floating?: boolean }) {
+export function AnnotateButton({ fallback = false }: { fallback?: boolean }) {
   const mode = useAnnotate((s) => s.mode), setMode = useAnnotate((s) => s.setMode);
   const trayOpen = useAnnotate((s) => s.trayOpen), setTrayOpen = useAnnotate((s) => s.setTrayOpen);
   const queued = useApp((s) => s.project?.annotations?.filter((note) => note.status === 'queued').length ?? 0);
   const host = useRef<HTMLSpanElement>(null), button = useRef<HTMLButtonElement>(null);
   const [explain, setExplain] = useState<DOMRect | null>(null);
   const timer = useRef(0);
-  // A place that has the button in its own bar says so: the corner stays empty.
-  useEffect(() => (floating ? undefined : useAnnotate.getState().host()), [floating]);
+  // A workspace with its own dock takes the place of the fallback before paint.
+  useLayoutEffect(() => (fallback ? undefined : useAnnotate.getState().host()), [fallback]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const rest = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => button.current && setExplain(button.current.getBoundingClientRect()), EXPLAIN_AFTER_MS); };
   const leave = () => { window.clearTimeout(timer.current); setExplain(null); };
   return (
-    <span ref={host} className={`annotate-host annotate-ui ${floating ? 'floating' : ''}`}>
+    <span ref={host} className="annotate-host annotate-ui">
       <span className={`annotate-split ${mode ? 'on' : ''}`}>
         <button
           ref={button}
           className="annotate-btn"
-          aria-label={mode ? 'AI Annotate is on: click what a note is about' : 'AI Annotate: write a note for your AI agent on a part, a pin, a track or a line'}
+          aria-label={mode ? 'AI Annotate is on: click what a note is about' : 'Add AI annotation'}
           aria-pressed={mode}
           onPointerEnter={rest}
           onPointerLeave={leave}

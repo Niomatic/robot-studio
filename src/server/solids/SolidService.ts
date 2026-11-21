@@ -27,6 +27,9 @@ export interface DefineOptions {
   assemblyId?: string;
   /** Optional caller snapshot, checked again after the asynchronous kernel build. */
   source?: { projectId: string; revision: number };
+  /** The editor supplies its entire manufacturing draft, including deleted fields. */
+  replaceManufacturing?: boolean;
+  scope?: string;
 }
 
 /** Mesh and topology are derived together; hash identifies their exact immutable contents. */
@@ -57,17 +60,22 @@ export class SolidService {
   }
 
   /** Catalog primitives and custom solids share this read-only snapshot; no module is changed. */
-  async geometry(moduleId: string): Promise<GeometrySnapshot> {
+  async geometry(moduleId: string, featureOwners = false): Promise<GeometrySnapshot> {
     const def = this.store.lookup(moduleId);
     if (!def) throw new Error(`Module "${moduleId}" is not in the catalog or the project.`);
-    const featureIdentity = JSON.stringify(moduleFeatures(def));
-    const features = normalizeFeatures(JSON.parse(featureIdentity));
+    const features = moduleFeatures(def);
+    return { moduleId, featureIdentity: JSON.stringify(features), ...await this.geometryFeatures(features, featureOwners) };
+  }
+
+  /** The exact mesh and topology of an unsaved or partially rebuilt feature sequence. */
+  async geometryFeatures(raw: unknown, featureOwners = false): Promise<Omit<GeometrySnapshot, 'moduleId' | 'featureIdentity'>> {
+    const features = normalizeFeatures(raw);
     const assets = this.assetsFor(features);
-    const key = sha(KERNEL_TAG + JSON.stringify(features) + Object.keys(assets).sort().map((name) => `${name}:${sha(assets[name])}`).join('|'));
+    const key = sha(KERNEL_TAG + (featureOwners ? '/feature-owners/' : '') + JSON.stringify(features) + Object.keys(assets).sort().map((name) => `${name}:${sha(assets[name])}`).join('|'));
     let known = this.snapshots.get(key);
     if (!known) {
       if (this.snapshots.size >= SNAPSHOTS_KEPT) this.snapshots.clear();
-      known = this.kernel.snapshot(features, assets).then((built) => {
+      known = this.kernel.snapshot(features, assets, featureOwners).then((built) => {
         // Counts alone cannot detect a different triangulation or a different assignment of faces.
         const hash = sha(key + sha(built.mesh) + JSON.stringify(built.topology)).slice(0, 24);
         const derived: SolidDerived = { ...built.derived, hash };
@@ -78,12 +86,12 @@ export class SolidService {
       this.snapshots.set(key, known);
       known.catch(() => { if (this.snapshots.get(key) === known) this.snapshots.delete(key); });
     }
-    return structuredClone({ moduleId, featureIdentity, ...await known });
+    return structuredClone(await known);
   }
 
   /** Optional hash binding refuses stale picks after the module's geometry changes. */
-  async topology(moduleId: string, expectedHash?: string): Promise<Topology> {
-    const snapshot = await this.geometry(moduleId);
+  async topology(moduleId: string, expectedHash?: string, featureOwners = false): Promise<Topology> {
+    const snapshot = await this.geometry(moduleId, featureOwners);
     if (expectedHash !== undefined && snapshot.hash !== expectedHash) throw new Error(`The geometry of "${moduleId}" changed; request its current geometry before picking.`);
     return snapshot.topology;
   }
@@ -166,7 +174,7 @@ export class SolidService {
     requireCurrent();
     const { def, derived } = await this.prepare(raw);
     requireCurrent();
-    const defined = this.store.dispatch({ type: 'module.define', module: def }, origin);
+    const defined = this.store.dispatch({ type: 'module.define', module: def, replaceManufacturing: opts.replaceManufacturing }, origin, opts.scope);
     const out: Record<string, unknown> = { moduleId: def.id, replaced: defined.replaced, usedBy: defined.usedBy, volume_mm3: derived.volume_mm3, bounds: derived.bounds, centerOfMass: derived.centerOfMass, mass_g: def.mass_g };
     if (opts.place) out.part = this.store.dispatch({ type: 'part.add', moduleId: def.id, ...(opts.assemblyId ? { assemblyId: opts.assemblyId } : {}) }, origin);
     return out;

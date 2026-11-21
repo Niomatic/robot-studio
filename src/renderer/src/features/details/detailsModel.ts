@@ -1,6 +1,6 @@
 import { boundsSize, geometryBounds } from '@core/geometry';
 import { PART_GROUPS } from '@core/groups';
-import type { ModuleDef, PartGroup, PartInstance } from '@core/types';
+import type { ModuleDef, PartGroup, PartInstance, Project } from '@core/types';
 import type { DetailsTab } from '@/state/store';
 
 /**
@@ -28,6 +28,13 @@ export function partTabs(part: Pick<PartInstance, 'route'>, def: Pick<ModuleDef,
 
 /** The tab to show: the one looked at last when this thing has it, else its first. */
 export const tabShown = (tabs: DetailsTab[], asked: DetailsTab): DetailsTab => (tabs.includes(asked) ? asked : tabs[0]);
+
+/** Geometry belongs to the shared project design. Boards and routed wires have their own editors. */
+export function partDesignTarget(project: Pick<Project, 'customModules'>, part: Pick<PartInstance, 'moduleId' | 'route'>): { design: string } | null {
+  if (part.route) return null;
+  const def = project.customModules.find((module) => module.id === part.moduleId);
+  return def && !def.board ? { design: def.id } : null;
+}
 
 export const massText = (g: number): string => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${Math.round(g * 10) / 10} g`);
 

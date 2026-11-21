@@ -1,0 +1,58 @@
+.cad-dimension-overlay { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.cad-dimension-grip {
+  --ruler-angle: 0rad;
+  --ruler-span: 0px;
+  --minor-tick: 8px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: 500 11px var(--font);
+  color: var(--grip-color);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.cad-grip-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--grip-color);
+  border-radius: 50%;
+  background: var(--float);
+  color: var(--grip-color);
+  box-shadow: 0 1px 3px #0004;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.cad-grip-button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--ruler-angle)); }
+.cad-grip-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cad-dimension-grip[data-shown] .cad-grip-button { color: white; background: var(--grip-color); border-color: white; }
+.cad-dimension-grip[data-dragging] .cad-grip-button { cursor: grabbing; }
+.cad-grip-readout { position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cad-dimension-grip[data-direction=left] .cad-grip-readout { left: auto; right: calc(100% + 4px); align-items: flex-end; }
+.cad-dimension-grip[data-direction=up] .cad-grip-readout, .cad-dimension-grip[data-direction=down] .cad-grip-readout { left: 50%; transform: translateX(-50%); align-items: center; }
+.cad-dimension-grip[data-direction=up] .cad-grip-readout { top: auto; bottom: calc(100% + 4px); }
+.cad-dimension-grip[data-direction=down] .cad-grip-readout { top: calc(100% + 4px); }
+.cad-grip-value, .cad-grip-readout small {
+  padding: 3px 6px; border: 1px solid var(--grip-color); border-radius: 4px;
+  background: var(--float); color: var(--text); line-height: 1.2; box-shadow: 0 1px 4px #0002;
+}
+.cad-grip-value b { margin-left: 3px; font: 600 11px var(--mono); }
+.cad-grip-readout small { padding: 2px 5px; border-color: var(--line); color: var(--text-2); font: 10px var(--mono); }
+.cad-grip-projection { position: absolute; left: 50%; top: 50%; transform: rotate(var(--ruler-angle)); pointer-events: none; }
+.cad-grip-ruler {
+  position: absolute; right: 0; bottom: 12px; width: var(--ruler-span); height: 7px; color: var(--text); border-bottom: 1px solid currentColor;
+  background-image: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px var(--minor-tick)), repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(5 * var(--minor-tick)));
+  background-size: 100% 3px, 100% 6px; background-position: left bottom; background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 0 #fff9);
+}
+.cad-grip-ruler::before, .cad-grip-ruler::after { content: ''; position: absolute; bottom: -12px; width: 1px; height: 16px; background: currentColor; }
+.cad-grip-ruler::before { left: 0; }
+.cad-grip-ruler::after { right: 0; }
+.cad-angular-grip { --grip-color: #704bb4; }
+.cad-angular-grip select { pointer-events: auto; background: var(--float); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 3px; font: 10px var(--font); cursor: pointer; }

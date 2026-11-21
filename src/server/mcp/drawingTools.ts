@@ -10,6 +10,7 @@ import type { ToolRegistrar } from '../mcp';
 import { PAPER_NAMES, SCALES, type PaperName } from '@core/drawing/layout';
 import { FLAT_VIEWS, OPTIONAL_VIEWS, type FlatView, type OptionalView } from '@core/drawing/setup';
 import type { DimensionSpec, DrawingService, PointRef } from '../solids/DrawingService';
+import { makingGuideSchema } from './makingGuideSchema';
 import { settleWithin } from './settle';
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
@@ -37,7 +38,7 @@ const featureTolerance = featureRef.extend({
   limits: z.tuple([z.number(), z.number()]).optional().describe('Instead of a fit: [upper, lower] limit deviations in mm, e.g. [0.05, 0]'),
   ra_um: z.number().positive().optional().describe('Roughness of this surface, Ra in µm'),
   note: z.string().optional().describe('A few words for the maker, e.g. "press fit for F693ZZ"'),
-  thread: z.string().optional().describe(`A thread on it: ${THREAD_HELP}. The feature is modelled at the thread's nominal diameter (an M3 hole is Ø3, so that its screw fits it without a clash); the drawing gives the tap drill`),
+  thread: z.string().optional().describe(`A thread on it: ${THREAD_HELP}. Use the nominal size as the reference diameter. The drawing gives the tap drill for an internal thread, or the cutting length on an external shaft.`),
   thread_depth: z.number().positive().optional().describe('How far the thread runs, mm; left out: the whole length of the feature'),
 });
 
@@ -74,7 +75,8 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
         `material: a real grade. Known, with their densities: ${TEMPLATE_MATERIALS.map((m) => m.name).join(', ')} — another name is kept as written, but its mass is then unknown. ` +
         `stock: what it is cut from — form "sheet" [thickness], "rod" [diameter], "tube" [outer diameter, wall], "bar" [width, height] or "block" [x, y, z], sizes in mm. A laser-cut part must be as thick as its sheet. A printed part has none. ` +
         `steps: its route, in the order it is done; the list replaces the one before. The first step gives the part its shape and follows from its process (3d-print → print · laser-cut → laser · cnc → mill, turn or saw). Each step is { op, note, on }: ${MAKING_OPS.map((op) => `"${op}" — ${MAKING_OP[op].what}`).join('; ')}. ` +
-        'note says what the step makes and what the maker has to know (for a finish: which; for a print only what its numbers do not say). on names the holes or shafts the step works on, found by what they are (feature, diameter and, to mean one of several, a point on its axis — as in set_tolerances; get_drawing lists them); a hole no step names is made with the part\'s shape. ' +
+        'note says what the step makes and what the maker has to know (for a finish: which; for a print only what its numbers do not say). on names the holes or shafts the step works on, found by what they are (feature, diameter and, to mean one of several, a point on its axis — as in set_tolerances; get_drawing lists them); a hole no step names is made with the part\'s shape. A bend step can include bend: {angle_deg, inside_radius_mm}; use the note to say where the bend lies. A part can use more than one process, e.g. laser then bend. A route records operations and dimensions; it does not compute a flat pattern. ' +
+        'A step can carry an illustrated guide. Use {kind:"standard",id} from list_making_guides for this operation, or {kind:"custom",title,frames} with shape data for this part. Before replacing part of a route, read the current manufacturing.steps for this module in get_bom. Omit guide on a replacement step to clear its assignment. ' +
         'What a hole has to be — a fit, limits, a thread — is said with set_tolerances; a thread needs a "thread" step here. process changes how it is made as a whole. A field left out stays as it is; null clears it. ' +
         `print: a 3D-printed part's settings as numbers — what the slicer is told (slice_part) and what decides whether the part fits its printer: { down, layer_mm, walls, infill, pattern, supports, brim_mm }. down is the face that lies on the bed, as the direction of the part's own frame that points down: ${PRINT_DOWNS.map((d) => `"${d}"`).join(', ')} ("-z" is as modelled, "+z" upside down) — choose it for strength (layers run along what carries load), for the fewest overhangs, and so that it fits the bed; every printed part has to say it (make.print_face). layer_mm: layer height (0.2 is usual for a 0.4 mm nozzle). walls: perimeters (3–4 for a part that carries load). infill: 0–1 (0.2 light, 0.4 structural). pattern: ${PRINT_PATTERNS.join(', ')}. supports: "none", "bed" (only where an overhang is above the bed) or "everywhere" (also standing on the part) — say what the part really needs in that orientation. brim_mm: a brim for a small footprint. A setting left out is the printer profile's; settings are laid over the ones the part has, null clears one. ` +
         'Example, a plate cut from sheet with four tapped holes and a reamed bearing seat: {"moduleId":"custom.plate","material":"Aluminium 5052","stock":{"form":"sheet","size":[3]},"steps":[{"op":"laser","note":"outline and all holes"},{"op":"ream","on":[{"feature":"hole","diameter":8}]},{"op":"thread","on":[{"feature":"hole","diameter":3}]},{"op":"deburr"},{"op":"finish","note":"anodise black"}]}',
@@ -86,7 +88,13 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
         fill: z.number().gt(0).max(1).nullable().optional().describe('How much of a printed part\'s volume is material, 0–1: its mass follows'),
         note: z.string().nullable().optional().describe('Anything else the maker needs to know that is no step'),
         stock: z.object({ form: z.enum(['sheet', 'rod', 'tube', 'bar', 'block']), size: z.array(z.number().positive()).min(1).max(3), note: z.string().optional() }).nullable().optional(),
-        steps: z.array(z.object({ op: z.enum(MAKING_OPS as [MakingOp, ...MakingOp[]]), note: z.string().optional(), on: z.array(featureRef).max(50).optional() })).max(40).nullable().optional(),
+        steps: z.array(z.object({
+          op: z.enum(MAKING_OPS as [MakingOp, ...MakingOp[]]),
+          note: z.string().optional(),
+          on: z.array(featureRef).max(50).optional(),
+          bend: z.object({ angle_deg: z.number().gt(-180).lt(180).optional(), inside_radius_mm: z.number().nonnegative().optional() }).optional(),
+          guide: makingGuideSchema.optional(),
+        })).max(40).nullable().optional(),
         print: z
           .object({
             down: z.enum(PRINT_DOWNS as [PrintDown, ...PrintDown[]]).nullable().optional(),

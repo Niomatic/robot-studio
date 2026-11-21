@@ -21,12 +21,19 @@ const COARSE: [number, number, number][] = [
   [24, 3, 21],
 ];
 
+/** ISO 2306:1972, Table 2. Recommended drills for cutting common fine-pitch threads (mm). */
+export const FINE_TAP_DRILLS: Readonly<Record<string, number>> = {
+  'M2.5x0.35': 2.15, 'M3x0.35': 2.65, 'M4x0.5': 3.5, 'M5x0.5': 4.5,
+  'M6x0.75': 5.2, 'M8x1': 7, 'M10x1.25': 8.8, 'M10x1': 9,
+  'M12x1.5': 10.5, 'M12x1.25': 10.8, 'M12x1': 11,
+};
+
 export interface Thread {
   /** As it is written on a drawing: "M3", "M8x1". */
   name: string;
   nominal: number;
   pitch: number;
-  /** The hole a tap is run into. A fine thread's is its nominal diameter less its pitch. */
+  /** Cutting tap drill. For a custom pitch outside our tables this is an estimate. */
   tap_drill: number;
   coarse: boolean;
 }
@@ -46,5 +53,7 @@ export function parseThread(spec: string): Thread {
   const pitch = Number(m[2]);
   if (!(pitch > 0) || pitch >= nominal / 2) throw new Error(`A pitch of ${pitch} mm is not one an M${nominal} thread can have.`);
   if (coarse && coarse[1] === pitch) return { name: `M${nominal}`, nominal, pitch, tap_drill: coarse[2], coarse: true };
-  return { name: `M${nominal}x${pitch}`, nominal, pitch, tap_drill: Math.round((nominal - pitch) * 100) / 100, coarse: false };
+  const name = `M${nominal}x${pitch}`;
+  const tap_drill = FINE_TAP_DRILLS[name] ?? Math.round((nominal - pitch) * 100) / 100;
+  return { name, nominal, pitch, tap_drill, coarse: false };
 }

@@ -1,0 +1,20 @@
+.cad-making, .cad-making-stock, .cad-making-route, .cad-making-step, .cad-making-target { display: grid; gap: 9px; min-width: 0; }
+.cad-making { padding: 14px; color: var(--text-2); font-size: 11px; }
+.cad-making fieldset { border: 1px solid var(--line); border-radius: 7px; margin: 0; padding: 8px; }
+.cad-making legend { color: var(--text); font-weight: 600; padding: 0 4px; }
+.cad-making-field { display: grid; gap: 4px; min-width: 0; }
+.cad-making-field .input, .cad-making-step-heading .input { min-width: 0; width: 100%; }
+.cad-making-field textarea { resize: vertical; }
+.cad-making-numbers { display: flex; gap: 7px; }
+.cad-making-numbers > * { flex: 1 1 0; }
+.cad-making-numbers span { text-transform: capitalize; }
+.cad-making-route ol { list-style: none; display: grid; margin: 0; padding: 0; gap: 8px; }
+.cad-making-step { padding: 7px; border: 1px solid var(--line); border-radius: 5px; }
+.cad-making-step-heading { display: flex; align-items: center; gap: 4px; }
+.cad-making-step-heading .icon-btn { flex: 0 0 22px; width: 22px; height: 24px; padding: 0; }
+.cad-making-diameter { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cad-making-diameter span { white-space: nowrap; }
+.cad-making-targets summary { cursor: pointer; margin-bottom: 5px; }
+.cad-making-target { margin-bottom: 8px; }
+.cad-making-check { display: flex; align-items: center; gap: 6px; }
+.cad-making-message { margin: 0; color: var(--text-2); line-height: 1.5; }

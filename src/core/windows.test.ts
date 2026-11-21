@@ -25,6 +25,17 @@ describe('the name of what a window shows', () => {
     // Controls is a mode of the Robot place, not a place that can be taken out by itself.
     for (const bad of [null, undefined, 7, '', 'schematic', 'place:', 'place:controls', 'place:nowhere', 'file:', 'file:U1', 'file:U1:', 'file::main.ino', 'file:U 1:main.ino', 'file:U1:a\nb', `file:U1:${'x'.repeat(201)}`]) expect(parseView(bad), String(bad)).toBeNull();
   });
+
+  it('accepts a custom design id independently of its placed instances', () => {
+    const design = { design: 'hexapod.femur-plate' };
+    expect(parseView(viewKey(design))).toEqual(design);
+    expect(heldPlaces([win(design)])).toEqual([]);
+    expect(parseView('design:invalid/id')).toBeNull();
+    const draft = { newDesign: 'draft-1' };
+    expect(parseView(viewKey(draft))).toEqual(draft);
+    expect(parseView('new-design:')).toBeNull();
+    expect(heldPlaces([win(draft)])).toEqual([]);
+  });
 });
 
 describe('where a place is shown', () => {

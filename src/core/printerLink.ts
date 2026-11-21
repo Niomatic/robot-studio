@@ -225,6 +225,8 @@ export interface SendResult {
   machine: string;
   /** The file's name as the printer has it, or the path it was copied to. */
   file: string;
+  /** The actual destination folder, when the G-code was copied to one. */
+  folder?: string;
   /** Whether the printer was told to start printing it. */
   started: boolean;
   at: string;

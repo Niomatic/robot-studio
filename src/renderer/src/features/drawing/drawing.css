@@ -42,7 +42,7 @@
 
 .dw-writing { position: absolute; min-width: 220px; padding: 3px 6px; border: 1px solid var(--accent); border-radius: 5px; background: var(--bg-1); color: var(--text); font-family: Helvetica, Arial, sans-serif; resize: none; outline: none; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
 
-.dw-panel { min-height: 0; overflow-x: hidden; overflow-y: auto; border-left: 1px solid var(--line); background: var(--bg-1); padding: 4px 0 16px; }
+.dw-panel { --workspace-scroll-padding: 16px; min-height: 0; overflow-x: hidden; overflow-y: auto; border-left: 1px solid var(--line); background: var(--bg-1); padding: 4px 0 16px; }
 .dw-section { padding: 10px 14px 12px; border-bottom: 1px solid var(--line); }
 .dw-section > header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .dw-section h3 { margin: 0; font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }

@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
 const SHAPES: Record<string, ReactNode> = {
+  stock_block: <><path d="m3 8 9-4 9 4-9 4-9-4Zm0 0v8l9 4 9-4V8m-9 4v8" /></>,
+  slotted_plate: <><path d="m3 10 8-5 10 5-8 6-10-5ZM3 11v4l10 5 8-6v-4m-8 6v4" /><path d="M9 10c-1.2-.6-.4-1.6.6-1.3l5 2.2c1.2.6.4 1.6-.6 1.3L9 10Z" /></>,
+  bent_flange: <><path d="M4 5v8q0 2 2 3l8 4 6-3v-2l-7-4q-1-.6-1-2V2L4 5Zm0 0 2 1 6-4M6 6v6q0 2 2 3l6 3 6-3m-6 3v2" /></>,
   plate: <><path d="m3 10 8-5 10 5-8 6-10-5ZM3 11v4l10 5 8-6v-4M13 16v4" /><circle cx="11" cy="9" r=".7" /><circle cx="16" cy="11" r=".7" /></>,
   l_bracket: <><path d="M5 13V5l6-2v8l9 4v3l-7 3-8-4ZM5 5l3 2 3-4M8 7v8l5 3 7-3M13 18v3" /><path d="M9 10v2m6 3 2 1" /></>,
   nema17_mount: <><path d="M4 16V6l9-3 3 2v10l5 2-9 4-8-3ZM4 6l3 2 9-3M7 8v10m5 3v-3" /><ellipse cx="11.5" cy="11.5" rx="2.5" ry="3.5" /></>,

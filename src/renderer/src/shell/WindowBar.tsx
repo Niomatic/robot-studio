@@ -1,10 +1,13 @@
 import { Bot, Box, CircuitBoard, DraftingCompass, FileCode, Folder, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
-import { isEditor, type WindowView } from '@core/windows';
+import { isDesign, isEditor, type WindowView } from '@core/windows';
 import { workspaceInfo } from '@/app/workspaces';
 import '@/features/windows/windows.css';
 import { scopeName } from '@core/history';
 import { redo, request, undo, useApp, useHistory } from '@/state/store';
+import { canRedoProfile, canUndoProfile, runEditorHistory, useSketchHistory } from '@/features/editor/profileHistory';
+import { useWizardHistory } from '@/features/editor/wizard/wizardHistory';
+import { finishEdits, partEdits, previewEdits } from '@/features/editor/draftHistory';
 import { AgentPill, HealthPill } from './Pills';
 
 /**
@@ -16,13 +19,29 @@ import { AgentPill, HealthPill } from './Pills';
 export function WindowBar({ view }: { view: WindowView }) {
   const project = useApp((s) => s.project!.name);
   // This place's own Undo and Redo (brief 191).
-  const { scope: historyPlace, canUndo, canRedo } = useHistory();
+  const history = useHistory();
+  const preview = previewEdits.useHistory();
+  const sketchOpen = useSketchHistory((s) => !!s.session);
+  const sketch = sketchOpen && !preview.current;
+  const canUndoSketch = useSketchHistory(canUndoProfile);
+  const canRedoSketch = useSketchHistory(canRedoProfile);
+  const wizard = useWizardHistory((s) => s.current?.value.op);
+  const canUndoWizard = useWizardHistory((s) => s.past.length > 0);
+  const canRedoWizard = useWizardHistory((s) => s.future.length > 0);
+  const finish = finishEdits.useHistory();
+  const part = partEdits.useHistory();
+  const draftStack = preview.current ? preview : finish.current ? finish : part.current || part.future.length ? part : null;
+  const localName = preview.current ? 'Feature preview' : finish.current?.op === 'fillet' ? 'Fillet' : finish.current ? 'Chamfer' : 'Part design';
+  const historyName = sketch ? 'Sketch' : wizard === 'hole' ? 'Hole Wizard' : wizard ? 'External thread' : draftStack ? localName : scopeName(history.scope);
+  const canUndo = !part.blocked && (sketch ? canUndoSketch : wizard ? canUndoWizard : draftStack ? draftStack.past.length > 0 : history.canUndo);
+  const canRedo = !part.blocked && (sketch ? canRedoSketch : wizard ? canRedoWizard : draftStack ? draftStack.future.length > 0 : history.canRedo);
   // What is edited here, by its name in the project as it is now.
-  const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : 'drawing' in view ? s.project!.customModules.find((m) => m.id === view.drawing)?.name : 'board' in view ? s.project!.boards?.find((b) => b.id === view.board)?.name : undefined));
+  const moduleId = 'design' in view ? view.design : 'drawing' in view ? view.drawing : undefined;
+  const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : 'board' in view ? s.project!.boards?.find((b) => b.id === view.board)?.name : s.project!.customModules.find((m) => m.id === moduleId)?.name));
   const place = 'place' in view ? workspaceInfo(view.place) : null;
-  const Icon = place?.icon ?? ('assembly' in view ? Folder : 'part' in view ? Box : 'drawing' in view ? DraftingCompass : 'board' in view ? CircuitBoard : FileCode);
-  const name = place ? place.label : 'file' in view ? view.file.path : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'board' in view ? 'Circuit board' : 'Part'));
-  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : 'drawing' in view ? 'Drawing' : 'board' in view ? 'Making' : null;
+  const Icon = place?.icon ?? ('assembly' in view ? Folder : 'part' in view || isDesign(view) ? Box : 'drawing' in view ? DraftingCompass : 'board' in view ? CircuitBoard : FileCode);
+  const name = place ? place.label : 'file' in view ? view.file.path : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'board' in view ? 'Circuit board' : isDesign(view) ? 'Part design' : 'Part'));
+  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : isDesign(view) ? '3D Design' : 'drawing' in view ? 'Drawing' : 'board' in view ? 'Making' : null;
 
   // The taskbar and Alt+Tab tell the windows apart by this.
   useEffect(() => {
@@ -47,13 +66,13 @@ export function WindowBar({ view }: { view: WindowView }) {
         <HealthPill />
         <AgentPill />
         <span className="sep" />
-        <button className="icon-btn" disabled={!canUndo} title={`Undo in ${scopeName(historyPlace)} (Ctrl+Z)`} onClick={() => void undo()}>
+        <button className="icon-btn" disabled={!canUndo} title={`Undo in ${historyName} (Ctrl+Z)`} onClick={() => runEditorHistory('undo', undo)}>
           <Undo2 size={16} />
         </button>
-        <button className="icon-btn" disabled={!canRedo} title={`Redo in ${scopeName(historyPlace)} (Ctrl+Y)`} onClick={() => void redo()}>
+        <button className="icon-btn" disabled={!canRedo} title={`Redo in ${historyName} (Ctrl+Y)`} onClick={() => runEditorHistory('redo', redo)}>
           <Redo2 size={16} />
         </button>
-        <button className="icon-btn" title={place ? 'Back into the main window' : 'file' in view ? 'Back into the main window, in Code' : 'Close, and show it in the robot in the main window'} onClick={() => void request('window.dock')}>
+        <button className="icon-btn" title={place ? 'Back into the main window' : 'file' in view ? 'Back into the main window, in Code' : isDesign(view) ? 'Close and return to Parts' : 'Close, and show it in the robot in the main window'} onClick={() => void request('window.dock')}>
           <PanelTopClose size={16} />
         </button>
       </div>

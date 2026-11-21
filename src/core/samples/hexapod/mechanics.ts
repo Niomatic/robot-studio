@@ -46,8 +46,8 @@ export function buildBody(asm: Assembler, run: Run): Body {
 
   // The controller board, on four standoffs above the top plate.
   const lifts = BOARD_POSTS.map((p, i) => {
-    const post = asm.fixed(STANDOFF, electronics, `Board standoff ${i + 1}`, at([p[0], p[1], TOP]), `${topPlate}.board_post_${i + 1}`, 'bottom');
-    asm.screw('m3x8', `${topPlate}.board_screw_${i + 1}`, electronics);
+    const post = asm.fixed(STANDOFF, group, `Board standoff ${i + 1}`, at([p[0], p[1], TOP]), `${topPlate}.board_post_${i + 1}`, 'bottom');
+    asm.screw('m3x8', `${topPlate}.board_screw_${i + 1}`, group);
     return post;
   });
   // The controller board is not modelled here: it is the board its PCB makes (brief 181) — its outline, its stack and its
@@ -65,10 +65,10 @@ export function buildBody(asm: Assembler, run: Run): Body {
   asm.mate(`${lifts[0]}.top`, `${board}.${holePort('CHASSIS1', 'bottom')}`, { expect: at([0, 0, TOP + BOARD.lift]) });
 
   // Camera mast at the nose, the camera looking forward (+X).
-  const mast = asm.fixed(PART.mast, electronics, 'Camera mast', at([MAST.x, 0, TOP]), `${topPlate}.mast`, 'base');
-  for (const n of [1, 2]) asm.nut(asm.screw('m3x12', `${mast}.screw_${n}`, electronics), nutAt(4 + PLATE), electronics);
+  const mast = asm.fixed(PART.mast, group, 'Camera mast', at([MAST.x, 0, TOP]), `${topPlate}.mast`, 'base');
+  for (const n of [1, 2]) asm.nut(asm.screw('m3x12', `${mast}.screw_${n}`, group), nutAt(4 + PLATE), group);
   const camera = asm.fixed(CAMERA, electronics, 'Camera', frame([0, 1, 0], [0, 0, 1], [1, 0, 0], [MAST.x + 13, 0, TOP + MAST.cameraZ]), `${mast}.camera`, 'back');
-  for (const n of [1, 2, 3, 4]) asm.nut(asm.screw('m2x10', `${camera}.hole${n}`, electronics), 1 + 3 + 4 + 0.8, electronics, { module: 'fastener.nut.hex-m2' });
+  for (const n of [1, 2, 3, 4]) asm.nut(asm.screw('m2x10', `${camera}.hole${n}`, group), 1 + 3 + 4 + 0.8, group, { module: 'fastener.nut.hex-m2' });
 
   return { group, electronics, topPlate, bottomPlate, board, battery };
 }

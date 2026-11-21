@@ -350,7 +350,7 @@
       "id": "F25",
       "moduleId": "fastener.standoff.m3x30",
       "name": "Board standoff 1",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [60, 22, 144],
       "rotation": [0, 0, 0]
     },
@@ -358,7 +358,7 @@
       "id": "F26",
       "moduleId": "fastener.screw.shcs-m3x8",
       "name": "M3×8 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [60, 22, 140],
       "rotation": [-180, 0, -180]
     },
@@ -366,7 +366,7 @@
       "id": "F27",
       "moduleId": "fastener.standoff.m3x30",
       "name": "Board standoff 2",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [60, -22, 144],
       "rotation": [0, 0, 0]
     },
@@ -374,7 +374,7 @@
       "id": "F28",
       "moduleId": "fastener.screw.shcs-m3x8",
       "name": "M3×8 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [60, -22, 140],
       "rotation": [-180, 0, -180]
     },
@@ -382,7 +382,7 @@
       "id": "F29",
       "moduleId": "fastener.standoff.m3x30",
       "name": "Board standoff 3",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [-60, 22, 144],
       "rotation": [0, 0, 0]
     },
@@ -390,7 +390,7 @@
       "id": "F30",
       "moduleId": "fastener.screw.shcs-m3x8",
       "name": "M3×8 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [-60, 22, 140],
       "rotation": [-180, 0, -180]
     },
@@ -398,7 +398,7 @@
       "id": "F31",
       "moduleId": "fastener.standoff.m3x30",
       "name": "Board standoff 4",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [-60, -22, 144],
       "rotation": [0, 0, 0]
     },
@@ -406,7 +406,7 @@
       "id": "F32",
       "moduleId": "fastener.screw.shcs-m3x8",
       "name": "M3×8 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [-60, -22, 140],
       "rotation": [-180, 0, -180]
     },
@@ -422,7 +422,7 @@
       "id": "P4",
       "moduleId": "hexapod.camera-mast",
       "name": "Camera mast",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [82, 0, 144],
       "rotation": [0, 0, 0]
     },
@@ -430,7 +430,7 @@
       "id": "F33",
       "moduleId": "fastener.screw.shcs-m3x12",
       "name": "M3×12 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [78, 8, 148],
       "rotation": [0, 0, 0]
     },
@@ -438,7 +438,7 @@
       "id": "F34",
       "moduleId": "fastener.nut.hex-m3",
       "name": "M3 hex nut",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [78, 8, 138.8],
       "rotation": [180, 0, 180]
     },
@@ -446,7 +446,7 @@
       "id": "F35",
       "moduleId": "fastener.screw.shcs-m3x12",
       "name": "M3×12 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [78, -8, 148],
       "rotation": [0, 0, 0]
     },
@@ -454,7 +454,7 @@
       "id": "F36",
       "moduleId": "fastener.nut.hex-m3",
       "name": "M3 hex nut",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [78, -8, 138.8],
       "rotation": [180, 0, 180]
     },
@@ -470,7 +470,7 @@
       "id": "F37",
       "moduleId": "fastener.screw.shcs-m2x10",
       "name": "M2×10 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [96, -10.5, 158.07],
       "rotation": [0, 90, 0]
     },
@@ -478,7 +478,7 @@
       "id": "F38",
       "moduleId": "fastener.nut.hex-m2",
       "name": "M2 hex nut",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [87.2, -10.5, 158.07],
       "rotation": [0, -90, 0]
     },
@@ -486,7 +486,7 @@
       "id": "F39",
       "moduleId": "fastener.screw.shcs-m2x10",
       "name": "M2×10 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [96, 10.5, 158.07],
       "rotation": [0, 90, 0]
     },
@@ -494,7 +494,7 @@
       "id": "F40",
       "moduleId": "fastener.nut.hex-m2",
       "name": "M2 hex nut",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [87.2, 10.5, 158.07],
       "rotation": [0, -90, 0]
     },
@@ -502,7 +502,7 @@
       "id": "F41",
       "moduleId": "fastener.screw.shcs-m2x10",
       "name": "M2×10 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [96, -10.5, 170.57],
       "rotation": [0, 90, 0]
     },
@@ -510,7 +510,7 @@
       "id": "F42",
       "moduleId": "fastener.nut.hex-m2",
       "name": "M2 hex nut",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [87.2, -10.5, 170.57],
       "rotation": [0, -90, 0]
     },
@@ -518,7 +518,7 @@
       "id": "F43",
       "moduleId": "fastener.screw.shcs-m2x10",
       "name": "M2×10 socket head cap screw",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [96, 10.5, 170.57],
       "rotation": [0, 90, 0]
     },
@@ -526,7 +526,7 @@
       "id": "F44",
       "moduleId": "fastener.nut.hex-m2",
       "name": "M2 hex nut",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "position": [87.2, 10.5, 170.57],
       "rotation": [0, -90, 0]
     },

@@ -52,7 +52,7 @@ export function ControlOutline() {
 
   return (
     <div className="panel control-outline">
-      <div className="panel-body">
+      <div className="panel-body workspace-dock-scroll">
         <ControlGroup
           icon={Gamepad2}
           label="Controls"

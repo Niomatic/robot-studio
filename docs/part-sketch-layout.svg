@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" font-family="Segoe UI,sans-serif" font-size="13" fill="#233247">
+  <title>Part editor layout study: drawing a rectangle on the XY plane</title>
+  <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#dde5ef"/></pattern></defs>
+  <rect width="980" height="510" fill="#fff"/>
+  <path fill="#edf1f5" d="M0 0h980v35H0z"/><text x="16" y="23" font-weight="600">Part design  /  Mounting plate</text>
+  <g font-weight="600"><text x="22" y="58" fill="#2054c6">Sketch</text><text x="105" y="58">Features</text><text x="195" y="58">Holes &amp; threads</text><text x="342" y="58">Manufacturing</text></g>
+  <path d="M14 67h60" stroke="#3f72db" stroke-width="3"/>
+  <g fill="none" stroke="#315cae" stroke-width="2"><rect x="32" y="84" width="26" height="17" fill="#d6e5ff"/><circle cx="128" cy="93" r="12" fill="#d6e5ff"/><path d="m198 104 9-20 20 6 1 12z" fill="#d6e5ff"/>
+    <path d="m300 93 8 8 17-21" stroke="#17835e"/><path d="m389 83 17 19m0-19-17 19" stroke="#ad574e"/></g>
+  <g text-anchor="middle"><text x="46" y="127">Rectangle</text><text x="128" y="127">Circle</text><text x="212" y="127">Polyline</text><text x="314" y="127">Finish sketch</text><text x="396" y="127">Cancel</text></g>
+  <rect x="190" y="146" width="562" height="338" fill="#f3f6fa"/><rect x="190" y="146" width="562" height="338" fill="url(#grid)"/>
+  <path d="M0 145h980M190 145v340m562-340v340M0 484h980" stroke="#d1d9e2" fill="none"/>
+  <text x="15" y="171" font-weight="600">Model tree</text><text x="15" y="207">Mounting plate</text><text x="32" y="240">Reference geometry</text><text x="32" y="273" fill="#2054c6">Sketch · XY</text>
+  <text x="207" y="171" font-weight="600">Sketch · XY plane</text>
+  <path d="M190 332h562" stroke="#cb847e"/><path d="M473 146v338" stroke="#7aa78c"/>
+  <rect x="369" y="268" width="208" height="103" fill="#ccddf7" fill-opacity=".76" stroke="#3372cb" stroke-width="2"/>
+  <g fill="#fff" stroke="#3372cb"><circle cx="369" cy="268" r="4"/><circle cx="577" cy="268" r="4"/><circle cx="369" cy="371" r="4"/><circle cx="577" cy="371" r="4"/></g>
+  <text x="456" y="257" fill="#315cae">40 mm</text><text x="585" y="322" fill="#315cae">20 mm</text>
+  <text x="770" y="171" font-weight="600">Sketch properties</text><text x="770" y="209">Plane</text><text x="915" y="209">XY</text><text x="770" y="241">Width</text><text x="895" y="241">40 mm</text><text x="770" y="273">Height</text><text x="895" y="273">20 mm</text>
+  <text x="16" y="502" fill="#53657d">Editing sketch</text><text x="909" y="502" fill="#53657d">mm</text>
+</svg>

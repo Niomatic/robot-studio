@@ -25,7 +25,7 @@ const FEATURE: Record<string, string> = {
 /**
  * The shape of a made part, in the window that edits it by itself (brief 175). A part made from a template is
  * its dimensions: a number typed over is the new design at once — every part made from it follows, and Undo takes
- * it back. A part an agent designed as a list of features shows that list; a person does not edit it here.
+ * it back. The shared design editor can change an existing feature sequence.
  */
 export function PartDesign({ def }: { def: ModuleDef }) {
   const users = useApp((s) => s.project!.parts.filter((p) => p.moduleId === def.id).length);
@@ -48,7 +48,6 @@ export function PartDesign({ def }: { def: ModuleDef }) {
         ) : (
           <p className="dt-note">Drawn from simple shapes, not built as a solid.</p>
         )}
-        <p className="dt-note">This shape was designed feature by feature: ask your agent to change it. Its material, how it is made and its mounting points are edited in the tabs beside this one.</p>
       </Block>
     );
   }

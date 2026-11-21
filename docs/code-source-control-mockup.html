@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio · Code source control mock-up</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --editor: #15181e; --chrome: #1c2028; --raised: #242933; --line: #303641;
+    --text: #e6e9f0; --muted: #a5aebd; --accent: #82aeff; --active: #263552;
+    --blue: #3265db; --green: #6ed9ab; --red: #ffa4ab; --amber: #ffcf77;
+    --added: #17352d; --removed: #38282e; --hunk: #222b3c;
+    font: 13px/1.42 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --editor: #fff; --chrome: #f4f5f8; --raised: #e8ebf1; --line: #dce1ea;
+    --text: #181d27; --muted: #526077; --accent: #245ac5; --active: #e1eaff;
+    --blue: #2658cc; --green: #126648; --red: #9e2940; --amber: #80550e;
+    --added: #e1f4e9; --removed: #fce7eb; --hunk: #eaf0fc;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; min-height: 460px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 40px minmax(0, 1fr) 25px; background: var(--chrome); color: var(--text); }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  [hidden] { display: none !important; }
+  h1, h2, p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  code, pre { font-family: 'Cascadia Mono', Consolas, monospace; }
+  .shell, .toolbar, .status, .panel-head, .branch, .tabs, .diff-head { display: flex; align-items: center; gap: 9px; }
+  .shell { min-height: 46px; padding: 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .project-name { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+  .project-name svg { color: var(--accent); }
+  .places { display: flex; gap: 6px; margin-inline: auto; flex-wrap: wrap; }
+  .places span { min-height: 32px; display: grid; align-items: center; padding: 0 9px; color: var(--muted); }
+  .places [aria-current] { background: var(--active); color: var(--accent); border-radius: 6px; font-weight: 650; }
+  .icon-button { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 6px; color: var(--muted); }
+  .icon-button:hover, .rail button:hover, .entry:hover, .tab-button:hover { background: var(--raised); color: var(--text); }
+  .toolbar { padding: 0 9px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .target { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--editor); color: var(--text); }
+  .target svg, .build svg { color: var(--green); }
+  .build { display: flex; align-items: center; gap: 7px; padding: 0 7px; }
+  .ide { display: flex; min-height: 0; }
+  .rail { flex: 0 0 54px; padding: 6px 3px; border-right: 1px solid var(--line); }
+  .rail button { width: 100%; min-height: 43px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 6px; color: var(--muted); font-size: 9.5px; }
+  .rail button[aria-pressed="true"] { background: var(--active); color: var(--accent); }
+  .panel { display: flex; flex-direction: column; flex: 0 0 clamp(220px, 25vw, 320px); min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+  .panel-head { padding: 0 8px 0 12px; height: 35px; flex: none; justify-content: space-between; }
+  .panel-head h1 { font-size: 13px; font-weight: 650; }
+  .branch { padding: 0 12px 8px; color: var(--muted); justify-content: space-between; }
+  .branch span { display: flex; align-items: center; gap: 6px; }
+  .branch code { font-size: 12px; color: var(--text); }
+  .branch a { font-size: 12px; }
+  .panel-tabs { display: flex; padding-inline: 6px; border-bottom: 1px solid var(--line); }
+  .tab-button { min-height: 31px; padding-inline: 8px; color: var(--muted); }
+  .tab-button[aria-pressed="true"] { color: var(--accent); font-weight: 650; box-shadow: inset 0 -2px var(--accent); }
+  .tab-button small { margin-left: 4px; }
+  .panel-content { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+  .entries { margin: 0; padding: 5px 5px 0; list-style: none; overflow: auto; min-height: 0; }
+  .entry { min-width: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 5px; text-align: left; }
+  .entry[aria-pressed="true"] { background: var(--active); }
+  .entry svg { color: var(--muted); }
+  .entry strong, .entry small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry strong { font-weight: 600; }
+  .entry small, .entry code { color: var(--muted); font-size: 11px; }
+  .entry .mark { min-width: 13px; font: 650 12px Consolas, monospace; text-align: center; }
+  .mark.modified, .diff-kind.modified { color: var(--amber); }
+  .mark.added, .diff-kind.added { color: var(--green); }
+  .mark.deleted, .diff-kind.deleted { color: var(--red); }
+  .commit-files { margin-top: 6px; border-top: 1px solid var(--line); }
+  .commit-files h2 { padding: 8px 12px 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .note { padding: 9px 12px; color: var(--muted); }
+  .commit-form { margin-top: auto; display: grid; gap: 7px; padding: 11px 12px; border-top: 1px solid var(--line); }
+  .commit-form label { font-weight: 600; }
+  .commit-form input { width: 100%; min-height: 33px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--editor); }
+  .commit-form p { color: var(--muted); font-size: 11.5px; }
+  .commit-button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 33px; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 650; }
+  .editor { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--editor); }
+  .tabs { gap: 0; height: 34px; flex: none; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); background: var(--chrome); }
+  .tabs > button, .diff-tab { height: 100%; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 10px; border-right: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .tabs [aria-pressed="true"], .diff-tab { color: var(--text); background: var(--editor); box-shadow: inset 0 -2px var(--accent); }
+  .diff-tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .diff-tab .icon-button { width: 22px; height: 22px; margin-right: -4px; }
+  .diff-head { gap: 12px; justify-content: space-between; padding: 9px 13px; min-height: 39px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .diff-head code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .diff-kind { flex: none; font-size: 12px; }
+  .editor pre { margin: 0; flex: 1; min-height: 0; overflow: auto; padding: 10px 0 14px; font-size: 12px; line-height: 1.85; }
+  .editor pre span { display: block; min-width: max-content; padding-inline: 13px; }
+  .editor pre .added { background: var(--added); color: var(--green); }
+  .editor pre .removed { background: var(--removed); color: var(--red); }
+  .editor pre .hunk { background: var(--hunk); color: var(--accent); }
+  .status { justify-content: space-between; padding: 0 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+  .status span:last-child { flex: none; }
+  @media (max-width: 790px) {
+    .shell { padding-block: 5px; justify-content: space-between; }
+    .places { order: 3; width: 100%; gap: 2px; }
+    .places span { min-height: 27px; padding-inline: 5px; }
+    .rail { flex-basis: 48px; }
+    .panel { flex-basis: clamp(166px, 45vw, 240px); }
+    .diff-head { padding-inline: 7px; }
+    .tabs > button, .diff-tab { padding-inline: 5px; }
+  }
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9v9M4 7.5l8 4.5 8-4.5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m12-9c0 6-12 2-12 9"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Zm0 0v7h7m-9 5-2 2 2 2m3-4 2 2-2 2"/></symbol>
+  <symbol id="commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h6m8 0h6"/></symbol>
+  <symbol id="theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m7 7 10 10m0-10L7 17"/></symbol>
+  <symbol id="chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v3m6-3v3m6 3h-3m3 6h-3m-3 6v-3m-6 3v-3m-6-3h3M3 9h3"/></symbol>
+  <symbol id="build" viewBox="0 0 24 24"><path d="m3 21 11-11m1 1 4-4-5-5-4 4 5 5Z"/></symbol>
+</svg>
+<header class="shell">
+  <span class="project-name"><svg aria-hidden="true"><use href="#cube"/></svg> Hexapod H1</span>
+  <nav class="places" aria-label="Workspaces"><span>Robot</span><span>Motion</span><span>Schematic</span><span>PCB</span><span aria-current="page">Code</span><span>AI</span><span>Parts</span><span>Project</span><span>Build</span></nav>
+  <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme"><svg aria-hidden="true"><use href="#theme"/></svg></button>
+</header>
+<div class="toolbar" aria-label="Controller tools">
+  <span class="target"><svg aria-hidden="true"><use href="#chip"/></svg> Gait controller</span>
+  <span class="build"><svg aria-hidden="true"><use href="#build"/></svg> Build</span><span>Upload</span><span>Serial monitor</span>
+</div>
+<main class="ide">
+  <nav class="rail" aria-label="Code tools">
+    <button type="button" id="project-tool" aria-pressed="false"><svg aria-hidden="true"><use href="#folder"/></svg>Project</button>
+    <button type="button" id="git-tool" aria-pressed="true"><svg aria-hidden="true"><use href="#git"/></svg>Git</button>
+  </nav>
+  <aside class="panel" id="git-panel" aria-labelledby="git-heading">
+    <div class="panel-head"><h1 id="git-heading">Git</h1><button class="icon-button" id="hide-git" type="button" aria-label="Hide Git"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div class="branch" id="branch-row"><span><svg aria-hidden="true"><use href="#git"/></svg><code>main</code></span><a href="project-source-control-mockup.html">Project Source Control</a></div>
+    <div class="panel-tabs" id="panel-tabs" aria-label="Git views">
+      <button class="tab-button" type="button" id="working-tab" aria-pressed="true">Changes <small id="working-count"></small></button>
+      <button class="tab-button" type="button" id="history-tab" aria-pressed="false">History</button>
+    </div>
+    <div class="panel-content" id="working">
+      <ul class="entries" id="working-files" aria-label="Changed code files"></ul>
+      <p class="note" id="clean" role="status" hidden>No uncommitted code changes.</p>
+      <form class="commit-form" id="commit-form">
+        <label for="message">Commit message</label>
+        <input id="message" name="message" placeholder="Describe the change" required>
+        <button class="commit-button" id="commit-button" type="submit" disabled><svg aria-hidden="true"><use href="#commit"/></svg> Commit project</button>
+        <p>Includes all project changes. <a href="project-source-control-mockup.html" id="review-project">Review 1 change outside Code</a></p>
+      </form>
+    </div>
+    <div class="panel-content" id="history" hidden>
+      <ul class="entries" id="commits" aria-label="Code commit history"></ul>
+      <section class="panel-content commit-files" aria-labelledby="commit-files-title">
+        <h2 id="commit-files-title">Files in commit</h2>
+        <ul class="entries" id="committed-files"></ul>
+      </section>
+    </div>
+    <p class="note" id="uninitialized" hidden>Enable Git in <a href="project-source-control-mockup.html">Project Source Control</a> to track code and the rest of the robot together.</p>
+  </aside>
+  <aside class="panel" id="project-panel" aria-label="Code project files" hidden>
+    <div class="panel-head"><h1>Project</h1></div>
+    <p class="note">Gait controller</p>
+    <ul class="entries"><li><button type="button" class="entry" id="project-file"><svg aria-hidden="true"><use href="#file"/></svg><strong>hexapod.ino</strong></button></li></ul>
+  </aside>
+  <section class="editor" aria-label="Code editor">
+    <div class="tabs">
+      <button type="button" id="source-tab" aria-pressed="false"><svg aria-hidden="true"><use href="#file"/></svg>hexapod.ino</button>
+      <div class="diff-tab" id="diff-tab"><svg aria-hidden="true"><use href="#git"/></svg><span id="diff-label"></span><button class="icon-button" type="button" id="close-diff" aria-label="Close diff"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    </div>
+    <div class="diff-head" id="diff-head"><code id="diff-path"></code><span class="diff-kind" id="diff-kind"></span></div>
+    <pre id="diff-lines" tabindex="0" aria-label="Read-only line diff"></pre>
+    <pre id="source" tabindex="0" aria-label="Firmware excerpt" hidden><span>  void stepGait(float phase) {
+    const float lift = gaitLift(phase);
+    const float stride = 38.0f;
+    setLegTargets(phase, lift, stride);
+  }</span></pre>
+  </section>
+</main>
+<footer class="status"><span id="status" role="status">Hexapod H1 · Code</span><span>UTF-8 · C++</span></footer>
+<script>
+  const controller = 'code/gait_controller/';
+  const gaitFile = {
+    name: 'hexapod.ino', kind: 'modified', lines: ['@@ -72,5 +72,5 @@ void stepGait(float phase)',
+      '   const float lift = gaitLift(phase);', '-  const float stride = 32.0f;',
+      '+  const float stride = 38.0f;', '   setLegTargets(phase, lift, stride);', ' }'],
+  };
+  let workingFiles = [gaitFile,
+    { name: 'gait_limits.h', kind: 'added', lines: ['@@ -0,0 +1,4 @@', '+#pragma once', '+', '+constexpr float MAX_STRIDE_MM = 42.0f;', '+constexpr float MAX_LIFT_MM = 20.0f;'] },
+    { name: 'legacy_gait.h', kind: 'deleted', lines: ['@@ -1,2 +0,0 @@', '-#pragma once', '-constexpr float STRIDE_MM = 32.0f;'] },
+  ];
+  const commits = [
+    { name: 'Set step timing', id: '23bc90a1', by: 'Robot Studio · Nov 20', files: [{ ...gaitFile, lines: ['@@ -28 +28 @@', '-constexpr float STEP_HZ = 1.8f;', '+constexpr float STEP_HZ = 2.0f;'] }] },
+    { name: 'Add gait controller', id: 'd4a5fa1e', by: 'Robot Studio · Nov 19', files: [{ ...gaitFile, kind: 'added', lines: ['@@ -0,0 +1,4 @@', '+void setup() {', '+  startGaitController();', '+}', '+'] }] },
+  ];
+  const $ = id => document.getElementById(id);
+  const uninitialized = new URLSearchParams(location.search).get('state') === 'uninitialized';
+  let pickedWorking = gaitFile;
+  let pickedCommit = commits[0];
+  let pickedCommitted = pickedCommit.files[0];
+  let projectChanges = 1;
+
+  function press(id, active) { $(id).setAttribute('aria-pressed', String(active)); }
+  function showSource() {
+    for (const id of ['diff-tab', 'diff-head', 'diff-lines']) $(id).hidden = true;
+    $('source').hidden = false;
+    press('source-tab', true);
+  }
+  function showDiff(file, base) {
+    if (!file) return showSource();
+    for (const id of ['diff-tab', 'diff-head', 'diff-lines']) $(id).hidden = false;
+    $('source').hidden = true;
+    press('source-tab', false);
+    $('diff-label').textContent = `${file.name} · Diff`;
+    $('diff-path').textContent = controller + file.name + ' · ' + base;
+    $('diff-kind').textContent = file.kind.charAt(0).toUpperCase() + file.kind.slice(1);
+    $('diff-kind').className = 'diff-kind ' + file.kind;
+    $('diff-lines').replaceChildren(...file.lines.map(line => {
+      const span = document.createElement('span');
+      span.textContent = line;
+      span.className = line.startsWith('@@') ? 'hunk' : line.startsWith('+') ? 'added' : line.startsWith('-') ? 'removed' : '';
+      return span;
+    }));
+  }
+  function entry(item, selected, choose, isCommit) {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.className = 'entry';
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(selected));
+    button.innerHTML = `<svg aria-hidden="true"><use href="#${isCommit ? 'commit' : 'file'}"/></svg><span><strong></strong><small></small></span><code></code>`;
+    button.querySelector('strong').textContent = item.name;
+    button.querySelector('small').textContent = isCommit ? item.by : controller.slice(0, -1);
+    const end = button.querySelector('code');
+    end.textContent = isCommit ? item.id : item.kind.charAt(0).toUpperCase();
+    if (!isCommit) { end.className = 'mark ' + item.kind; end.setAttribute('aria-label', item.kind); }
+    button.addEventListener('click', () => {
+      for (const row of li.parentElement.children) row.firstElementChild.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', 'true');
+      choose(item);
+    });
+    li.append(button);
+    return li;
+  }
+  function drawWorking() {
+    $('working-count').textContent = workingFiles.length || '';
+    $('clean').hidden = Boolean(workingFiles.length);
+    $('commit-form').hidden = !(workingFiles.length || projectChanges);
+    $('working-files').replaceChildren(...workingFiles.map(file => entry(file, file === pickedWorking, next => {
+      pickedWorking = next;
+      showDiff(next, 'Working changes');
+    })));
+    showDiff(pickedWorking, 'Working changes');
+  }
+  function drawCommittedFiles() {
+    $('committed-files').replaceChildren(...pickedCommit.files.map(file => entry(file, file === pickedCommitted, next => {
+      pickedCommitted = next;
+      showDiff(next, pickedCommit.id);
+    })));
+    showDiff(pickedCommitted, pickedCommit.id);
+  }
+  function showTab(history) {
+    $('working').hidden = history;
+    $('history').hidden = !history;
+    press('working-tab', !history);
+    press('history-tab', history);
+    if (!history) return drawWorking();
+    $('commits').replaceChildren(...commits.map(commit => entry(commit, commit === pickedCommit, next => {
+      pickedCommit = next;
+      pickedCommitted = next.files[0];
+      drawCommittedFiles();
+    }, true)));
+    drawCommittedFiles();
+  }
+  function showTool(tool) {
+    for (const id of ['git', 'project']) {
+      $(id + '-panel').hidden = id !== tool;
+      press(id + '-tool', id === tool);
+    }
+  }
+  for (const id of ['git', 'project']) $(id + '-tool').onclick = () => showTool($(id + '-panel').hidden ? id : null);
+  $('hide-git').onclick = () => { showTool(null); $('git-tool').focus(); };
+  $('project-file').onclick = $('source-tab').onclick = $('close-diff').onclick = showSource;
+  $('working-tab').onclick = () => showTab(false);
+  $('history-tab').onclick = () => showTab(true);
+  $('message').oninput = () => { $('commit-button').disabled = !$('message').value.trim(); };
+  $('commit-form').onsubmit = event => {
+    event.preventDefault();
+    const message = $('message').value.trim();
+    if (!message || !workingFiles.length) return;
+    const revision = { name: message, id: '9a8c413e', by: 'Robot Studio · Now', files: workingFiles };
+    commits.unshift(revision);
+    workingFiles = [];
+    pickedWorking = null;
+    projectChanges = 0;
+    pickedCommit = revision;
+    pickedCommitted = revision.files[0];
+    $('message').value = '';
+    $('commit-button').disabled = true;
+    $('status').textContent = 'Project committed · ' + revision.id;
+    showTab(false);
+    $('history-tab').focus();
+  };
+  $('theme-toggle').onclick = () => {
+    const light = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    $('theme-toggle').setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+  };
+  if (uninitialized) {
+    for (const id of ['branch-row', 'panel-tabs', 'working']) $(id).hidden = true;
+    $('uninitialized').hidden = false;
+    showSource();
+  } else drawWorking();
+</script>
+</body>
+</html>

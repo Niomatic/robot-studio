@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { applyCommand } from '@core/commands';
 import { EXTENSION_ID_RULE, type ExtensionActionInput } from '@core/commands/extensions';
@@ -76,6 +76,20 @@ export class ExtensionService {
    */
   private key(id: string): string {
     return this.dir(id);
+  }
+
+  /** A Git checkout can replace code at the same trusted path. */
+  revokeProjectTrust(): void {
+    const canonical = (path: string) => {
+      let location = resolve(path);
+      try { location = realpathSync(location); } catch { /* the path can have been removed */ }
+      return process.platform === 'win32' ? location.toLowerCase() : location;
+    };
+    const current = canonical(this.store.folderPath);
+    const kept = [...this.trusted].filter((key) => canonical(dirname(dirname(key))) !== current);
+    if (kept.length === this.trusted.size) return;
+    writeFileSync(this.trustFile, JSON.stringify({ trusted: kept }, null, 2));
+    this.trusted = new Set(kept);
   }
 
   state(): ExtensionsState {

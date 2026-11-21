@@ -24,7 +24,7 @@ export function scopeName(scope: HistoryScope): string {
 }
 
 /** Whether a scope is one a window may name. */
-export const isHistoryScope = (scope: unknown): scope is HistoryScope => typeof scope === 'string' && (Object.hasOwn(PLACE_NAMES, scope) || /^edit:(assembly|part|drawing):[^:]{1,120}$/.test(scope));
+export const isHistoryScope = (scope: unknown): scope is HistoryScope => typeof scope === 'string' && (Object.hasOwn(PLACE_NAMES, scope) || /^edit:(assembly|part|design|drawing):[^:]{1,120}$/.test(scope));
 
 /** Where a change that names no place belongs — an agent's, a service's: the place that works on what it changes. */
 export function scopeOfCommand(command: Command): HistoryScope {

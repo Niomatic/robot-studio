@@ -1,0 +1,9 @@
+.dialog.print-handoff { width: min(470px, calc(100vw - 40px)); padding: 0; color: var(--text); }
+.print-handoff:not([open]) { display: none; }
+.print-handoff::backdrop { background: var(--scrim); }
+.print-handoff .dialog-head svg { color: var(--ok); }
+.print-handoff .dialog-body h3 { margin: 14px 0 4px; font-size: 13px; }
+.print-handoff-file { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 12px 0 0; padding: 10px 12px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 12px; }
+.print-handoff-file dt { color: var(--text-2); }
+.print-handoff-file dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+.print-handoff footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }

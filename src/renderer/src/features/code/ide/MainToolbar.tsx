@@ -1,4 +1,4 @@
-import { ChevronDown, Cpu, Hammer, Keyboard, Play, Search, Square, Unplug, UploadCloud } from 'lucide-react';
+import { ChevronDown, Cpu, Hammer, Keyboard, Play, Square, Unplug, UploadCloud } from 'lucide-react';
 import { useMemo } from 'react';
 import { describeTarget } from '@core/deploy';
 import { programSteps } from '@core/programFlow';
@@ -7,11 +7,10 @@ import { useApp } from '@/state/store';
 import { runAction, runKind } from './actions';
 import { useCode } from './codeStore';
 import type { Controller } from './controllers';
-import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 
 /**
- * The one row of tools of the Code place, as JetBrains' main toolbar — and what it offers follows
- * the open file (brief 126): a sketch is built and uploaded and has a serial monitor; a Python file
+ * The controller tools follow the open file (brief 126): a sketch is built and uploaded
+ * and has a serial monitor; a Python file
  * runs here in the project's Python environment; a Raspberry Pi's files are deployed to it.
  */
 export function MainToolbar({ controller, onPickController }: { controller: Controller | null; onPickController(): void }) {
@@ -104,15 +103,7 @@ export function MainToolbar({ controller, onPickController }: { controller: Cont
           </button>
         </>
       )}
-
       <span className="grow" />
-      <AnnotateButton />
-      <span className="ide-vsep" />
-      <button className="ide-tb" title="Search Everywhere — files, symbols, actions (Shift Shift)" onClick={() => runAction('searchEverywhere')}>
-        <Search size={15} />
-        <span className="lbl">Search</span>
-        <kbd>⇧⇧</kbd>
-      </button>
       <button className="ide-tb" title="Every key of the Code place" onClick={() => runAction('keymap')}>
         <Keyboard size={15} />
         <span className="lbl">Keymap</span>

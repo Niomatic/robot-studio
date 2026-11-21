@@ -61,7 +61,7 @@
       "id": "S9",
       "title": "Mount the electronics on the top plate",
       "text": "Test the controller board on the bench first (Build → Make → its board → Test). Screw the four board standoffs onto the top plate with M3 × 8 screws from below, and the camera mast at the nose with two M3 × 12 screws and nuts; the camera goes onto the mast with four M2 × 10 screws and nuts. Fix the two servo supplies on their seats on the top plate. Lay the board on its standoffs — the cover's standoffs will hold it down — with every module seated on its headers.",
-      "assemblyId": "A2",
+      "assemblyId": "A1",
       "parts": ["F25", "F27", "F29", "F31", "P3", "S1", "U1", "U2", "DRV1", "DRV2", "S2", "PS1", "J1", "R1", "PS2", "PS3", "P4"],
       "tools": ["2.5 mm hex key", "5.5 mm nut driver", "1.5 mm hex key"]
     },

@@ -4,13 +4,13 @@ import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 
 /** The project as its package — every file the server would save now. Asked again a moment after the project changes. */
-export function useProjectFiles(): PackageListing | null {
+export function useProjectFiles(active = true): PackageListing | null {
   const project = useApp((s) => s.project);
   const connected = useApp((s) => s.connected);
   const [listing, setListing] = useState<PackageListing | null>(null);
   const first = listing === null;
   useEffect(() => {
-    if (!connected) return;
+    if (!connected || !active) return;
     let stale = false;
     const timer = window.setTimeout(() => {
       client.call<PackageListing>('project.files').then(
@@ -23,7 +23,7 @@ export function useProjectFiles(): PackageListing | null {
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, connected]);
+  }, [project, connected, active]);
   return listing;
 }
 

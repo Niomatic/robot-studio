@@ -1,6 +1,7 @@
-import { ArrowLeft, Boxes, ChartNoAxesCombined, House } from 'lucide-react';
+import { ArrowLeft, Boxes, ChartNoAxesCombined, House, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, useLookup } from '@/state/store';
+import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { AddModelWizard, type AddModelStart } from './add/AddModelWizard';
 import { AiOverview } from './AiOverview';
 import { modelFindings } from './aiModel';
@@ -139,6 +140,9 @@ function AiWorkspace() {
           />}
         </div>
       </div>
+      <WorkspaceDock label="AI tools">
+        {model && <button className="tool" onClick={() => add({}, 'models')}><Plus size={15} aria-hidden /> Add a model</button>}
+      </WorkspaceDock>
     </div>
   );
 }

@@ -28,7 +28,7 @@ interface AnnotateState {
   pending: { place: Workspace; target: AnnotationTarget } | null;
   /** Where the queue stands on screen, as it last measured itself: a note edited from it opens beside it. */
   trayBox: { left: number; top: number; right: number; bottom: number } | null;
-  /** How many of this window's places show the button in a bar of their own; with none, it floats in a corner. */
+  /** How many annotation controls this window provides in its workspace instead of the corner. */
   hosts: number;
   /** A place shows the button in its own bar; the returned call says it no longer does. */
   host(): () => void;

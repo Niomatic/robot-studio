@@ -4,7 +4,7 @@ import { boundsSize, footprintSize, geometryBounds } from '@core/geometry';
 import { libraryModule, searchCatalog } from '@core/library';
 import { libraryOutlines, libraryParts } from '@core/library/browse';
 import { WIDE_BOX, wideBox } from '@core/schematic';
-import { TEMPLATES, TEMPLATE_MATERIALS, buildTemplateModule } from '@core/templates';
+import { TEMPLATES, TEMPLATE_FAMILY_LABEL, TEMPLATE_MATERIALS, buildTemplateModule } from '@core/templates';
 import type { ModuleDef } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { libraryFacts } from './libraryBrowseTools';
@@ -100,11 +100,14 @@ export function registerCatalogTools(tool: ToolRegistrar, ctx: McpContext, run: 
     },
   );
 
-  tool('list_templates', { description: 'Parametric mechanical part templates (plate, L-bracket, motor mount, disc, shaft, spacer, spur gear, wheel) with their parameters, ranges and available materials.' }, () => ({
+  tool('list_templates', { description: 'Parametric starting shapes with their families, parameter ranges and available materials.' }, () => ({
     materials: TEMPLATE_MATERIALS.map((m) => ({ id: m.id, name: m.name })),
+    families: TEMPLATE_FAMILY_LABEL,
     templates: TEMPLATES.map((t) => ({
       id: t.id,
       name: t.name,
+      family: t.family,
+      recommendedProcess: t.recommendedProcess,
       description: t.description,
       params: t.params.map((d) => ({ key: d.key, label: d.label, unit: d.unit, default: d.default, min: d.min, max: d.max })),
     })),
@@ -119,7 +122,7 @@ export function registerCatalogTools(tool: ToolRegistrar, ctx: McpContext, run: 
         template: z.string().describe('Template id from list_templates'),
         params: z.record(z.string(), z.number()).optional(),
         material: z.string().optional().describe('aluminium (default), steel, pla, petg, acrylic, plywood'),
-        process: z.enum(processes).optional().describe('How it will be made; defaults to the usual process for the material (pla → 3d-print, aluminium → cnc …)'),
+        process: z.enum(processes).optional().describe('How it will be made; defaults to the starting shape recommendation or the usual process for the material'),
         name: z.string().optional(),
         moduleId: z.string().optional(),
         place: z.boolean().optional().describe('Default true'),

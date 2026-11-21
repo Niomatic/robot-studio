@@ -106,10 +106,13 @@ export type EditorLanguage = 'cpp' | 'python' | 'json' | 'plaintext';
 export const languageId = (language: EditorLanguage): string => language;
 
 /** The editor options every source editor of the studio shares. */
-export function editorOptions(): monaco.editor.IStandaloneEditorConstructionOptions {
+export function editorOptions(dockPadding = false): monaco.editor.IStandaloneEditorConstructionOptions {
+  const style = getComputedStyle(document.documentElement);
+  const dockClearance = dockPadding ? Number.parseFloat(style.getPropertyValue('--workspace-dock-clearance')) : 0;
   return {
     automaticLayout: true,
-    fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim(),
+    fontFamily: style.getPropertyValue('--mono').trim(),
+    ...(dockClearance > 0 ? { padding: { bottom: dockClearance } } : {}),
     ...settingOptions(),
     tabSize: 2,
     scrollBeyondLastLine: true,

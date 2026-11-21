@@ -1,10 +1,34 @@
 /* The Project place: the project as the files of its package — every file on the left, the picked one on the right. */
-.project-place { position: absolute; inset: 0; display: grid; grid-template-columns: 320px minmax(0, 1fr); background: var(--bg-0); }
+.project-place { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-0); }
+.project-toolbar { display: flex; flex: none; min-height: 43px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg-1); }
+.project-tabs { display: flex; gap: 4px; }
+.project-tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-2); font-weight: 600; cursor: pointer; }
+.project-tabs button:hover { background: var(--bg-2); color: var(--text); }
+.project-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.project-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.project-panel { flex: 1; min-height: 0; min-width: 0; }
+.project-panel[hidden] { display: none; }
+.project-explorer { display: grid; grid-template-columns: clamp(150px, 24vw, 320px) minmax(0, 1fr); }
+.project-git { display: flex; }
+.project-git > .project-versions { flex: 1; }
+.project-files-wait { grid-column: 1 / -1; margin: 0; padding: 20px; color: var(--text-2); }
 .project-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--bg-1); }
 .project-where { padding: 12px 12px 10px; border-bottom: 1px solid var(--line); font-size: 11.5px; }
 .project-where .section-title { margin-bottom: 5px; }
+.project-folder-heading { display: flex; align-items: center; gap: 6px; }
 .project-folder { margin-bottom: 3px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
-.project-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0; }
+.project-scroll { --workspace-scroll-padding: 6px; flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; }
+
+@media (max-width: 480px) {
+  .project-toolbar { padding-inline: 6px; }
+  .project-tabs button { padding-inline: 8px; }
+  .project-place > .workspace-dock .tool { gap: 5px; padding-inline: 6px; }
+  .project-explorer { grid-template-columns: 126px minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .project-explorer .file-head { flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .project-explorer .file-head-text { flex-basis: calc(100% - 48px); }
+}
 
 .file-tree .tree-item { height: 27px; padding-top: 0; padding-bottom: 0; }
 .file-tree .folder-row { gap: 6px; }

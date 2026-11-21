@@ -1,10 +1,12 @@
 import { encodeMesh } from '@core/meshCodec';
 import type { DistanceResult } from '@core/clearance';
 import type { DrawingGeometry, ViewRequest } from '@core/drawing/types';
-import type { EdgeInfo, FaceInfo, Feature, SolidDerived, Topology } from '@core/solid';
+import type { Feature, SolidDerived, Topology } from '@core/solid';
 import type { Vec3 } from '@core/types';
 import { cylindersOf, viewsOf } from './drawing';
 import { evaluate } from './evaluate';
+import { FaceHistory } from './faceHistory';
+import { edgeInfo, faceInfo, type KernelEdge, type KernelFace } from './topology';
 import { loadOcct, type Replicad } from './occt';
 import { pairDistance } from './pairDistance';
 
@@ -45,7 +47,7 @@ export interface KernelApi {
   /** Replays the features and returns the display mesh plus measured properties. */
   build(features: Feature[], assets: Record<string, Uint8Array>): Promise<BuildResult>;
   /** One shape evaluation; topology ranges address the exact face and edge buffers returned in mesh. */
-  snapshot(features: Feature[], assets: Record<string, Uint8Array>): Promise<SnapshotResult>;
+  snapshot(features: Feature[], assets: Record<string, Uint8Array>, featureOwners?: boolean): Promise<SnapshotResult>;
   /** Replays the features and writes the solid as a STEP or binary STL file. */
   exportAs(features: Feature[], assets: Record<string, Uint8Array>, format: ExportFormat): Promise<Uint8Array>;
   /** The faces and edges of the solid: what each is, where it is, and which part of the display mesh shows it. */
@@ -127,70 +129,31 @@ function describe(r: Replicad, shape: Body, { faces, edges } = meshShape(shape))
   };
 }
 
-type Point = { toTuple(): [number, number, number] };
-type KernelEdge = { geomType: string; length: number; startPoint: Point; endPoint: Point; pointAt(position: number): Point };
-type KernelFace = { geomType: string; center: Point; normalAt(at?: unknown): Point; edges: KernelEdge[] };
-
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (v: Vec3): Vec3 => {
-  const n = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / n, v[1] / n, v[2] / n];
-};
-
-/**
- * The circle through three points of an arc: centre, radius and the normal of its plane.
- * This build of Open CASCADE does not expose the curve's own circle, so it is measured.
- */
-function circleOf(edge: KernelEdge): { center: Vec3; radius: number; normal: Vec3 } | null {
-  const [a, b, c] = [0, 1 / 3, 2 / 3].map((t) => edge.pointAt(t).toTuple() as Vec3);
-  const [ab, ac] = [sub(b, a), sub(c, a)];
-  const n = cross(ab, ac);
-  const nn = dot(n, n);
-  if (nn < 1e-12) return null;
-  // circumcentre = a + (n × (|ac|² ab − |ab|² ac)) / (2 |n|²)
-  const t = cross(n, sub(ab.map((v) => v * dot(ac, ac)) as Vec3, ac.map((v) => v * dot(ab, ab)) as Vec3));
-  const center: Vec3 = [a[0] + t[0] / (2 * nn), a[1] + t[1] / (2 * nn), a[2] + t[2] / (2 * nn)];
-  return { center, radius: Math.hypot(...sub(a, center)), normal: unit(n) };
-}
-
-function edgeInfo(edge: KernelEdge): EdgeInfo {
-  const base = { length_mm: round(edge.length), start: roundVec(edge.startPoint.toTuple()), end: roundVec(edge.endPoint.toTuple()) };
-  if (edge.geomType === 'LINE') return { kind: 'line', ...base };
-  const circle = edge.geomType === 'CIRCLE' ? circleOf(edge) : null;
-  return circle ? { kind: 'circle', ...base, center: roundVec(circle.center), radius: round(circle.radius) } : { kind: 'other', ...base };
-}
-
-function faceInfo(r: Replicad, face: KernelFace): FaceInfo {
-  const area_mm2 = round(r.measureArea(face as never), 2);
-  const middle = face.center.toTuple() as Vec3;
-  if (face.geomType === 'PLANE') return { kind: 'plane', center: roundVec(middle), axis: roundVec(unit(face.normalAt().toTuple() as Vec3)), area_mm2 };
-  if (face.geomType === 'CYLINDRE') {
-    // A cylinder is known by its circular rims: their radius, and the line through their centres.
-    const rims = face.edges.filter((e) => e.geomType === 'CIRCLE').map((e) => ({ edge: e, circle: circleOf(e) })).filter((x) => x.circle);
-    if (rims.length) {
-      const first = rims[0].circle!;
-      const far = rims.map((x) => x.circle!).find((c) => Math.hypot(...sub(c.center, first.center)) > 1e-6);
-      const axis = far ? unit(sub(far.center, first.center)) : first.normal;
-      const center: Vec3 = far ? [(first.center[0] + far.center[0]) / 2, (first.center[1] + far.center[1]) / 2, (first.center[2] + far.center[2]) / 2] : first.center;
-      // The solid's outward normal on the wall of a hole points at the axis; on a shaft it points away.
-      const onWall = rims[0].edge.startPoint;
-      const outward = face.normalAt(onWall as never).toTuple() as Vec3;
-      const hole = dot(outward, sub(first.center, onWall.toTuple() as Vec3)) > 0;
-      return { kind: 'cylinder', center: roundVec(center), axis: roundVec(axis), area_mm2, radius: round(first.radius), hole };
-    }
-  }
-  return { kind: 'other', center: roundVec(middle), axis: roundVec(unit(face.normalAt().toTuple() as Vec3)), area_mm2 };
-}
-
-function topologyOf(r: Replicad, shape: Body, { faces: mesh, edges: lines } = meshShape(shape)): Topology {
+function topologyOf(r: Replicad, shape: Body, { faces: mesh, edges: lines } = meshShape(shape), history?: FaceHistory): Topology {
+  const faces = shape.faces, edges = shape.edges;
+  const edgeIndices = history && new Map(edges.map((edge, i) => [edge.hashCode, i]));
+  const triangles = new Map(mesh.faceGroups.map((g) => [g.faceId, g]));
+  const segments = new Map(lines.edgeGroups.map((g) => [g.edgeId, g]));
   return {
-    faces: (shape.faces as unknown as KernelFace[]).map((f) => faceInfo(r, f)),
-    edges: (shape.edges as unknown as KernelEdge[]).map(edgeInfo),
-    faceRanges: mesh.faceGroups.map((g) => [g.start, g.count]),
+    faces: (faces as unknown as KernelFace[]).map((f) => faceInfo(r, f)),
+    edges: (edges as unknown as KernelEdge[]).map(edgeInfo),
+    ...(history && edgeIndices ? {
+      faceOwners: faces.map((face) => history.owners(shape, face.hashCode)),
+      faceEdges: faces.map((face) => face.edges.flatMap((edge) => {
+        const index = edgeIndices.get(edge.hashCode);
+        edge.delete();
+        return index === undefined ? [] : [index];
+      })),
+    } : {}),
+    faceRanges: faces.map((face) => {
+      const g = triangles.get(face.hashCode);
+      return g ? [g.start, g.count] : [0, 0];
+    }),
     // Edge groups count points; the mesh stores segments of two points.
-    edgeRanges: lines.edgeGroups.map((g) => [g.start / 2, g.count / 2]),
+    edgeRanges: edges.map((edge) => {
+      const g = segments.get(edge.hashCode);
+      return g ? [g.start / 2, g.count / 2] : [0, 0];
+    }),
     indices: mesh.triangles.length,
   };
 }
@@ -273,12 +236,13 @@ export const localKernel: KernelApi = {
     const r = await loadOcct();
     return describe(r, await evaluate(r, features, assets));
   },
-  async snapshot(features, assets) {
+  async snapshot(features, assets, featureOwners) {
     const r = await loadOcct();
-    const shape = await evaluate(r, features, assets);
+    const history = featureOwners ? new FaceHistory(r) : undefined;
+    const shape = await evaluate(r, features, assets, history);
     try {
       const mesh = meshShape(shape);
-      return { ...describe(r, shape, mesh), topology: topologyOf(r, shape, mesh) };
+      return { ...describe(r, shape, mesh), topology: topologyOf(r, shape, mesh, history) };
     } finally {
       shape.delete();
     }

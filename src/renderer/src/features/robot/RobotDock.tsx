@@ -1,4 +1,4 @@
-import { Gamepad2, Magnet, MousePointerClick, Move3d, PanelRight, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Gamepad2, Magnet, MousePointerClick, Move3d, PanelRight, Rotate3d, Scan, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { JointsPanel } from '@/features/inspector/JointsPanel';
@@ -6,7 +6,8 @@ import { PickedFace } from '@/features/inspector/sections/PickedFace';
 import type { RobotScope } from '@/features/robot/Assembly3D';
 import type { Mover } from '@/features/robot/mover';
 import { useSetting } from '@/state/settings';
-import { AnnotateButton } from '@/features/annotate/AnnotateButton';
+import { cancelPartPlacement } from '@/features/robot/fromParts';
+import { WorkspaceDock } from '@/ui/WorkspaceDock';
 
 /**
  * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
@@ -18,8 +19,9 @@ import { AnnotateButton } from '@/features/annotate/AnnotateButton';
  * No line of text: it took room, and the dock jumped as it changed (brief 81).
  * A view of a piece of the robot (`scope`, brief 175) has no control mode, and a part by itself only Pick faces and Fit.
  */
-export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void; scope?: RobotScope }) {
+export function RobotDock({ mover, onFit, scope, placing }: { mover: Mover; onFit(): void; scope?: RobotScope; placing?: { name: string; ready: boolean } }) {
   const hasMates = useApp((s) => s.project!.mates.length > 0);
+  const motion = useApp((s) => s.workspace === 'motion');
   const selection = useApp((s) => s.selection);
   const selectedAssembly = useApp((s) => s.selectedAssembly);
   const details = useApp((s) => s.details);
@@ -48,6 +50,8 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
     return () => window.removeEventListener('rs:escape', close);
   }, [pose]);
 
+  if (placing) return <WorkspaceDock label="Part placement"><span className="hint" role="status">{placing.ready ? `Click to place ${placing.name}` : 'Preparing placement…'}</span><button className="tool" onClick={cancelPartPlacement} title="Cancel placement (Esc)"><X size={15} /> Cancel</button></WorkspaceDock>;
+
   return (
     <>
       {faceOf && faceDef ? (
@@ -61,7 +65,7 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
           </div>
         )
       )}
-      <div className="dock float">
+      <WorkspaceDock label={motion ? 'Motion tools' : 'Robot tools'}>
         {hasMates && !alone && (
           <button className={`tool ${pose ? 'on' : ''}`} title="Move the robot's joints or make a mate movable" onClick={() => setPose(!pose)}>
             <SlidersHorizontal size={15} /> Pose
@@ -94,12 +98,12 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
             <PanelRight size={15} /> Details
           </button>
         )}
-        {selection.length > 0 && !alone && (
+        {selection.length > 0 && !alone && !motion && (
           <button className="tool" title="Delete the selected parts (Del)" onClick={() => void dispatch({ type: 'part.remove', ids: selection })}>
             <Trash2 size={15} /> Delete
           </button>
         )}
-        {!scope && (
+        {!scope && !motion && (
           <>
             <span className="sep" />
             <button className="tool" title="Control mode: the keyboard and a gamepad drive the robot" onClick={() => setWorkspace('controls')}>
@@ -107,10 +111,7 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
             </button>
           </>
         )}
-        {/* Notes for the agent (brief 204), behind a line: another thing than the tools of the view. */}
-        <span className="sep" />
-        <AnnotateButton />
-      </div>
+      </WorkspaceDock>
     </>
   );
 }

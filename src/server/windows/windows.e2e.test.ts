@@ -7,6 +7,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { WebSocket } from 'ws';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ServerPush } from '@core/protocol';
+import { buildTemplateModule } from '@core/templates';
 import type { WindowView } from '@core/windows';
 import { startServer, type StudioServer } from '../http';
 
@@ -91,6 +92,69 @@ async function tool<T = any>(name: string, args: Record<string, unknown> = {}): 
 }
 
 describe('windows of their own', () => {
+  it('opens a new part draft without creating a definition or taking Parts out of the main window', async () => {
+    const main = await openWindow();
+    await main.ask('ui.update', { workspace: 'mechanical' });
+    const revision = server.store.rev;
+    const view = { id: 'new-design:local-draft', view: { newDesign: 'local-draft' } };
+    expect(await main.ask('window.open', { view: view.id })).toEqual(view);
+    const remote = await tool('open_window', { newDesign: true });
+    expect(remote.id).toMatch(/^new-design:[a-f0-9-]{36}$/);
+    expect(remote.id).not.toBe(view.id);
+    const draft = await openWindow(view.id);
+    const another = await openWindow(remote.id);
+    try {
+      expect((await main.last('windows'))?.windows).toEqual([view, remote]);
+      expect(server.store.ui.workspace).toBe('mechanical');
+      expect(server.store.rev).toBe(revision);
+      await draft.ask('window.dock');
+      expect((await draft.last('close'))?.type).toBe('close');
+      expect(server.store.rev).toBe(revision);
+    } finally {
+      await draft.close();
+      await another.close();
+      await main.close();
+    }
+  });
+
+  it('routes Parts reveal and placement to Robot without adding a part before the placement command', async () => {
+    const main = await openWindow();
+    const robot = await openWindow('place:assembly');
+    const { filePath } = server.store;
+    const module = buildTemplateModule({ template: 'plate', name: 'Window placement plate', material: 'pla' });
+    try {
+      await main.ask('dispatch', { cmd: { type: 'module.define', module } });
+      const first = await main.ask('dispatch', { cmd: { type: 'part.add', moduleId: module.id, position: [-55, 12, 24] } });
+      const second = await main.ask('dispatch', { cmd: { type: 'part.add', moduleId: module.id, position: [132, 14, 8] } });
+      const count = server.store.project.parts.length;
+      const reveal = { kind: 'show', filePath, ids: [first.id, second.id] };
+      await main.ask('window.show', { workspace: 'assembly', robot: reveal });
+      expect(await robot.last('goto')).toMatchObject({ workspace: 'assembly', robot: reveal });
+      expect(await main.last('goto')).toBeUndefined();
+      robot.told.length = 0;
+      expect(await tool('set_ui_state', { revealInRobot: reveal.ids })).toMatchObject({ selection: reveal.ids });
+      expect(await robot.last('goto')).toMatchObject({ workspace: 'assembly', robot: reveal });
+      await expect(tool('set_ui_state', { revealInRobot: ['NOPE'] })).rejects.toThrow(/part IDs from the open project/);
+      const placement = { kind: 'place', filePath, moduleId: module.id };
+      await main.ask('window.show', { workspace: 'assembly', robot: placement });
+      expect(await robot.last('goto')).toMatchObject({ workspace: 'assembly', robot: placement });
+      expect(server.store.project.parts).toHaveLength(count);
+      const cmd = { type: 'part.add', moduleId: module.id, position: [155, 243, 62] };
+      await expect(robot.ask('dispatch', { cmd, filePath: 'another project' })).rejects.toThrow('The open project changed');
+      expect(server.store.project.parts).toHaveLength(count);
+      const added = await robot.ask('dispatch', { cmd, filePath });
+      expect(server.store.project.parts).toHaveLength(count + 1);
+      expect(server.store.project.parts.find((part) => part.id === added.id)?.position).toEqual(cmd.position);
+    } finally {
+      const ids = server.store.project.parts.filter((part) => part.moduleId === module.id).map((part) => part.id);
+      if (ids.length) await robot.ask('dispatch', { cmd: { type: 'part.remove', ids } });
+      if (server.store.project.customModules.some((def) => def.id === module.id)) await robot.ask('dispatch', { cmd: { type: 'module.remove', id: module.id } });
+      await main.ask('ui.update', { selection: [] });
+      await robot.close();
+      await main.close();
+    }
+  });
+
   it('a place taken out is shown in its window, and the main window leaves it', async () => {
     const main = await openWindow();
     await main.ask('ui.update', { workspace: 'schematic' });
@@ -173,7 +237,7 @@ describe('windows of their own', () => {
 
     await expect(main.ask('window.open', { view: 'place:controls' })).rejects.toThrow(/Not something a window can show/);
     await expect(tool('open_window', { file: { partId: 'NOPE', path: 'main.ino' } })).rejects.toThrow(/no part NOPE/);
-    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly, part, drawing or board/);
+    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly, part, design, newDesign, drawing or board/);
     await expect(tool('open_window', { place: 'pcb', part })).rejects.toThrow(/exactly one of/);
     await expect(tool('close_window', { id: 'place:pcb' })).rejects.toThrow(/No window/);
 
@@ -230,5 +294,38 @@ describe('windows of their own', () => {
 
     await main.ask('dispatch', { cmd: { type: 'assembly.remove', id: assembly } });
     for (const win of [editor, alone, main]) await win.close();
+  });
+
+  it('opens an unplaced design and saves changes to the shared module with its own undo history', async () => {
+    const main = await openWindow();
+    await main.ask('ui.update', { workspace: 'mechanical' });
+    const source = buildTemplateModule({ template: 'plate', id: 'test.design-window' });
+    await main.ask('dispatch', { cmd: { type: 'module.define', module: source } });
+    const key = `design:${source.id}`;
+    const scope = `edit:${key}`;
+    shell.length = 0;
+    expect(await tool('open_window', { design: source.id })).toEqual({ id: key, view: { design: source.id } });
+    expect(shell).toEqual([`open {"design":"${source.id}"}`]);
+    await expect(tool('open_window', { design: 'missing.part' })).rejects.toThrow(/no editable part design/);
+
+    const design = await openWindow(key);
+    expect(server.store.ui.workspace).toBe('mechanical');
+    const first = await main.ask('dispatch', { cmd: { type: 'part.add', moduleId: source.id } });
+    const second = await main.ask('dispatch', { cmd: { type: 'part.add', moduleId: source.id } });
+    const module = { ...source, parametric: undefined, geometry: { primitives: [] }, solid: { features: [{ op: 'box', size: [14, 8, 6] }] } };
+    const changed = await design.ask('solid.define', { module });
+    expect(changed.usedBy).toEqual([first.id, second.id]);
+    expect(changed.volume_mm3).toBeCloseTo(672);
+    expect(server.store.project.parts.filter((part) => part.moduleId === source.id)).toHaveLength(2);
+    expect(server.store.lookup(source.id)?.solid?.derived?.bounds).toEqual({ min: [-7, -4, -3], max: [7, 4, 3] });
+    await design.ask('undo', { scope });
+    expect(server.store.lookup(source.id)?.parametric?.template).toBe('plate');
+    await design.ask('redo', { scope });
+    expect(server.store.lookup(source.id)?.solid?.derived?.volume_mm3).toBeCloseTo(672);
+
+    await design.ask('window.dock');
+    expect(server.store.ui.workspace).toBe('mechanical');
+    await design.close();
+    await main.close();
   });
 });

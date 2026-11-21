@@ -24,7 +24,7 @@ export function BuySheet({ plan, status, folder }: SheetProps) {
         </button>
         {!empty && <ExportButton folder={folder} steps={['buy']} label="Export PDF and CSV" />}
       </SheetHead>
-      <div className="bd-body">
+      <div className="bd-body workspace-dock-scroll">
         {empty && <p className="bd-none">Nothing is bought yet: standard parts added to the robot appear here.</p>}
         {groups.map((g) => (
           <BuyGroup key={g} group={g} lines={plan.buy.filter((l) => l.group === g)} />

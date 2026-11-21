@@ -1,5 +1,8 @@
 import { normalizeSetup } from './drawing/setup';
+import { designTolerances } from './drawing/featureThreads';
 import { normalizeTolerances } from './drawing/tolerance';
+import { normalizeMakingGuide } from './makingGuides';
+import { manufacturingProcesses, outlineUnavailable } from './makingProcesses';
 import { isFiniteVec3 } from './math';
 import { normalizePrint, printText } from './printing';
 import { PROCESS_LABEL, type FeatureRef, type Issue, type MakingOp, type MakingStep, type Manufacturing, type ManufacturingProcess, type ModuleLookup, type Project, type Stock, type StockForm } from './types';
@@ -34,6 +37,7 @@ export const MAKING_OPS = Object.keys(MAKING_OP) as MakingOp[];
 
 /** The steps that give a part of a process its shape: its route starts with one of them. A process not named here may start with anything. */
 const SHAPES: Partial<Record<ManufacturingProcess, MakingOp[]>> = { '3d-print': ['print'], 'laser-cut': ['laser'], 'sheet-metal': ['laser', 'other'], cnc: ['mill', 'turn', 'saw'] };
+export const shapingOperations = (process: ManufacturingProcess): readonly MakingOp[] => SHAPES[process] ?? MAKING_OPS;
 /** The processes that cut a part from stock, so that the stock has to be said. */
 const FROM_STOCK: ManufacturingProcess[] = ['laser-cut', 'sheet-metal', 'cnc'];
 
@@ -55,14 +59,19 @@ export function stockText(stock: Stock): string {
 /** A round feature in a few words: "hole Ø8", "shaft Ø6 near [0, 0, 10]". */
 export const describeRef = (r: FeatureRef): string => `${r.feature} Ø${r.diameter}${r.near ? ` near [${r.near.join(', ')}]` : ''}`;
 
-/** A step as one line: "3D print — 0.2 mm layers, web on the bed", "Ream hole Ø8". */
-export const stepText = (step: MakingStep): string => `${MAKING_OP[step.op].label}${step.on ? ` ${step.on.map(describeRef).join(', ')}` : ''}${step.note ? ` — ${step.note}` : ''}`;
+export function bendFacts(bend: MakingStep['bend']): string[] {
+  if (!bend) return [];
+  return [bend.angle_deg === undefined ? '' : `${bend.angle_deg}° bend`, bend.inside_radius_mm === undefined ? '' : `inside R${bend.inside_radius_mm} mm`].filter(Boolean);
+}
+
+/** A step as one line: "Ream hole Ø8" or "Bend — 90° bend, inside R2 mm". */
+export const stepText = (step: MakingStep): string => [`${MAKING_OP[step.op].label}${step.on ? ` ${step.on.map(describeRef).join(', ')}` : ''}`, bendFacts(step.bend).join(', '), step.note].filter(Boolean).join(' — ');
 
 /** What a step says to its maker: its own words — and, for the step that prints the part, the print's numbers before them. */
 export function stepNote(made: Manufacturing, i: number): string | undefined {
   const step = made.steps?.[i];
   const numbers = step?.op === 'print' && made.print ? printText(made.print) : '';
-  return [numbers, step?.note].filter(Boolean).join(' — ') || undefined;
+  return [numbers, bendFacts(step?.bend).join(', '), step?.note].filter(Boolean).join(' — ') || undefined;
 }
 
 // ───────────── validation ─────────────
@@ -80,23 +89,39 @@ function normalizeStock(raw: any): Stock {
 
 function normalizeRef(raw: any, at: string): FeatureRef {
   if (raw?.feature !== 'hole' && raw?.feature !== 'shaft') throw new Error(`${at}.feature must be "hole" or "shaft".`);
-  if (typeof raw.diameter !== 'number' || !(raw.diameter > 0)) throw new Error(`${at}.diameter must be its diameter in mm, as the part is modelled.`);
+  if (!Number.isFinite(raw.diameter) || !(raw.diameter > 0)) throw new Error(`${at}.diameter must be its diameter in mm, as the part is modelled.`);
   if (raw.near !== undefined && !isFiniteVec3(raw.near)) throw new Error(`${at}.near must be [x, y, z], a point on its axis in the part's own frame.`);
   return { feature: raw.feature, diameter: raw.diameter, ...(raw.near ? { near: raw.near } : {}) };
 }
 
 function normalizeStep(raw: any, i: number): MakingStep {
   const at = `steps[${i}]`;
-  if (!MAKING_OP[raw?.op as MakingOp]) throw new Error(`${at}.op must be one of ${MAKING_OPS.join(', ')}.`);
+  if (!Object.hasOwn(MAKING_OP, raw?.op)) throw new Error(`${at}.op must be one of ${MAKING_OPS.join(', ')}.`);
   const note = text(raw.note, 300);
   if (raw.on !== undefined && (!Array.isArray(raw.on) || raw.on.length > 50)) throw new Error(`${at}.on must be a list of at most 50 holes or shafts.`);
   if (raw.op === 'other' && !note) throw new Error(`${at}: a step of the kind "other" has to say in its note what is done.`);
-  return { op: raw.op, ...(note ? { note } : {}), ...(raw.on?.length ? { on: raw.on.map((r: unknown, k: number) => normalizeRef(r, `${at}.on[${k}]`)) } : {}) };
+  const bend = raw.bend === undefined ? undefined : normalizeBend(raw.bend, raw.op, at);
+  const guide = raw.guide === undefined ? undefined : normalizeMakingGuide(raw.guide, raw.op, `${at}.guide`);
+  return {
+    op: raw.op,
+    ...(note ? { note } : {}),
+    ...(raw.on?.length ? { on: raw.on.map((r: unknown, k: number) => normalizeRef(r, `${at}.on[${k}]`)) } : {}),
+    ...(bend && Object.keys(bend).length ? { bend } : {}),
+    ...(guide ? { guide } : {}),
+  };
+}
+
+function normalizeBend(raw: any, op: MakingOp, at: string): NonNullable<MakingStep['bend']> {
+  if (op !== 'bend' || !raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${at}.bend is an object for a bend step.`);
+  const { angle_deg: angle, inside_radius_mm: radius } = raw;
+  if (angle !== undefined && (!Number.isFinite(angle) || angle === 0 || Math.abs(angle) >= 180)) throw new Error(`${at}.bend.angle_deg must be a nonzero angle between -180° and 180°.`);
+  if (radius !== undefined && (!Number.isFinite(radius) || radius < 0)) throw new Error(`${at}.bend.inside_radius_mm must be a non-negative radius in mm.`);
+  return { ...(angle === undefined ? {} : { angle_deg: angle }), ...(radius === undefined ? {} : { inside_radius_mm: radius }) };
 }
 
 /** A part's manufacturing data from untrusted input (MCP, project files), validated as a whole: absent fields stay absent. */
 export function normalizeManufacturing(raw: any): Manufacturing {
-  if (!(raw?.process in PROCESS_LABEL)) throw new Error(`manufacturing.process must be one of ${Object.keys(PROCESS_LABEL).join(', ')}.`);
+  if (!Object.hasOwn(PROCESS_LABEL, raw?.process)) throw new Error(`manufacturing.process must be one of ${Object.keys(PROCESS_LABEL).join(', ')}.`);
   const process = raw.process as ManufacturingProcess;
   const out: Manufacturing = {
     process,
@@ -117,8 +142,8 @@ export function normalizeManufacturing(raw: any): Manufacturing {
     if (!Array.isArray(raw.steps) || raw.steps.length > 40) throw new Error('manufacturing.steps must be a list of at most 40 steps.');
     if (raw.steps.length && process === 'pcb') throw new Error('A circuit board is made by a board house from its fabrication files (the PCB place): it has no steps of its own.');
     const steps = raw.steps.map(normalizeStep);
-    const first = SHAPES[process];
-    if (steps.length && first && !first.includes(steps[0].op))
+    const first = shapingOperations(process);
+    if (steps.length && !first.includes(steps[0].op))
       throw new Error(`The route of a part whose process is ${PROCESS_LABEL[process]} starts with the step that gives it its shape — ${first.map((op) => `"${op}"`).join(' or ')} — and this one starts with "${steps[0].op}". (Another process? Say it with "process".)`);
     if (steps.length) out.steps = steps;
   }
@@ -147,16 +172,17 @@ export function makingIssues(project: Project, lookup: ModuleLookup): Issue[] {
     if (!made.material) say('warning', 'make.no_material', `it is made (${PROCESS_LABEL[made.process]}) but does not say of what. Name its material — a real grade, e.g. "Aluminium 6061", "PETG" — with ${TOOL}.`);
     if (!made.steps?.length) say('warning', 'make.no_route', `it does not say how it is made, step by step. Give its route with ${TOOL}: the step that gives it its shape (${(SHAPES[made.process] ?? ['print', 'laser', 'mill', 'turn']).join(' / ')}), then what is done to it after — drill, ream, thread, bend, insert, deburr, finish — each with the holes it works on.`);
     if (made.process === '3d-print' && !made.print?.down) say('warning', 'make.print_face', `it is printed but does not say which face lies on the bed — what decides its strength, its supports and whether it fits the printer. Say it with ${TOOL}: print.down is the direction of the part's own frame that faces the bed ("-z" as modelled, "+z" upside down, "-x", "+x", "-y", "+y"), with its layer height, walls and infill beside it.`);
-    if (FROM_STOCK.includes(made.process) && !made.stock) say('warning', 'make.no_stock', `it is cut from stock (${PROCESS_LABEL[made.process]}) but does not say which: a sheet of what thickness, a rod, a bar, a block. Give its stock with ${TOOL}.`);
+    const processes = manufacturingProcesses(made);
+    if (processes.some((process) => FROM_STOCK.includes(process)) && !made.stock) say('warning', 'make.no_stock', `it is cut from stock (${processes.map((process) => PROCESS_LABEL[process]).join(', ')}) but does not say which: a sheet of what thickness, a rod, a bar, a block. Give its stock with ${TOOL}.`);
 
     // A laser-cut part is its sheet: as thick as its thinnest side.
     const bounds = def.solid?.derived?.bounds;
-    if (made.process === 'laser-cut' && made.stock?.form === 'sheet' && bounds) {
+    if (made.process === 'laser-cut' && !outlineUnavailable(made) && made.stock?.form === 'sheet' && bounds) {
       const thin = Math.min(...bounds.max.map((n, i) => n - bounds.min[i]));
       if (Math.abs(thin - made.stock.size[0]) > 0.05) say('error', 'make.stock', `it is ${Math.round(thin * 100) / 100} mm thick, and its stock is a ${made.stock.size[0]} mm sheet. Model it as thick as the sheet it is cut from, or name that sheet (${TOOL}).`);
     }
 
-    const threads = (made.tolerances ?? []).filter((t) => t.thread);
+    const threads = designTolerances(def).filter((t) => t.thread);
     const cut = (made.steps ?? []).filter((s) => s.op === 'thread');
     const named = (t: FeatureRef) => cut.some((s) => !s.on || s.on.some((r) => r.feature === t.feature && r.diameter === t.diameter && (!r.near || !t.near || r.near.every((n, i) => Math.abs(n - t.near![i]) < 0.05))));
     // Only once the part has a route at all: a part without one is told that first.

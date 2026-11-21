@@ -26,6 +26,30 @@ describe('kernel: building solids from features', () => {
     within((await build([BLOCK, { op: 'hole', diameter: 4, at: [0, 0, 5], axis: [1, 0, 0] }])).volume_mm3, 24000 - Math.PI * 4 * 60);
   });
 
+  it('cuts real counterbores and countersinks from the selected entry face', async () => {
+    const diameter = 4;
+    const shaft = Math.PI * (diameter / 2) ** 2;
+    const bore = await build([BLOCK, { op: 'hole', diameter, at: [10, 0, 10], depth: 7, profile: { type: 'counterbore', diameter: 8, depth: 3 } }]);
+    expect(bore.volume_mm3).toBeCloseTo(24000 - shaft * 7 - 3 * Math.PI * (4 ** 2 - 2 ** 2), 2);
+
+    const sink = await build([BLOCK, { op: 'hole', diameter, at: [-30, 0, 5], axis: [1, 0, 0], profile: { type: 'countersink', diameter: 8, angle: 90 } }]);
+    const extra = Math.PI * 2 * ((4 ** 2 + 4 * 2 + 2 ** 2) / 3 - 2 ** 2);
+    expect(sink.volume_mm3).toBeCloseTo(24000 - shaft * 60 - extra, 2);
+    expect(sink.bounds).toEqual({ min: [-30, -20, 0], max: [30, 20, 10] });
+  });
+
+  it('validates hole profiles and uses the metric thread’s nominal bore', async () => {
+    const hole = { op: 'hole', diameter: 3, at: [10, 0, 10], depth: 5 } as const;
+    const profile = { type: 'tapped', thread: 'm3x0.5', depth: 4 } as const;
+    const features = normalizeFeatures([BLOCK, { ...hole, profile }]);
+    expect(features[1]).toMatchObject({ profile: { type: 'tapped', thread: 'M3', depth: 4 } });
+    expect((await build(features)).volume_mm3).toBeCloseTo(24000 - Math.PI * 1.5 ** 2 * 5, 2);
+    expect(() => normalizeFeatures([{ ...hole, diameter: 2.5, profile }])).toThrow(/nominal diameter/);
+    expect(() => normalizeFeatures([{ ...hole, profile: { ...profile, depth: 6 } }])).toThrow(/deeper than the bore/);
+    expect(() => normalizeFeatures([{ ...hole, profile: { type: 'counterbore', diameter: 6, depth: 6 } }])).toThrow(/recess must fit/);
+    expect(() => normalizeFeatures([{ ...hole, profile: { type: 'countersink', diameter: 6, angle: 180 } }])).toThrow(/less than 180/);
+  });
+
   it('fillets and chamfers the selected edges only', async () => {
     const r = 3;
     const corners = 4 * (r * r - (Math.PI * r * r) / 4) * 10; // material removed at four vertical edges

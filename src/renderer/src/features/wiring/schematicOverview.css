@@ -2,7 +2,7 @@
 .schematic-workspace .system-overview-heading { position:absolute;top:22px;left:278px;z-index:2;pointer-events:none; }
 .schematic-workspace .system-overview-heading h1 { font-size:23px;letter-spacing:-.7px;font-weight:600;margin:6px 0 7px;color:var(--text); }
 .schematic-workspace .system-overview-heading p { color:var(--text-3);font-size:11px;margin:0; }
-.schematic-workspace .system-bundle-filters { position:absolute;right:23px;bottom:42px;display:flex;gap:3px;z-index:3;border:1px solid var(--line);border-radius:7px;background:var(--bg-1);padding:3px; }
+.schematic-workspace .system-bundle-filters { position:absolute;right:23px;top:18px;display:flex;gap:3px;z-index:3;border:1px solid var(--line);border-radius:7px;background:var(--bg-1);padding:3px; }
 .schematic-workspace .system-bundle-filters button { display:flex;gap:6px;align-items:center;border:0;background:none;color:var(--text-3);font:10px var(--font);padding:6px 8px;border-radius:4px;cursor:pointer; }
 .schematic-workspace .system-bundle-filters button.active { background:var(--switch-on-bg);color:var(--accent);box-shadow:var(--switch-on-shadow); }
 .schematic-workspace .system-bundle-filters i { width:5px;height:5px;border-radius:50%; }
@@ -54,10 +54,10 @@
 .schematic-workspace .system-bundle-nets code { font-size:11px;overflow-wrap:anywhere; }
 .schematic-workspace .system-bundle-nets span { flex:none;font-size:10px;color:var(--text-3); }
 .schematic-workspace .system-bundle-details footer { padding:12px 16px;border-top:1px solid var(--line);font-size:10px;line-height:1.6;color:var(--text-3); }
-.schematic-workspace .system-overview-note { position:absolute;left:278px;bottom:47px;font-size:10px;color:var(--text-3);pointer-events:none; }
-.schematic-workspace .schematic-sheet-dock.system-overview-dock { top:30px;bottom:auto;left:auto;right:23px;transform:none; }
-.schematic-workspace .system-arrangement-status { position:absolute;bottom:70px;left:calc(50% + 85px);transform:translateX(-50%);padding:8px 12px;background:var(--float);border:1px solid var(--line-strong);border-radius:6px;color:var(--text-2);font-size:11px;pointer-events:none;z-index:6; }
+.schematic-workspace .system-overview-note { position:absolute;left:278px;bottom:70px;font-size:10px;color:var(--text-3);pointer-events:none; }
+.schematic-workspace .system-arrangement-status { position:absolute;bottom:106px;left:calc(50% + var(--sch-dock-nav) / 2);transform:translateX(-50%);padding:8px 12px;background:var(--float);border:1px solid var(--line-strong);border-radius:6px;color:var(--text-2);font-size:11px;pointer-events:none;z-index:6; }
 .schematic-workspace .schematic-tree-row.device-row { padding-left:20px; }
 .schematic-workspace .schematic-tree-row .hardware-avatar { margin:-3px 0; }
-@media(max-width:1200px) { .schematic-workspace .system-bundle-filters { right:18px; }.schematic-workspace .system-bundle-details { top:105px; }.schematic-workspace .schematic-sheet-dock.system-overview-dock { top:30px;right:18px; } }
-@media(max-width:900px) { .schematic-workspace .system-overview-heading,.schematic-workspace .system-overview-note { left:245px; }.schematic-workspace .system-overview-heading h1 { font-size:19px; }.schematic-workspace .system-overview-note { max-width:calc(100% - 270px);line-height:1.5; } }
+@media(max-width:1200px) { .schematic-workspace .system-bundle-filters { right:18px; }.schematic-workspace .system-bundle-details { top:105px; } }
+@media(max-width:900px) { .schematic-workspace .system-overview-heading { left:245px; }.schematic-workspace .system-overview-heading h1 { font-size:19px; }.schematic-workspace .system-overview-note { display:none; } }
+@media(max-width:650px) { .schematic-workspace .system-bundle-filters { top:auto; bottom:148px; } }

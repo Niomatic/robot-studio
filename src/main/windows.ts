@@ -71,7 +71,7 @@ export class StudioWindows {
     setExactBounds(win, bounds);
     this.own.set(key, win);
     const remember = () => {
-      if (!win.isDestroyed()) this.opts.layout.set(key, win.getNormalBounds(), win.isMaximized());
+      if (!win.isDestroyed() && !('newDesign' in view)) this.opts.layout.set(key, win.getNormalBounds(), win.isMaximized());
     };
     remember();
     win.on('moved', remember);

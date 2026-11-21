@@ -23,6 +23,7 @@ interface EditorProps {
   /** Compiler messages for this file, shown in the margin and under the text. */
   diagnostics: BuildDiagnostic[];
   reveal: Reveal | null;
+  dockPadding?: boolean;
   /** Called with the full text after every local edit. */
   onEdit(text: string): void;
   /** True while a local edit has not reached the server yet — remote text must not overwrite it. */
@@ -32,7 +33,7 @@ interface EditorProps {
 }
 
 /** One file in Monaco, for the Project place's source view. Create it with a `key` per file: it is not reused across files. */
-export function Editor({ sourceFile, value, language, readOnly, diagnostics, reveal, onEdit, isPending, lastSent }: EditorProps) {
+export function Editor({ sourceFile, value, language, readOnly, diagnostics, reveal, dockPadding, onEdit, isPending, lastSent }: EditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const remote = useRef(false);
@@ -45,7 +46,7 @@ export function Editor({ sourceFile, value, language, readOnly, diagnostics, rev
 
   useEffect(() => {
     const editor = monaco.editor.create(host.current!, {
-      ...editorOptions(),
+      ...editorOptions(dockPadding),
       value,
       language: languageId(language),
       readOnly,

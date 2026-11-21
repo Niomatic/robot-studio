@@ -1,7 +1,8 @@
 import { Circle, CircleDot, Download, FileAxis3d, FileBox, PencilRuler, Ruler, ScrollText, SquareDashed } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { TOLERANCE_CLASSES, TOLERANCE_CLASS_LABEL, featureLimits, formatLimits, generalTolerance } from '@core/drawing/tolerance';
-import { MAKING_OP, describeRef, stockText } from '@core/making';
+import { MAKING_OP, bendFacts, describeRef, stockText } from '@core/making';
+import { manufacturingProcesses, outlineUnavailable } from '@core/makingProcesses';
 import { PROCESS_LABEL, type ModuleDef, type ToleranceClass } from '@core/types';
 import { useMadeFiles } from '@/features/inspector/sections/HowMade';
 import { Specs } from '@/features/inspector/sections/Specs';
@@ -39,7 +40,9 @@ export function Making({ def }: { def: ModuleDef }) {
   const { desktop, needsDesktop, save, saveOutline } = useMadeFiles(def);
   const ProcessIcon = PROCESS_ICON[made.process];
   const material = materialFacts(made.material);
-  const sheet = made.process === 'laser-cut' || made.process === 'sheet-metal';
+  const processes = manufacturingProcesses(made);
+  const sheet = processes.includes('laser-cut') || processes.includes('sheet-metal');
+  const unavailable = outlineUnavailable(made);
   const solid = !!def.solid && made.process !== 'pcb';
   const longest = Math.max(...sizeOf(def));
   const allowed = made.tolerance ? generalTolerance(made.tolerance, longest) : null;
@@ -54,7 +57,7 @@ export function Making({ def }: { def: ModuleDef }) {
           <span className="ico">
             <ProcessIcon size={20} />
           </span>
-          <b>{PROCESS_LABEL[made.process]}</b>
+          <b>{processes.map((process) => PROCESS_LABEL[process]).join(' · ')}</b>
           <i>{PROCESS_WHAT[made.process]}</i>
         </div>
         <div className="dt-card">
@@ -82,6 +85,7 @@ export function Making({ def }: { def: ModuleDef }) {
                   <span className="grow">
                     <b>{MAKING_OP[step.op].label}</b>
                     {step.on && <em>{step.on.map(describeRef).join(', ')}</em>}
+                    {!!bendFacts(step.bend).length && <em>{bendFacts(step.bend).join(', ')}</em>}
                     {step.note && <i>{step.note}</i>}
                   </span>
                 </li>
@@ -98,7 +102,7 @@ export function Making({ def }: { def: ModuleDef }) {
           <div className="dt-files">
             <FileTile icon={<FileBox size={17} />} name="STL" what="A mesh, for 3D printing" disabled={!desktop} title={needsDesktop} onClick={() => void save('stl')} />
             <FileTile icon={<FileAxis3d size={17} />} name="STEP" what="The exact solid, for CNC or CAD" disabled={!desktop} title={needsDesktop} onClick={() => void save('step')} />
-            {sheet && <FileTile icon={<ScrollText size={17} />} name="DXF" what="The outline a laser cuts by, 1 : 1" disabled={!desktop} title={needsDesktop} onClick={() => void saveOutline()} />}
+            {sheet && <FileTile icon={<ScrollText size={17} />} name="DXF" what="The outline a laser cuts by, 1 : 1" disabled={!desktop || !!unavailable} title={unavailable ?? needsDesktop} onClick={() => void saveOutline()} />}
             <FileTile icon={<Ruler size={17} />} name="Drawing" what="Views, sizes, holes, tolerances" onClick={() => useApp.getState().openWindow({ drawing: def.id })} />
           </div>
           {def.parametric && (

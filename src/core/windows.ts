@@ -31,7 +31,9 @@ export interface CodeTarget extends CodeFile {
  * What a window of its own shows: a place, one source file — or one piece of the robot being edited by itself
  * (brief 175): a sub-assembly with what is in it, or one part alone.
  */
-export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { drawing: string } | { board: string };
+export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { design: string } | { newDesign: string } | { drawing: string } | { board: string };
+
+export const isDesign = (view: WindowView | null): view is { design: string } | { newDesign: string } => !!view && ('design' in view || 'newDesign' in view);
 
 /** A made part's manufacturing drawing, seen and edited by itself (brief 211): it takes no place out of the main window. */
 export const isDrawing = (view: WindowView | null): view is { drawing: string } => !!view && 'drawing' in view;
@@ -43,7 +45,7 @@ export const isBoardMaking = (view: WindowView | null): view is { board: string 
 export const isEditor = (view: WindowView | null): view is { assembly: string } | { part: string } => !!view && ('assembly' in view || 'part' in view);
 
 export interface StudioWindow {
-  /** The name of its view: "place:schematic", "file:U1:main.ino", "assembly:A3", "part:U1", "drawing:custom.arm", "board:PCB1". */
+  /** The name of its view, e.g. "place:schematic", "part:U1" or "design:custom.arm". */
   id: string;
   view: WindowView;
 }
@@ -62,6 +64,8 @@ const validPath = (path: string) => path.length > 0 && path.length <= 200 && !/[
 export function viewKey(view: WindowView): string {
   if ('place' in view) return `place:${view.place}`;
   if ('file' in view) return `file:${view.file.partId}:${view.file.path}`;
+  if ('design' in view) return `design:${view.design}`;
+  if ('newDesign' in view) return `new-design:${view.newDesign}`;
   if ('drawing' in view) return `drawing:${view.drawing}`;
   if ('board' in view) return `board:${view.board}`;
   return 'assembly' in view ? `assembly:${view.assembly}` : `part:${view.part}`;
@@ -77,6 +81,8 @@ export function parseView(key: unknown): WindowView | null {
   // Ids are checked for their form only: whether the project has such a thing is asked where the project is.
   if (key.startsWith('assembly:')) return PART_ID.test(key.slice(9)) ? { assembly: key.slice(9) } : null;
   if (key.startsWith('part:')) return PART_ID.test(key.slice(5)) ? { part: key.slice(5) } : null;
+  if (key.startsWith('design:')) return MODULE_ID.test(key.slice(7)) ? { design: key.slice(7) } : null;
+  if (key.startsWith('new-design:')) return PART_ID.test(key.slice(11)) ? { newDesign: key.slice(11) } : null;
   if (key.startsWith('drawing:')) return MODULE_ID.test(key.slice(8)) ? { drawing: key.slice(8) } : null;
   if (key.startsWith('board:')) return PART_ID.test(key.slice(6)) ? { board: key.slice(6) } : null;
   if (!key.startsWith('file:')) return null;

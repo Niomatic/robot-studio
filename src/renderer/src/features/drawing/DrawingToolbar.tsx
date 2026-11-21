@@ -1,6 +1,5 @@
 import { ChevronDown, Circle, Crosshair, Download, Maximize, MessageSquareText, MousePointer2, Printer, RulerDimensionLine, Slash, Square, TriangleRight, Type, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 import type { Tool } from './drawingModel';
 
@@ -75,8 +74,6 @@ export function DrawingToolbar({ tool, setTool, fit, print, save, desktop, scale
       >
         <Download size={14} /> Export <ChevronDown size={12} />
       </button>
-      <span className="dw-sep" aria-hidden />
-      <AnnotateButton />
       {at && <ContextMenu x={at.x} y={at.y} title="Save the drawing as" items={items} close={() => setAt(null)} />}
     </div>
   );

@@ -21,6 +21,12 @@ export const DEFAULT_PORT = 7801;
 export const UI_SOCKET_PATH = '/ui';
 export const MCP_PATH = '/mcp';
 
+/** Navigation from the Parts library to the Robot view that will handle it. */
+export type RobotPartsAction = { filePath: string } & (
+  | { kind: 'place'; moduleId: string; assemblyId?: string }
+  | { kind: 'show'; ids: string[] }
+);
+
 export interface ToolInfo {
   name: string;
   description: string;
@@ -246,7 +252,7 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon' | 'python-package' | 'model-download';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon' | 'git-push' | 'python-package' | 'model-download';
   title: string;
   detail: string;
 }
@@ -254,6 +260,7 @@ export interface ApprovalRequest {
 export type ServerPush =
   | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; addons?: AddonsState; jobs?: BackgroundJob[]; training?: LiveRun[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null; settings?: SettingValues } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
+  | { type: 'project-versions' }
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
   /** The server's background work (brief 154): what runs, how far it is. Sent at most ten times a second. */
@@ -283,8 +290,8 @@ export type ServerPush =
   | { type: 'ui'; ui: UiState; from?: 'window' }
   /** The places and files that are in a window of their own (brief 115). */
   | { type: 'windows'; windows: StudioWindow[] }
-  /** To the window a place lives in: show this, and this line of code when one is named. */
-  | { type: 'goto'; workspace: Workspace; code?: CodeTarget }
+  /** To the window a place lives in: show this, with the requested target if any. */
+  | { type: 'goto'; workspace: Workspace; code?: CodeTarget; robot?: RobotPartsAction }
   /** To a window of its own: close. */
   | { type: 'close' }
   /** To the window the Build place lives in: open the simulation of this G-code (brief 211), as an agent asked. */

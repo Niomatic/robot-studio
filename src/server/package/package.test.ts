@@ -1,12 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { BUILTIN_CATALOG } from '@core/catalog';
-import { ARCHIVE_EXTENSION, MANIFEST_NAME, OLD_MANIFEST_NAME, type Manifest } from '@core/package';
+import { ARCHIVE_EXTENSION, MANIFEST_NAME, OLD_MANIFEST_NAME, packProject, type Manifest } from '@core/package';
 import { createProject } from '@core/project';
 import { ProjectStore } from '../store';
 import { unzip, zip } from './archive';
+import { capturePackageSnapshot } from './snapshot';
 
 const temp: string[] = [];
 const dataDir = () => {
@@ -299,5 +300,92 @@ describe('a project on disk', () => {
     expect(store.fileText('code/U1/main.ino')).toBe('void setup() {}\n');
     expect(store.fileText(`assets/models/${STEP}`)).toBeNull();
     expect(() => store.fileText('../state.json')).toThrow(/not a file of this project/);
+  });
+});
+
+describe('a version snapshot', () => {
+  it('saves an untitled project when history is enabled and avoids flushing existing ones', () => {
+    const store = new ProjectStore(dataDir());
+    expect(existsSync(store.filePath)).toBe(false);
+    store.ensureVersionFolder();
+    expect(existsSync(store.filePath)).toBe(true);
+
+    const saved = readFileSync(store.filePath, 'utf8');
+    store.dispatch({ type: 'project.meta', description: 'Awaiting autosave' }, 'test');
+    store.ensureVersionFolder();
+    expect(readFileSync(store.filePath, 'utf8')).toBe(saved);
+    store.flush();
+  });
+
+  it('captures the manifest and all its bytes while preserving the live files', () => {
+    const store = robot();
+    const partId = store.project.firmware[0].partId;
+    const source = 'code/U1/main.ino';
+    const tool = 'extensions/remote/remote.py';
+    const picture = 'extensions/remote.png';
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5F8AAAAASUVORK5CYII=';
+    mkdirSync(join(store.folderPath, 'extensions', 'remote'), { recursive: true });
+    writeFileSync(join(store.folderPath, tool), 'print("ready")\r\n');
+    writeFileSync(join(store.folderPath, 'README.md'), 'Unlisted notes');
+    store.dispatch({ type: 'extension.set', id: 'remote', title: 'Remote', files: ['remote.py'], imageDataUrl: `data:image/png;base64,${png}` }, 'test');
+    store.dispatch({ type: 'firmware.write', partId, path: 'main.ino', content: 'void setup() { }\r\n' }, 'test');
+
+    const snapshot = store.versionSnapshot();
+    const manifest: Manifest = JSON.parse(Buffer.from(snapshot.get(MANIFEST_NAME)!).toString('utf8'));
+    expect([...snapshot.keys()]).toEqual([MANIFEST_NAME, ...manifest.files.map((file) => file.path)]);
+    expect(snapshot.has('README.md')).toBe(false);
+    expect(snapshot.get(source)).toEqual(Buffer.from('void setup() { }\r\n'));
+    expect(snapshot.get(tool)).toEqual(Buffer.from('print("ready")\r\n'));
+    expect(snapshot.get(picture)).toEqual(Buffer.from(png, 'base64'));
+    expect(snapshot.get(`assets/models/${STEP}`)).toEqual(Buffer.from('ISO-10303-21;'));
+    expect(readFileSync(join(store.folderPath, source), 'utf8')).toBe('void setup() {}\n');
+    expect(existsSync(join(store.folderPath, picture))).toBe(false);
+    store.flush();
+  });
+
+  it('refuses incomplete snapshots and carries a legacy asset from its old location', () => {
+    const store = robot();
+    const asset = `assets/models/${STEP}`;
+    rmSync(join(store.folderPath, asset));
+    expect(() => store.versionSnapshot()).toThrow(/assets\/models\/.* is missing/);
+    mkdirSync(join(store.dataDir, 'assets'));
+    writeFileSync(join(store.dataDir, 'assets', STEP), 'kept in the app, before');
+    expect(store.versionSnapshot().get(asset)).toEqual(Buffer.from('kept in the app, before'));
+    expect(existsSync(join(store.folderPath, asset))).toBe(false);
+
+    store.dispatch({ type: 'extension.set', id: 'remote', title: 'Remote', files: ['remote.py'] }, 'test');
+    expect(() => store.versionSnapshot()).toThrow(/extensions\/remote\/remote\.py.* is missing/);
+    store.flush();
+  });
+
+  it('refuses a linked extension directory even when its declared file exists', ({ skip }) => {
+    const store = robot();
+    const outside = dataDir();
+    writeFileSync(join(outside, 'remote.py'), 'outside this project');
+    mkdirSync(join(store.folderPath, 'extensions'));
+    try {
+      symlinkSync(outside, join(store.folderPath, 'extensions', 'remote'), process.platform === 'win32' ? 'junction' : 'dir');
+    } catch (error) {
+      if (process.platform === 'win32' && (error as NodeJS.ErrnoException).code === 'EPERM') return skip('The filesystem does not allow directory junctions.');
+      throw error;
+    }
+    store.dispatch({ type: 'extension.set', id: 'remote', title: 'Remote', files: ['remote.py'] }, 'test');
+    expect(() => store.versionSnapshot()).toThrow(/symbolic link/);
+    store.flush();
+  });
+
+  it.each(['code/U1/.Git/config', 'code/U1/GIT~1/config', '.RobotStudio/versions.git/config', 'code/U1/COM1.h'])('refuses the protected path %s', (path) => {
+    const pkg = packProject({ project: createProject(), library: [], generator: 'Robot Studio' });
+    pkg.manifest.files.push({ path, holds: 'code', kind: 'code', title: path });
+    expect(() => capturePackageSnapshot(pkg, '', '')).toThrow(/reserved package path/);
+  });
+
+  it('refuses directory aliases that would collide on Windows', () => {
+    const pkg = packProject({ project: createProject(), library: [], generator: 'Robot Studio' });
+    for (const path of ['code/U1/Lib/wire.h', 'code/U1/lib/gait.h']) {
+      pkg.manifest.files.push({ path, holds: 'code', kind: 'code', title: path });
+      pkg.texts[path] = '';
+    }
+    expect(() => capturePackageSnapshot(pkg, '', '')).toThrow(/Conflicting package paths/);
   });
 });

@@ -25,7 +25,7 @@ export function SchematicListPage({ target, add, manage }: ListPageProps) {
   const edited = editedLabel(page.editedAt);
   const kind = target.kind === 'devices' ? target.section : 'boards';
   const avatar = target.kind === 'sheets' ? resolvedSchematicAppearance(project, lookup, { kind: 'board', id: target.boardId }) : resolvedSchematicAppearance(project, lookup, { kind: 'group', id: kind });
-  return <div className="schematic-list-page">
+  return <div className="schematic-list-page workspace-dock-scroll">
     <div className="schematic-list-inner">
       <header className="schematic-list-head">
         <HardwareAvatar appearance={avatar} size={64} className="schematic-list-avatar" />

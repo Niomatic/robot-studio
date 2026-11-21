@@ -1,0 +1,47 @@
+.cad-tree { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--bg-1); container-type: inline-size; }
+.cad-tree > header { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; min-height: 41px; padding: 6px 12px; border-bottom: 1px solid var(--line); color: var(--text-2); }
+.cad-tree h2 { margin: 0; color: var(--text); font-size: 12px; font-weight: 650; }
+.cad-tree-find { margin-left: auto; }
+.cad-tree-query { display: flex; align-items: center; gap: 5px; min-width: 0; margin: 8px 8px 0; padding: 0 4px 0 7px; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 5px; color: var(--text-2); }
+.cad-tree-query:focus-within { border-color: var(--accent); }
+.cad-tree-query input { width: 0; flex: 1; color: var(--text); border: 0; outline: 0; background: transparent; font: 12px var(--font); }
+.cad-tree-no-match { padding: 0 7px; font-size: 12px; color: var(--text-2); }
+.cad-edge-filters { border-top: 1px solid var(--line); color: var(--text-2); font-size: 12px; }
+.cad-edge-filters summary { padding-block: 9px; cursor: pointer; }
+.cad-feature-views { display: flex; gap: 2px; margin: 9px 8px 5px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); }
+.cad-feature-views button { display: flex; align-items: center; justify-content: center; flex: 1; gap: 5px; min-width: 0; padding: 5px 2px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-2); font: 500 11px var(--font); cursor: pointer; }
+.cad-feature-views button[aria-pressed=true] { color: var(--text); background: var(--bg-1); border-color: var(--line); box-shadow: 0 1px 3px var(--line); }
+.cad-feature-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px 11px; }
+.cad-feature-list ol, .cad-feature-list li { display: block; list-style: none; padding: 0; margin: 0; }
+.cad-feature-list :is(.cad-model-root, .cad-model-node, .cad-sketch-node, .cad-plane-node) { display: flex; align-items: center; gap: 6px; min-width: 0; border: 0; border-radius: 4px; padding: 4px 6px; background: transparent; color: var(--text-2); font: 12px var(--font); text-align: left; cursor: pointer; }
+.cad-feature-list button:hover:enabled, .cad-tree-group summary:hover { background: var(--bg-2); color: var(--text); }
+.cad-feature-list button:disabled { cursor: default; }
+.cad-feature-list :is(span, strong) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-feature-list svg { flex-shrink: 0; }
+.cad-feature-list small { margin-left: auto; padding-inline: 3px; color: var(--text-3); font: 10px var(--mono); }
+.cad-feature-list .cad-model-root { width: 100%; min-height: 33px; color: var(--text); }
+.cad-model-root strong { font-size: 12px; font-weight: 650; }
+.cad-tree-group { margin-left: 5px; }
+.cad-tree-group > summary { display: flex; align-items: center; gap: 5px; min-height: 28px; list-style: none; padding-inline: 3px; border-radius: 4px; color: var(--text-2); font: 600 11px var(--font); cursor: pointer; }
+.cad-tree-group > summary::-webkit-details-marker { display: none; }
+.cad-tree-group[open] > summary > svg:first-child { transform: rotate(90deg); }
+.cad-tree-group > summary > svg:nth-child(2) { color: var(--text-3); }
+.cad-tree-group:has(ol) > summary > svg:nth-child(2) { color: var(--lane-2); }
+.cad-tree-group ol { margin-left: 12px; padding-left: 4px; border-left: 1px solid var(--line-strong); }
+.cad-feature-list .cad-plane-node { width: calc(100% - 13px); min-height: 25px; margin-left: 13px; padding-left: 12px; font-size: 11px; }
+.cad-plane-node i { display: block; width: 11px; height: 8px; margin-inline: 2px; border: 1px solid; border-radius: 1px; background: color-mix(in srgb, currentColor 11%, transparent); transform: skewY(-22deg); }
+.cad-plane-node i[data-plane=XY] { color: var(--lane-1); }
+.cad-plane-node i[data-plane=XZ] { color: var(--lane-3); }
+.cad-plane-node i[data-plane=YZ] { color: var(--lane-4); }
+.cad-operation-row { display: flex; align-items: center; min-width: 0; }
+.cad-operation-row .cad-model-node { flex: 1; min-height: 29px; }
+.cad-feature-list button[aria-pressed=true], .cad-feature-list button[aria-pressed=true]:hover, .cad-active-sketch { background: var(--accent-soft); color: var(--accent); }
+.cad-feature-list .cad-sketch-node { position: relative; margin-left: 14px; padding: 2px 6px 3px 14px; width: calc(100% - 14px); min-height: 23px; font-size: 11px; }
+.cad-sketch-node::before { content: ''; position: absolute; left: 3px; top: 0; width: 7px; height: 50%; border: solid var(--line-strong); border-width: 0 0 1px 1px; }
+.cad-active-sketch { display: flex; gap: 6px; align-items: center; margin: 4px 0 0 16px; padding: 4px; border-radius: 4px; font: 600 11px var(--font); }
+.cad-tree > footer { display: flex; align-items: center; gap: 4px; min-height: 33px; padding: 3px 7px; border-top: 1px solid var(--line); }
+.cad-tree > footer > :last-child { margin-left: auto; }
+@container (max-width: 155px) { .cad-feature-views { margin-inline: 4px; } .cad-feature-views svg { display: none; } .cad-tree-group { margin-left: 0; } .cad-tree-group ol { margin-left: 6px; } }
+.cad-sketch-actions { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.cad-hole-profile .input { min-width: 0; }
+.cad-hole-profile .cad-dimension { margin-top: 2px; }

@@ -6,6 +6,7 @@ import { describeGroup, holeGroups } from './drawing/holes';
 import { parseThread } from './drawing/thread';
 import type { CylinderFace } from './drawing/types';
 import { makingIssues, normalizeManufacturing, stockText } from './making';
+import { manufacturingProcesses, outlineUnavailable } from './makingProcesses';
 import { createProject, makeLookup, normalizeProject } from './project';
 import { buildTemplateModule } from './templates';
 import type { Project } from './types';
@@ -52,6 +53,18 @@ describe('making: what a part says of how it is made', () => {
     expect(() => feature({ diameter: 2.5, thread: 'M3' })).toThrow(/modelled at the thread's nominal diameter — M3 is Ø3/);
     expect(() => feature({ thread: 'M3', fit: 'H7' })).toThrow(/takes no fit/);
     expect(() => feature({ thread_depth: 6 })).toThrow(/needs a thread/);
+  });
+
+  it('validates typed bends and distinguishes explicit processes from bench work', () => {
+    const mixed = normalizeManufacturing({ process: 'laser-cut', steps: [{ op: 'laser' }, { op: 'bend', bend: { angle_deg: -90, inside_radius_mm: 2 } }, { op: 'thread' }] });
+    expect(mixed.steps).toHaveLength(3);
+    expect(mixed.steps?.[1]).toEqual({ op: 'bend', bend: { angle_deg: -90, inside_radius_mm: 2 } });
+    expect(manufacturingProcesses(mixed)).toEqual(['laser-cut', 'sheet-metal']);
+    expect(outlineUnavailable(mixed)).toContain('flat pattern');
+    expect(outlineUnavailable({ process: 'laser-cut', steps: [{ op: 'laser' }, { op: 'deburr' }] })).toBeUndefined();
+    expect(outlineUnavailable({ process: 'cnc', steps: [{ op: 'mill' }, { op: 'laser' }] })).toContain('own cutting profile');
+    expect(() => normalizeManufacturing({ process: 'sheet-metal', steps: [{ op: 'laser' }, { op: 'bend', bend: { angle_deg: 180 } }] })).toThrow(/angle_deg/);
+    expect(() => normalizeManufacturing({ process: 'laser-cut', steps: [{ op: 'laser', bend: { inside_radius_mm: 2 } }] })).toThrow(/for a bend step/);
   });
 });
 
@@ -138,6 +151,17 @@ describe('making: a made part of a project', () => {
     // A step says which holes it works on.
     const reamed = run(p, { type: 'module.making', id: plate.id, steps: [{ op: 'laser' }, { op: 'ream', on: [{ feature: 'hole', diameter: 8 }], note: 'for the bearing' }] });
     expect(buildPlan(reamed, makeLookup(reamed, none)).make[0].items[0].note).toBe('Laser cut\nReam hole Ø8 — for the bearing\nKeep the film on.');
+  });
+
+  it('saves a complete edited manufacturing route and permits clearing its steps and stock', () => {
+    const manufacturing = { process: 'laser-cut', material: 'Aluminium 5052', tolerance: 'm', stock: { form: 'sheet', size: [3] }, steps: [{ op: 'laser' }, { op: 'bend', bend: { angle_deg: 90, inside_radius_mm: 2 } }] };
+    const p = run(start(), { type: 'module.define', module: { ...plate, manufacturing }, replaceManufacturing: true });
+    const reopened = normalizeProject(JSON.parse(JSON.stringify(p)));
+    expect(made(reopened)).toEqual(manufacturing);
+    const item = buildPlan(reopened, makeLookup(reopened, none)).make[0].items[0];
+    expect(item).toMatchObject({ note: 'Laser cut\nBend — 90° bend · inside R2 mm', formats: ['step', 'pdf', 'drawing-dxf'] });
+    const cleared = run(reopened, { type: 'module.define', module: { ...plate, manufacturing: { process: 'laser-cut', material: 'Aluminium 5052', tolerance: 'm' } }, replaceManufacturing: true });
+    expect(made(cleared)).toEqual({ process: 'laser-cut', material: 'Aluminium 5052', tolerance: 'm' });
   });
 });
 

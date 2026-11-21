@@ -10,7 +10,7 @@ import { boardById } from '@core/boards';
 import type { Command } from '@core/commands';
 import { isHistoryScope } from '@core/history';
 import { ARCHIVE_EXTENSION } from '@core/package';
-import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
+import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type RobotPartsAction, type ServerInfo, type ServerPush } from '@core/protocol';
 import type { PcbDrcResult } from '@core/pcbDrc';
 import { WORKSPACES, type UiState, type Workspace } from '@core/types';
 import { parseView, type CodeTarget, type WindowView } from '@core/windows';
@@ -20,6 +20,7 @@ import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
 import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
 import { BoardRobotService } from './board/BoardRobot';
+import type { PackageEntryKind } from './package/entryPath';
 import type { Vec3 } from '@core/types';
 import type { AiTask } from '@core/ai/types';
 import { PnsRoutingService } from './pns/PnsRoutingService';
@@ -96,6 +97,7 @@ import { ProjectStore } from './store';
 import { WindowService, type WindowClient } from './windows/WindowService';
 import { Jobs } from './jobs/Jobs';
 import { SettingsService } from './settings/SettingsService';
+import { ProjectVersioning } from './versioning/ProjectVersioning';
 
 export type FileKind = 'project' | 'archive' | 'step' | 'stl' | '3mf' | 'pdf' | 'svg' | 'dxf' | 'zip' | 'xml' | 'd356' | 'gcode' | 'model';
 
@@ -108,6 +110,7 @@ export interface ServerHooks {
   /** A folder to write into; `startDir` is where the dialog opens, `title` what it asks. */
   pickFolder?: (startDir: string | undefined, title?: string) => Promise<string | null>;
   revealPath?: (path: string) => void;
+  revealProjectEntry?: (path: string, kind: PackageEntryKind) => void | Promise<void>;
   /** Windows of their own (brief 115): opened on one view (under the cursor when it was dragged out), brought forward, closed. */
   openWindow?: (view: WindowView, atCursor: boolean) => void;
   focusWindow?: (id: string) => void;
@@ -197,6 +200,7 @@ function listen(server: Server, port: number): Promise<number> {
 
 export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const store = new ProjectStore(opts.dataDir);
+  const versions = new ProjectVersioning(store, () => broadcast({ type: 'project-versions' }), () => extensions.revokeProjectTrust());
   // The person's own settings, for every project (brief 180); a project's own are in the project.
   const settings = new SettingsService(opts.dataDir);
   store.generator = `Robot Studio ${opts.version}`;
@@ -266,7 +270,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   windows.on('change', () => boardRobot.consider());
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, versions, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   mcpCtx.physicsShapes = physicsShapes;
   mcpCtx.environments = environments;
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
@@ -479,7 +483,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const askerOf = (ws: WebSocket): string => askers.get(ws) ?? (askers.set(ws, `window:${++askerSeq}`), askers.get(ws)!);
   const methods: Record<string, (params: any, from: WindowClient & { ws: WebSocket }) => unknown | Promise<unknown>> = {
     // Each place keeps its own Undo and Redo (brief 191): a window says where a change was made, and which place's history it steps.
-    dispatch: (p: { cmd: Command; scope?: unknown }) => store.dispatch(p.cmd, 'ui', isHistoryScope(p?.scope) ? p.scope : undefined),
+    dispatch: (p: { cmd: Command; scope?: unknown; filePath?: string; source?: { projectId: string; revision: number } }) => {
+      if (p.filePath !== undefined && p.filePath !== store.filePath) throw new Error('The open project changed.');
+      if (p.source && (p.source.projectId !== store.project.id || p.source.revision !== store.rev)) throw new Error('The project changed while the edit was being prepared. Try again with the current design.');
+      return store.dispatch(p.cmd, 'ui', isHistoryScope(p?.scope) ? p.scope : undefined);
+    },
     undo: (p?: { scope?: unknown }) => store.undo('ui', isHistoryScope(p?.scope) ? p.scope : undefined),
     redo: (p?: { scope?: unknown }) => store.redo('ui', isHistoryScope(p?.scope) ? p.scope : undefined),
     // Windows share what they show of the robot; the place is the main window's alone, so a window of its own never sets it.
@@ -496,10 +504,20 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       windows.dock(from.view);
     },
     // A person asks for a place from any window: it is shown where it lives, and that window comes forward.
-    'window.show': (p: { workspace: Workspace; code?: CodeTarget }) => {
+    'window.show': (p: { workspace: Workspace; code?: CodeTarget; robot?: RobotPartsAction }) => {
       if (!WORKSPACES.includes(p?.workspace)) throw new Error('No such place.');
       const code = p.code && parseView(`file:${p.code.partId}:${p.code.path}`) ? { partId: p.code.partId, path: p.code.path, line: Number(p.code.line) || 1 } : undefined;
-      windows.show(p.workspace, { origin: 'window', focus: true, code });
+      const robot = p.robot;
+      if (robot) {
+        if (p.workspace !== 'assembly' || robot.filePath !== store.filePath) throw new Error('The open robot project changed.');
+        if (robot.kind === 'place') {
+          if (!store.project.customModules.some((module) => module.id === robot.moduleId)) throw new Error('This design is no longer in the project.');
+          if (robot.assemblyId !== undefined && !store.project.assemblies.some((assembly) => assembly.id === robot.assemblyId)) throw new Error('This sub-assembly is no longer in the project.');
+        } else if (robot.kind !== 'show' || !Array.isArray(robot.ids) || robot.ids.length > store.project.parts.length || robot.ids.some((id) => typeof id !== 'string')) {
+          throw new Error('Choose parts from the open project to show.');
+        }
+      }
+      windows.show(p.workspace, { origin: 'window', focus: true, code, robot });
     },
     // A note spoken in the desktop app (brief 204): the system's voice typing types into it.
     'ui.dictate': async () => {
@@ -519,6 +537,21 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     // The project as its package: what the Project place lists, and one of its files as it would be saved now.
     'project.files': () => store.listing(),
     'project.file': (p: { path: string }) => ({ path: p.path, text: store.fileText(p.path)?.slice(0, MAX_PREVIEW_CHARS) ?? null }),
+    'project.version.status': () => versions.status(),
+    'project.version.initialize': (p: unknown) => versions.initialize(p),
+    'project.version.commit': (p: unknown) => versions.commit(p),
+    'project.version.changes': (p: unknown) => versions.changes(p),
+    'project.version.history': (p: unknown) => versions.history(p),
+    'project.version.diff': (p: unknown) => versions.diff(p),
+    'project.version.remote': (p: unknown) => versions.configure(p),
+    'project.version.testRemote': (p: unknown) => versions.testRemote(p),
+    'project.version.push': (p: unknown) => versions.push(p),
+    'project.version.fetch': (p: unknown) => versions.fetch(p),
+    'project.version.pull': (p: unknown) => versions.pull(p, 'ui'),
+    'project.version.createBranch': (p: unknown) => versions.createBranch(p),
+    'project.version.switchBranch': (p: unknown) => versions.switchBranch(p, 'ui'),
+    'project.version.openRevision': (p: unknown) => versions.openRevision(p, 'ui'),
+    'project.version.clone': (p: unknown) => versions.clone(p, 'ui'),
     // The Home page: the projects opened lately, and a picture of the one being left.
     'recent.list': () => recent.list(),
     'recent.open': (p: { path: string }) => recent.open(p.path, 'ui'),
@@ -748,6 +781,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'addons.remove': (p: { id: string }) => addons.remove(String(p?.id)),
     'printer.setKey': (p: { id: string; key: string | null }) => printers.setKey(String(p?.id), p?.key ?? null),
     'printer.send': (p: { moduleId: string; machine?: string; start?: boolean }) => printers.send(String(p?.moduleId), { ...(p?.machine ? { machine: String(p.machine) } : {}), start: p?.start === true }),
+    'printer.revealFolder': async (p: { machine: string; folder: string }) => {
+      if (!hooks.revealProjectEntry && !hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      if (typeof p?.machine !== 'string' || typeof p?.folder !== 'string') throw new Error('The printer and its destination folder are required.');
+      const folder = printers.folderToReveal(p.machine, p.folder);
+      if (hooks.revealProjectEntry) await hooks.revealProjectEntry(folder, 'folder');
+      else hooks.revealPath?.(folder);
+      return { folder };
+    },
     'build.state': () => build.state,
     'build.export': (p?: { steps?: BuildStepId[] }) => build.export(p?.steps),
     'build.choose': async () => {
@@ -781,6 +822,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       hooks.revealPath(store.folderPath);
       return { path: store.folderPath };
     },
+    'project.revealEntry': async (p: { projectId?: unknown; revision?: unknown; path?: unknown; kind?: unknown }) => {
+      if (!hooks.revealProjectEntry) throw new Error('Opening Windows Explorer needs the desktop app.');
+      if (p?.projectId !== store.project.id || p?.revision !== store.rev) throw new Error('The project has changed. Open the menu again.');
+      if (p.kind !== 'file' && p.kind !== 'folder') throw new Error('Choose a project file or folder.');
+      const path = store.revealEntryPath(p.path, p.kind);
+      await hooks.revealProjectEntry(path, p.kind);
+      return { path };
+    },
     'library.reveal': () => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       hooks.revealPath(store.libraryDir);
@@ -788,10 +837,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     },
     'library.define': (p: { module: unknown }) => ({ id: store.defineLibraryModule(p.module).id }),
     // Solid geometry (CAD kernel).
-    'solid.define': (p: { module: unknown; place?: boolean; assemblyId?: string; source?: { projectId: string; revision: number } }) => solids.defineModule(p.module, 'ui', { place: p.place, assemblyId: p.assemblyId, source: p.source }),
+    'solid.define': (p: { module: unknown; place?: boolean; assemblyId?: string; source?: { projectId: string; revision: number }; replaceManufacturing?: boolean }, from) => solids.defineModule(p.module, 'ui', { place: p.place, assemblyId: p.assemblyId, source: p.source, replaceManufacturing: p.replaceManufacturing, scope: from.view && 'design' in from.view ? `edit:design:${from.view.design}` : undefined }),
     'solid.preview': async (p: { features: unknown }) => (await solids.derive(p.features)).derived,
-    'solid.geometry': (p: { moduleId: string }) => solids.geometry(p.moduleId),
-    'solid.topology': (p: { moduleId: string; hash?: string }) => solids.topology(p.moduleId, p.hash),
+    'solid.geometry': (p: { moduleId: string; featureOwners?: boolean }) => solids.geometry(p.moduleId, p.featureOwners === true),
+    'solid.previewGeometry': (p: { features: unknown; featureOwners?: boolean }) => solids.geometryFeatures(p.features, p.featureOwners === true),
+    'solid.topology': (p: { moduleId: string; hash?: string; featureOwners?: boolean }) => solids.topology(p.moduleId, p.hash, p.featureOwners === true),
     'solid.clearance': (p: { a: string; b: string; minimum_mm?: number }) => clearance.measure(p.a, p.b, p.minimum_mm),
     'solid.importStep': async (p: { assemblyId?: string }) => {
       if (!hooks.pickOpenFile) throw new Error('Importing files needs the desktop app.');

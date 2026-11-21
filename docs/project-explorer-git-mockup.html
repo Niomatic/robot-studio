@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Studio · Explorer and Git mockup</title>
+<style>
+  :root{color-scheme:light;--base:#f1f4f8;--surface:#fff;--raise:#f5f7fa;--line:#dce3ed;--text:#172437;--muted:#495b72;--subtle:#66798f;--accent:#255bce;--accent-fill:#2658cc;--selected:#eaf1ff;--green:#14754f;--green-bg:#e7f6ee;--amber:#8b540d;--shadow:0 14px 44px #122c4b2c;font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+  :root[data-theme="dark"]{color-scheme:dark;--base:#0f131b;--surface:#161c26;--raise:#1c2532;--line:#2b384a;--text:#edf3fc;--muted:#aab7c9;--subtle:#879ab2;--accent:#77a7ff;--accent-fill:#305dce;--selected:#1c3155;--green:#6cdaa7;--green-bg:#183329;--amber:#edbd76;--shadow:0 14px 44px #0008}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--base);color:var(--text)}
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button:disabled{cursor:default;opacity:.52}
+  [hidden]{display:none!important}
+  h1,h2,h3,p,ul{margin:0}
+  h1{font-size:15px;font-weight:680}
+  h2{font-size:21px;letter-spacing:-.025em}
+  h3{font-size:14px}
+  p{color:var(--muted)}
+  a{color:var(--accent)}
+  code,pre{font-family:"Cascadia Mono",Consolas,monospace}
+  .icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+  .top,.spaces,.project-bar,.panel-head,.actions,.details,.project-tabs,.toolbar,.row{display:flex;align-items:center;gap:8px}
+  .top{min-height:42px;padding:7px 15px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .top .theme{margin-left:auto}
+  .mark{width:28px;height:28px;display:grid;place-items:center;flex:none;color:#fff;border-radius:7px;background:linear-gradient(145deg,#4a7deb,#5541cd)}
+  .product-label{font-weight:700}
+  .workspace-name{color:var(--muted)}
+  .spaces{justify-content:center;gap:5px;flex-wrap:wrap;padding:0 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .spaces span{padding:8px 10px;color:var(--muted);white-space:nowrap}
+  .spaces .current{color:var(--accent);font-weight:680;box-shadow:inset 0 -2px var(--accent)}
+  .project-bar{min-height:52px;flex-wrap:wrap;padding:5px 16px;gap:10px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .project-bar .actions{margin-left:auto}
+  .project-bar .project-title{display:flex;align-items:center;gap:7px}
+  .project-title .icon{color:var(--accent)}
+  .project-tabs,.git-tabs{display:flex;align-items:center;gap:3px}
+  .project-tabs button{display:flex;align-items:center;gap:7px;min-height:33px;padding:5px 13px;background:none;color:var(--muted);border:1px solid transparent;border-radius:6px;font-weight:650}
+  .project-tabs button[aria-selected="true"]{background:var(--selected);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 20%,var(--line))}
+  .project-tabs button:hover:not([aria-selected="true"]),.git-tabs button:hover:not([aria-selected="true"]){background:var(--raise)}
+  .btn{display:inline-flex;align-items:center;gap:6px;min-height:29px;padding:4px 9px;border:1px solid var(--line);background:var(--raise);color:var(--text);border-radius:6px;white-space:nowrap;text-decoration:none}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.primary{border-color:transparent;background:var(--accent-fill);color:#fff;font-weight:660}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn .icon{width:14px;height:14px}
+  .explorer{display:grid;grid-template-columns:clamp(174px,23vw,289px) minmax(0,1fr);min-height:calc(100dvh - 134px)}
+  .tree{background:var(--surface);border-right:1px solid var(--line);min-width:0}
+  .tree-head{display:grid;gap:4px;padding:13px 13px 11px;border-bottom:1px solid var(--line)}
+  .tree-head strong{display:flex;align-items:center;gap:8px}
+  .tree-head strong .icon{color:var(--accent)}
+  .path{color:var(--subtle);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tree ul{list-style:none;padding:4px 0}
+  .tree ul ul{padding:0}
+  .entry{display:grid;grid-template-columns:14px 16px minmax(0,1fr) auto;align-items:center;gap:6px;width:100%;min-height:28px;padding:3px 12px 3px calc(9px + var(--depth,0) * 13px);border:0;background:none;color:var(--text);text-align:left}
+  .entry:hover{background:var(--raise)}
+  .entry[aria-pressed="true"],.entry.context{background:var(--selected);color:var(--accent)}
+  .entry .chev{width:12px;height:12px;color:var(--subtle);transition:transform .12s}
+  .entry[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  .entry .kind{color:var(--accent)}
+  .entry[data-group] .kind{color:var(--amber)}
+  .entry span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .entry small{font-size:11px;color:var(--subtle);font-variant-numeric:tabular-nums}
+  .preview{min-width:0}
+  .panel-head{min-height:63px;padding:10px 17px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .file-mark{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--selected);color:var(--accent);flex:none}
+  .panel-head .actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .canvas{padding:18px;max-width:1250px;margin:auto}
+  .card{min-width:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+  .card + .card{margin-top:12px}
+  .details{justify-content:space-between;align-items:start;margin-bottom:13px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:11px;white-space:nowrap}
+  .pill .icon{width:13px;height:13px}
+  .board-view{min-height:260px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:radial-gradient(circle,var(--line) 1px,transparent 1px) 0 0/16px 16px,var(--raise)}
+  .board-view svg{width:min(65%,390px);min-width:145px;height:auto}
+  pre{border:1px solid var(--line);border-radius:7px;background:var(--raise);padding:13px;overflow:auto;color:var(--muted);line-height:1.7}
+  .folder-summary{display:grid;gap:8px}
+  .folder-summary p{margin-bottom:4px}
+  .context-menu{position:fixed;z-index:10;width:max-content;max-width:calc(100vw - 16px);padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+  .context-menu .menu-title{padding:5px 8px 6px;color:var(--subtle);font-size:11px;max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .context-menu button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;padding:7px 8px;border:0;border-radius:5px;background:none;color:var(--text)}
+  .context-menu button:hover,.context-menu button:focus{background:var(--selected);outline:0;color:var(--accent)}
+  .context-menu .icon{width:14px;height:14px}
+  .git{min-height:calc(100dvh - 134px)}
+  .toolbar{justify-content:space-between;flex-wrap:wrap;min-height:45px;background:var(--surface);padding:4px 16px;border-bottom:1px solid var(--line)}
+  .git-tabs button{display:flex;align-items:center;gap:6px;padding:7px 9px;color:var(--muted);border:0;border-radius:5px;background:none;white-space:nowrap}
+  .git-tabs button[aria-selected="true"]{color:var(--accent);background:var(--selected);font-weight:680}
+  .git-tabs .icon{width:15px;height:15px}
+  .git-stack{display:grid;gap:12px;max-width:1100px;margin:auto;padding:18px}
+  .status-card{display:flex;align-items:center;gap:11px;padding:13px 16px}
+  .status-card .file-mark{background:var(--green-bg);color:var(--green)}
+  .status-card .btn{margin-left:auto}
+  .commit-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}
+  .commit-form label{display:grid;gap:5px;font-weight:650}
+  .commit-form input{min-height:31px;width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--raise);color:var(--text)}
+  .commit-form+.diff-layout{margin-top:11px}
+  .diff-layout{display:grid;grid-template-columns:minmax(145px,27%) minmax(0,1fr);gap:10px}
+  .diff-layout .card{margin:0}
+  .diff-layout pre{margin:7px 0 0}
+  .change-added{color:var(--green)}
+  .log{padding:0;overflow:hidden}
+  .log-entry{display:grid;grid-template-columns:19px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
+  .log-entry:last-child{border-bottom:0}
+  .log-entry[aria-pressed="true"]{background:var(--selected)}
+  .log-entry .icon{color:var(--accent)}
+  .log-entry small{display:block;color:var(--muted)}
+  .log-entry code{color:var(--accent)}
+  .notice{position:fixed;z-index:20;right:18px;bottom:18px;max-width:calc(100vw - 36px);padding:9px 12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:7px;color:var(--text)}
+  @media(max-width:710px){.explorer{grid-template-columns:155px minmax(0,1fr)}.entry{padding-right:7px;gap:4px}.entry small{display:none}.spaces span{padding:6px}.panel-head{flex-wrap:wrap;padding:9px 10px}.panel-head .actions{justify-content:flex-start;margin-left:0}.canvas,.git-stack{padding:11px}.board-view{min-height:170px}.card{padding:11px}.log{padding:0}}
+  @media(max-width:440px){.project-bar{padding-inline:9px}.top .workspace-name{display:none}.tree-head{padding:9px 7px}.explorer{grid-template-columns:126px minmax(0,1fr)}.details{display:block}.details .pill{margin-top:5px}.canvas,.git-stack{padding:8px}.status-card{flex-wrap:wrap}.status-card .btn{margin-left:0}.diff-layout{grid-template-columns:1fr}.toolbar{padding:4px 8px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M5 7h14v13H5zM12 3v4M2 13h3m14 0h3m-14 1h.01m8 0h.01m-9 3h2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h7l2 2h9v12H3z"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M3 5h6v5H3zM15 10h6v4h-6zm0 7h6v4h-6zM6 10v9h9M6 12h9"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m0-3c7 0 12-2 12-6"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><path d="M6 6h12v12H6zM9 9h6v6H9zM9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 4h6m-6 4h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4v10l-8 4-8-4V7zm0 8 8-4m-8 4-8-4m8 4v10"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/></symbol>
+  <symbol id="i-schematic" viewBox="0 0 24 24"><path d="M3 5h5v5H3zM16 15h5v5h-5zM8 8h8v7m-7 3h7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M3 12h5m8 0h5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 5v7h7m2-5v5l3 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-5-5l3-3a4 4 0 0 1 5-1m6 2 1-1a4 4 0 0 1 5 5l-3 3a4 4 0 0 1-5 1"/></symbol>
+  <symbol id="i-reveal" viewBox="0 0 24 24"><path d="M3 7V5h7l2 2h7v3M3 7v12h10m2-3 6-5m-4 0h4v4"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M12 4H5v15h15v-7m-8 0 8-8m-5 0h5v5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 9 9 0 1 0 11 11z"/></symbol>
+</svg>
+<header class="top">
+  <span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg></span><span class="product-label">Robot Studio</span><span class="workspace-name">/ Hexapod H1</span>
+  <button type="button" id="theme" class="btn ghost theme"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span>Dark theme</span></button>
+</header>
+<nav class="spaces" aria-label="Studio workspaces"><span>Robot</span><span>Motion</span><span>Schematic</span><span>PCB</span><span>Code</span><span>Parts</span><span class="current">Project</span><span>Build</span></nav>
+<header class="project-bar">
+  <h1 class="project-title"><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg> Project</h1>
+  <nav class="project-tabs" role="tablist" aria-label="Project views">
+    <button type="button" role="tab" id="explorer-tab" aria-controls="explorer" aria-selected="true" data-view="explorer"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg> Explorer</button>
+    <button type="button" role="tab" id="git-tab" aria-controls="git" aria-selected="false" tabindex="-1" data-view="git"><svg class="icon" aria-hidden="true"><use href="#i-git"/></svg> Git</button>
+  </nav>
+  <div class="actions" id="explorer-actions"><button type="button" class="btn ghost" data-demo="Open project">Open…</button><button type="button" class="btn ghost" data-demo="Export project">Export…</button></div>
+</header>
+<section class="explorer" id="explorer" role="tabpanel" aria-labelledby="explorer-tab">
+  <aside class="tree" aria-label="Project files">
+    <div class="tree-head"><strong><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg> Hexapod H1</strong><code class="path" title="Projects/Hexapod H1">Projects/Hexapod H1</code></div>
+    <ul id="file-tree"></ul>
+  </aside>
+  <section class="preview" id="preview" aria-label="File preview"></section>
+</section>
+<section class="git" id="git" role="tabpanel" aria-labelledby="git-tab" hidden>
+  <div class="toolbar">
+    <nav class="git-tabs" role="tablist" aria-label="Git views">
+      <button type="button" role="tab" id="commit-tab" aria-controls="git-content" aria-selected="true" data-git="commit"><svg class="icon" aria-hidden="true"><use href="#i-commit"/></svg> Commit</button>
+      <button type="button" role="tab" id="history-tab" aria-controls="git-content" aria-selected="false" tabindex="-1" data-git="history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> History</button>
+      <button type="button" role="tab" id="remote-tab" aria-controls="git-content" aria-selected="false" tabindex="-1" data-git="remote"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg> Remote</button>
+    </nav>
+    <span class="pill" aria-label="Current branch"><svg class="icon" aria-hidden="true"><use href="#i-git"/></svg><code>main</code></span>
+  </div>
+  <div class="git-stack" id="git-content" role="tabpanel" aria-labelledby="commit-tab"></div>
+</section>
+<div class="context-menu" id="menu" role="menu" aria-label="Project item actions" hidden></div>
+<div class="notice" id="notice" role="status" hidden></div>
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const icon = (name, className = 'icon') => `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const file = (id, name, path, kind, destination, size) => ({id, name, path, kind, destination, size});
+  const folder = (id, name, path, destination, children) => ({id, name, path, kind:'folder', destination, children, size:children.length});
+  const tree = [
+    file('project', 'Project manifest', 'project.rsproj', 'file', '', '17 KB'),
+    folder('mechanical', 'Mechanical', 'mechanical', 'Robot', [
+      file('assembly', 'Assembly', 'mechanical/assembly.json', 'box', 'Robot', '100 KB'),
+      file('mates', 'Mates and joints', 'mechanical/mates.json', 'link', 'Robot', '106 KB'),
+      file('motion', 'Walk forward', 'mechanical/motions/walk.json', 'box', 'Motion', '10 KB'),
+    ]),
+    folder('electrical', 'Electrical', 'electrical', '', [
+      folder('schematics', 'Schematic', 'electrical/schematic', 'Schematic', [
+        file('nets', 'Netlist', 'electrical/schematic/nets.json', 'schematic', 'Schematic', '11 KB'),
+        file('sheets', 'Schematic sheet', 'electrical/schematic/sheet.json', 'schematic', 'Schematic', '4.5 KB'),
+      ]),
+      folder('pcbs', 'PCB', 'electrical/pcb', 'PCB', [
+        file('board', 'Board', 'electrical/pcb/board.json', 'board', 'PCB', '826 KB'),
+      ]),
+    ]),
+    folder('code', 'Code', 'code', 'Code', [
+      file('firmware', 'main.ino', 'code/U1/main.ino', 'code', 'Code', '8.2 KB'),
+    ]),
+    folder('assets', 'Assets', 'assets', '', [
+      file('model', 'Bracket.step', 'assets/models/bracket.step', 'box', '', '46 KB'),
+    ]),
+  ];
+  const all = new Map();
+  function index(nodes) { for (const item of nodes) { all.set(item.id, item); if (item.children) index(item.children); } }
+  index(tree);
+  const expanded = new Set(['mechanical','electrical','schematics','pcbs','code']);
+  const state = { selected:'board', view:'explorer', git:'commit', phase:'clean', history:0 };
+  let anchor, noticeTimer;
+  function entries(nodes, depth = 0) {
+    return nodes.map(item => {
+      const isFolder = !!item.children;
+      const open = isFolder && expanded.has(item.id);
+      return `<li><button id="entry-${item.id}" class="entry" type="button" data-item="${item.id}" style="--depth:${depth}"
+        ${isFolder ? `data-group aria-expanded="${open}"` : `aria-pressed="${state.selected === item.id}"`}>
+        ${isFolder ? icon('chevron','icon chev') : '<span></span>'}${icon(item.kind,'icon kind')}<span>${item.name}</span><small>${item.size}</small>
+        </button>${open ? `<ul>${entries(item.children, depth + 1)}</ul>` : ''}</li>`;
+    }).join('');
+  }
+  const boardArt = `<div class="board-view" role="img" aria-label="Illustrative board preview"><svg viewBox="0 0 370 220" xmlns="http://www.w3.org/2000/svg">
+    <rect x="25" y="20" width="320" height="180" rx="16" fill="#133d42" stroke="#53a49f" stroke-width="3"/><g fill="#0e222b" stroke="#acc2bb" stroke-width="2"><circle cx="43" cy="40" r="6"/><circle cx="327" cy="40" r="6"/><circle cx="43" cy="180" r="6"/><circle cx="327" cy="180" r="6"/></g>
+    <g fill="none" stroke="#4f9d91" stroke-width="3"><path d="M70 65h75l23 24m-102 35h54l25-17m-70 46h90l22-21m24-59 25-21h58m-61 47h67m-62 16h62m-93 19 25 31h62"/></g>
+    <rect x="147" y="68" width="85" height="76" rx="7" fill="#17232f" stroke="#79969f" stroke-width="2"/><rect x="156" y="77" width="67" height="58" rx="5" fill="#202d3a"/>
+    <g fill="#c2a875"><path d="M58 55h13v14H58zm0 28h13v14H58zm0 28h13v14H58zm0 28h13v14H58zm239-71h15v12h-15zm0 24h15v12h-15zm0 24h15v12h-15zm0 24h15v12h-15z"/></g>
+    <text x="190" y="112" text-anchor="middle" fill="#d9e3e7" font-size="9" font-family="monospace">H1-CONTROL</text>
+    </svg></div>`;
+  function select(id) {
+    state.selected = id;
+    const item = all.get(id);
+    const illustration = id === 'board' ? boardArt
+      : id === 'firmware' ? '<pre><code>#include "gait.h"\n\nvoid setup() {\n  initializeServos();\n}\n\nvoid loop() {\n  updateGait();\n}</code></pre>'
+      : `<div class="folder-summary"><p>${item.children ? 'Project folder' : 'Project file'}</p><code>${item.path}</code></div>`;
+    $('#preview').innerHTML = `
+      <header class="panel-head"><div class="file-mark">${icon(item.kind)}</div><div><h2>${item.name}</h2><code class="path">${item.path}</code></div><div class="actions">
+        ${item.destination ? `<button type="button" class="btn" data-item-action="studio">${icon('open')} Open in ${item.destination}</button>` : ''}
+        <button class="btn ghost" type="button" id="item-menu" aria-label="More actions for ${item.name}" aria-haspopup="menu">${icon('menu')}</button>
+      </div></header>
+      <div class="canvas"><section class="card"><div class="details"><div><h3>${id === 'board' ? 'H1 control board' : item.name}</h3><p>${id === 'board' ? 'Robot controller and servo connections' : item.destination ? item.destination + ' workspace' : 'Hexapod H1 package'}</p></div><span class="pill">${item.children ? item.size + ' items' : item.size}</span></div>${illustration}</section></div>`;
+    $('#item-menu').onclick = (event) => {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      openMenu(item, bounds.left, bounds.bottom + 3, event.currentTarget);
+    };
+    $('#preview [data-item-action]')?.addEventListener('click', () => act(item,'studio'));
+  }
+  function drawTree() { $('#file-tree').innerHTML = entries(tree); }
+  drawTree();
+  select(state.selected);
+  function message(text) {
+    clearTimeout(noticeTimer);
+    const notice = $('#notice');
+    notice.textContent = text;
+    notice.hidden = false;
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 5200);
+  }
+  function act(item, action) {
+    if (action === 'studio') message(`Preview · Opened ${item.name} in ${item.destination}`);
+    else if (item.children) message(`Preview · Opened folder ${item.path}`);
+    else message(`Preview · Selected ${item.path} in Windows Explorer`);
+    closeMenu();
+  }
+  function closeMenu(restore = true) {
+    const menu = $('#menu');
+    if (menu.hidden) return;
+    menu.hidden = true;
+    anchor?.classList.remove('context');
+    if (restore && anchor?.isConnected) anchor.focus();
+    anchor = undefined;
+  }
+  function openMenu(item, x, y, origin) {
+    closeMenu(false);
+    anchor = origin;
+    anchor.classList.add('context');
+    const menu = $('#menu');
+    menu.innerHTML = `<div class="menu-title" role="presentation">${item.name}</div>
+      ${item.destination ? `<button role="menuitem" type="button" data-action="studio">${icon('open')} Open in ${item.destination}</button>` : ''}
+      <button role="menuitem" type="button" data-action="windows">${icon('reveal')} ${item.children ? 'Open in Windows Explorer' : 'Show in Windows Explorer'}</button>`;
+    menu.hidden = false;
+    menu.style.left = Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';
+    menu.style.top = Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
+    for (const button of menu.querySelectorAll('button')) button.onclick = () => act(item,button.dataset.action);
+    menu.querySelector('button').focus();
+  }
+  $('#file-tree').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-item]');
+    if (!button) return;
+    const item = all.get(button.dataset.item);
+    if (item.children) {
+      if (expanded.has(item.id)) expanded.delete(item.id);
+      else expanded.add(item.id);
+    }
+    select(item.id);
+    drawTree();
+    $('#entry-'+item.id).focus();
+  });
+  $('#file-tree').addEventListener('contextmenu', (event) => {
+    const button = event.target.closest('[data-item]');
+    if (!button) return;
+    event.preventDefault();
+    openMenu(all.get(button.dataset.item),event.clientX,event.clientY,button);
+  });
+  $('#file-tree').addEventListener('keydown', (event) => {
+    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+    const button = event.target.closest('[data-item]');
+    if (!button) return;
+    event.preventDefault();
+    const bounds = button.getBoundingClientRect();
+    openMenu(all.get(button.dataset.item),bounds.left+20,bounds.bottom+3,button);
+  });
+  $('#menu').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); closeMenu(); return; }
+    if (!['ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const items = [...$('#menu').querySelectorAll('button')];
+    const current = items.indexOf(document.activeElement);
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? items.length-1 : (current + items.length + (event.key === 'ArrowDown' ? 1 : -1)) % items.length;
+    items[index].focus();
+  });
+  document.addEventListener('pointerdown', (event) => { if (!$('#menu').contains(event.target)) closeMenu(false); });
+  document.addEventListener('focusin', (event) => { if (!$('#menu').hidden && !$('#menu').contains(event.target)) closeMenu(false); });
+  window.addEventListener('resize', () => closeMenu(false));
+  document.addEventListener('scroll', () => closeMenu(false), true);
+  const commits = [
+    ['6a43578c','Initial robot design','Robot Studio · Today'],
+    ['b7e2a81e','Add the base assembly','Robot Studio · Yesterday'],
+  ];
+  const link = (label, cls = '') => `<a class="btn ${cls}" href="project-source-control-mockup.html">${icon('link')}${label}</a>`;
+  function drawGit() {
+    const panel = $('#git-content');
+    panel.setAttribute('aria-labelledby',state.git+'-tab');
+    if (state.git === 'remote') {
+      panel.innerHTML = `<section class="card"><div class="details"><div><h3>Connect a Git remote</h3><p>Publish commits and sync this project with a Git host.</p></div></div><div class="actions">${link('Connect remote','primary')}${link('Clone project')}</div></section>`;
+    } else if (state.git === 'history') {
+      panel.innerHTML = `<section class="card log" aria-label="Commits on main">${commits.map(([id,title,by],i) =>
+        `<button class="log-entry" type="button" aria-pressed="${i === state.history}" data-history="${i}">${icon('commit')}<span><strong>${title}</strong><small>${by}</small></span><code>${id}</code></button>`).join('')}</section>
+        <section class="card"><div class="details"><div><h3>${commits[state.history][1]}</h3><p>Files recorded in this commit</p></div><button class="btn" type="button" data-demo="Open revision as copy">${icon('open')}Open revision as copy</button></div><code>mechanical/assembly.json<br>electrical/pcb/board.json<br>code/U1/main.ino</code></section>`;
+    } else if (state.phase === 'initialize') {
+      panel.innerHTML = `<section class="card"><div class="details"><div><h2>Track your robot in Git</h2><p>Record the complete robot package, including mechanics, electronics and code.</p></div></div><button class="btn primary" type="button" data-phase="first">${icon('git')} Initialize Git</button></section>`;
+    } else if (state.phase === 'first' || state.phase === 'dirty') {
+      panel.innerHTML = `<section class="card"><div class="details"><div><h3>${state.phase === 'first' ? 'Repository initialized' : 'Working changes'}</h3><p>${state.phase === 'first' ? 'Record the first version of the robot project.' : 'Record all changes to the robot package.'}</p></div></div>
+        <form class="commit-form" id="commit-form"><label>Commit message<input maxlength="240" required value="${state.phase === 'first' ? 'Initial robot design' : ''}" placeholder="Describe the design change"></label><button class="btn primary">${icon('commit')}${state.phase === 'first' ? 'Create first commit' : 'Commit all'}</button></form></section>
+        <div class="diff-layout"><section class="card"><h3>Files to commit</h3><code>assembly.json</code><br><code>board.json</code><br><code>main.ino</code></section><section class="card"><h3>board.json</h3><pre><code>@@ -18,2 +18,2 @@\n-  "width": 48,\n<span class="change-added">+  "width": 52,</span></code></pre></section></div>`;
+      $('#commit-form').onsubmit = (event) => {
+        event.preventDefault();
+        state.phase = 'clean';
+        drawGit();
+        message('Preview · Commit recorded');
+      };
+    } else {
+      panel.innerHTML = `<section class="card status-card"><div class="file-mark">${icon('check')}</div><div><h3>Working project is clean</h3><p>Latest commit <code>6a43578c</code> · Initial robot design</p></div>
+        <button class="btn primary" type="button" data-open-git="remote">${icon('link')}Connect remote</button></section>
+        <div class="actions"><button class="btn ghost" type="button" data-phase="dirty">Preview working changes</button><button class="btn ghost" type="button" data-phase="initialize">Preview a new repository</button></div>`;
+    }
+  }
+  drawGit();
+  function tabs(selector, selectTab) {
+    const group = [...document.querySelectorAll(selector)];
+    function activate(button) {
+      for (const item of group) {
+        item.setAttribute('aria-selected',String(item===button));
+        item.tabIndex = item===button ? 0 : -1;
+      }
+      selectTab(button);
+    }
+    for (const button of group) {
+      button.onclick = () => activate(button);
+      button.onkeydown = (event) => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const active = group.indexOf(button);
+        const index = event.key==='Home' ? 0 : event.key==='End' ? group.length-1 : (active + group.length + (event.key==='ArrowRight' ? 1 : -1)) % group.length;
+        activate(group[index]);
+        group[index].focus();
+      };
+    }
+  }
+  tabs('[data-view]', (button) => {
+    closeMenu(false);
+    state.view = button.dataset.view;
+    $('#explorer').hidden = state.view !== 'explorer';
+    $('#git').hidden = state.view !== 'git';
+    $('#explorer-actions').hidden = state.view !== 'explorer';
+  });
+  tabs('[data-git]', (button) => { state.git = button.dataset.git; drawGit(); });
+  $('#git-content').addEventListener('click',(event) => {
+    const phase = event.target.closest('[data-phase]')?.dataset.phase;
+    if (phase) { state.phase = phase; drawGit(); return; }
+    const commit = event.target.closest('[data-history]')?.dataset.history;
+    if (commit !== undefined) { state.history = Number(commit); drawGit(); $('[data-history="'+commit+'"]').focus(); return; }
+    if (event.target.closest('[data-open-git]')) { $('#remote-tab').click(); $('#remote-tab').focus(); }
+  });
+  $('#theme').onclick = () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    $('#theme span').textContent = next === 'light' ? 'Dark theme' : 'Light theme';
+  };
+  document.addEventListener('click', (event) => {
+    const action = event.target.closest('[data-demo]');
+    if (action) message('Preview · ' + action.dataset.demo);
+  });
+</script>
+</body>
+</html>

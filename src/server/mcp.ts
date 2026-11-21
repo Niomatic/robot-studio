@@ -88,6 +88,8 @@ import { registerControlTools } from './mcp/controlTools';
 import { registerMotionTools } from './mcp/motionTools';
 import { registerNetTools } from './mcp/netTools';
 import { registerPackageTools } from './mcp/packageTools';
+import { registerVersionTools } from './mcp/versionTools';
+import type { ProjectVersioning } from './versioning/ProjectVersioning';
 import { registerAddPartTool, registerPartTools } from './mcp/partTools';
 import { registerPcbTools } from './mcp/pcbTools';
 import { registerPcbZoneTools } from './mcp/pcbZoneTools';
@@ -125,12 +127,13 @@ import type { Jobs } from './jobs/Jobs';
 /** Registers one MCP tool; shared by the per-domain tool files in ./mcp/. */
 export type ToolRegistrar = <S extends z.ZodRawShape>(
   name: string,
-  opts: { description: string; write?: boolean; input?: S },
+  opts: { description: string; write?: boolean; input?: S; privateArgs?: readonly string[]; openWorld?: boolean },
   handler: (args: z.infer<z.ZodObject<S>>) => unknown | Promise<unknown>,
 ) => void;
 
 export interface McpContext {
   store: ProjectStore;
+  versions?: ProjectVersioning;
   /** The person's own settings (brief 180); absent in tests that build a context without them — every setting then follows its default. */
   settings?: SettingsService;
   solids: SolidService;
@@ -228,7 +231,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
 
   function tool<S extends z.ZodRawShape>(
     name: string,
-    opts: { description: string; write?: boolean; input?: S },
+    opts: { description: string; write?: boolean; input?: S; privateArgs?: readonly string[]; openWorld?: boolean },
     handler: (args: z.infer<z.ZodObject<S>>) => unknown | Promise<unknown>,
   ): void {
     const write = opts.write ?? false;
@@ -249,13 +252,15 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
     server.registerTool(
       name,
       // Strict (brief 170): an argument a tool does not take is refused by its name, not dropped — dropped, a call half did what was asked.
-      { description: opts.description, inputSchema: z.object(opts.input ?? {}).strict() as unknown as S, annotations: { readOnlyHint: !write, openWorldHint: false } },
+      { description: opts.description, inputSchema: z.object(opts.input ?? {}).strict() as unknown as S, annotations: { readOnlyHint: !write, openWorldHint: opts.openWorld ?? false } },
       (async (args: Record<string, unknown>): Promise<ToolResult> => {
         const t0 = Date.now();
         const revBefore = store.rev;
+        const excluded = opts.privateArgs;
+        const logged = excluded ? Object.fromEntries(Object.entries(args ?? {}).filter(([key]) => !excluded.includes(key))) : args;
         try {
           const out = await handler(args as z.infer<z.ZodObject<S>>);
-          store.log({ tool: name, summary: summarize(args ?? {}), write, ok: true, ms: Date.now() - t0 });
+          store.log({ tool: name, summary: summarize(logged ?? {}), write, ok: true, ms: Date.now() - t0 });
           if (out && typeof out === 'object' && 'content' in (out as object)) return withNotes(out as ToolResult);
           // A change to the design is answered with what it did to the list of issues.
           // A note acknowledged is no change of the design (brief 204).
@@ -266,7 +271,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
           return withNotes({ content: [{ type: 'text', text: JSON.stringify(out) }] });
         } catch (e) {
           const message = e instanceof Error ? e.message : String(e);
-          store.log({ tool: name, summary: summarize(args ?? {}), write, ok: false, ms: Date.now() - t0, error: message });
+          store.log({ tool: name, summary: summarize(logged ?? {}), write, ok: false, ms: Date.now() - t0, error: message });
           return withNotes({ isError: true, content: [{ type: 'text', text: message }] });
         }
       }) as never,
@@ -280,6 +285,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerSettingsTools(tool, ctx, run);
   registerAnnotationTools(tool, ctx, run);
   registerPackageTools(tool, ctx);
+  registerVersionTools(tool, ctx);
   registerRecentTools(tool, ctx);
   registerJobTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);

@@ -1,15 +1,14 @@
-.parts-layout { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 390px); background: var(--bg-0); }
-.parts-library { min-width: 0; overflow-y: auto; padding: 28px clamp(18px, 2.2vw, 36px) 20px; }
-.parts-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
-.parts-heading h1, .parts-editor-head h1 { margin: 5px 0 0; font-size: 26px; line-height: 1.25; font-weight: 630; letter-spacing: -.025em; }
-.parts-heading p, .parts-editor-head p { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
+.parts-layout { --workspace-scroll-clearance: 0px; position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 390px); background: var(--bg-0); }
+.parts-layout > .workspace-dock-scroll { --workspace-scroll-clearance: var(--workspace-dock-clearance); }
+.parts-library { --workspace-scroll-padding: 20px; min-width: 0; overflow-y: auto; padding: 28px clamp(18px, 2.2vw, 36px) 0; }
+.parts-heading { margin-bottom: 26px; }
+.parts-heading h1 { margin: 5px 0 0; font-size: 26px; line-height: 1.25; font-weight: 630; letter-spacing: -.025em; }
+.parts-heading p { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
 .parts-eyebrow { color: var(--text-3); font-size: 9.5px; text-transform: uppercase; font-weight: 650; letter-spacing: .09em; }
-.parts-tools { display: flex; gap: 8px; flex-shrink: 0; }
-.parts-tools .btn { height: 33px; }
 .parts-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--text-3); font-size: 9.5px; text-transform: uppercase; font-weight: 650; letter-spacing: .08em; }
 .parts-text-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 0; border: 0; border-radius: 3px; background: none; color: var(--text-2); font: inherit; font-size: 11px; cursor: pointer; text-transform: none; letter-spacing: normal; font-weight: 500; }
 .parts-text-button:hover, .parts-text-button[aria-pressed=true] { color: var(--accent); }
-.parts-processes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.parts-processes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
 .parts-process { position: relative; padding: 23px 13px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-1); text-align: left; cursor: pointer; min-width: 0; }
 .parts-process:hover { border-color: var(--line-strong); background: var(--bg-2); }
 .parts-process[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
@@ -17,11 +16,11 @@
 .parts-process > svg { display: block; height: 70px; width: 100%; margin-bottom: 8px; color: var(--process-color, var(--text-2)); }
 .parts-process strong { display: block; font-size: 12px; font-weight: 600; color: var(--text); }
 .parts-process small { display: block; color: var(--text-2); font-size: 10px; margin-top: 4px; line-height: 1.4; }
-.parts-layout [data-process='3d-print'], .parts-designer [data-process='3d-print'] { --process-color: var(--make); }
-.parts-layout [data-process='cnc'], .parts-designer [data-process='cnc'] { --process-color: var(--accent); }
-.parts-layout [data-process='laser-cut'], .parts-designer [data-process='laser-cut'] { --process-color: var(--group-electronics); }
-.parts-layout [data-process='sheet-metal'], .parts-designer [data-process='sheet-metal'] { --process-color: var(--group-cover); }
-.parts-layout [data-process='pcb'], .parts-designer [data-process='pcb'] { --process-color: var(--group-electronics); }
+.parts-layout [data-process='3d-print'], .cad-editor [data-process='3d-print'] { --process-color: var(--make); }
+.parts-layout [data-process='cnc'], .cad-editor [data-process='cnc'] { --process-color: var(--accent); }
+.parts-layout [data-process='laser-cut'], .cad-editor [data-process='laser-cut'] { --process-color: var(--group-electronics); }
+.parts-layout [data-process='sheet-metal'], .cad-editor [data-process='sheet-metal'] { --process-color: var(--group-cover); }
+.parts-layout [data-process='pcb'], .cad-editor [data-process='pcb'] { --process-color: var(--group-electronics); }
 .parts-extra-filters { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 9px; }
 .parts-extra-filters button { font-size: 10px; }
 .parts-extra-filters span { color: var(--text-3); font-family: var(--mono); }
@@ -57,6 +56,8 @@
 .parts-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 16px; border: 1px dashed var(--line-strong); border-radius: 8px; color: var(--text-2); text-align: center; }
 .parts-empty h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); }
 .parts-empty p { margin: 0; font-size: 12px; }
+.parts-assembly-category, .parts-assembly-icon { color: var(--group-control); }
+.parts-assembly-category > svg { height: 54px; margin-block: 8px 16px; color: inherit; }
 .parts-summary { min-width: 0; border-left: 1px solid var(--line); background: var(--bg-1); overflow-y: auto; }
 .parts-summary-head { padding: 24px 22px 17px; }
 .parts-summary-head .parts-eyebrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -64,7 +65,7 @@
 .parts-summary-head h2 { margin: 10px 0 5px; font-size: 19px; line-height: 1.3; font-weight: 620; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .parts-summary-head p { font-size: 10px; color: var(--text-3); margin: 0; overflow-wrap: anywhere; }
 .parts-summary-preview { position: relative; height: 218px; margin: 0 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.parts-summary-preview > .mech-preview, .parts-editor-preview > .mech-preview { position: absolute; inset: 0; }
+.parts-summary-preview > .mech-preview { position: absolute; inset: 0; }
 .parts-preview-label { position: absolute; top: 11px; left: 12px; pointer-events: none; color: var(--text-3); font-size: 9px; letter-spacing: .04em; }
 .parts-summary-body { padding: 0 22px 22px; }
 .parts-method { display: flex; align-items: center; gap: 9px; margin: 13px 0 18px; padding: 8px 0 13px; border-bottom: 1px solid var(--line); }
@@ -86,16 +87,22 @@
 .parts-details .kv .v { white-space: normal; overflow-wrap: anywhere; }
 .parts-details .btn.danger { margin-top: 14px; }
 .parts-description { font-size: 11px; line-height: 1.7; color: var(--text-2); margin: 0 0 14px; }
+.parts-assembly-preview { display: grid; place-items: center; background: var(--bg-2); color: var(--group-control); }
+.parts-assembly-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.parts-assembly-body { padding-top: 18px; }
+.parts-assembly-contents { border-top: 1px solid var(--line); padding-top: 13px; }
+.parts-assembly-contents h3 { margin: 0 0 7px; font-size: 11px; font-weight: 600; }
+.parts-assembly-contents ul { list-style: none; padding: 0; margin: 0; }
+.parts-assembly-content {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 0;
+  color: var(--text-2); text-align: start;
+}
+button.parts-assembly-content { background: none; border: 0; font: inherit; cursor: pointer; }
+button.parts-assembly-content:hover strong { color: var(--accent); }
+.parts-assembly-content svg { flex-shrink: 0; }
+.parts-assembly-content strong { flex: 1; min-width: 0; color: var(--text); font-size: 11px; font-weight: 550; overflow-wrap: anywhere; }
+.parts-assembly-content small { color: var(--text-3); font-size: 10px; text-align: end; max-width: 100px; }
 .parts-summary-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 24px; text-align: center; color: var(--text-3); font-size: 12px; line-height: 1.7; }
-.parts-designer { position: absolute; inset: 0; display: grid; grid-template-columns: 352px minmax(0, 1fr); }
-.parts-editor-side { min-height: 0; display: flex; flex-direction: column; background: var(--bg-1); border-right: 1px solid var(--line); }
-.parts-editor-head { padding: 18px 22px; border-bottom: 1px solid var(--line); }
-.parts-editor-head h1 { font-size: 22px; margin-top: 13px; }
-.parts-editor-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.parts-editor-actions { display: flex; gap: 8px; padding: 13px 18px; border-top: 1px solid var(--line); }
-.parts-editor-actions .btn { height: 33px; }
-.parts-editor-preview { position: relative; min-width: 0; }
-.parts-editor-error { margin: 12px 20px; padding: 12px; border: 1px solid var(--err); border-radius: 5px; font-size: 12px; line-height: 1.6; color: var(--err); background: var(--err-soft); }
 .parts-form-section { padding: 18px 22px; border-bottom: 1px solid var(--line); }
 .parts-form-title { margin: 0 0 13px; display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--text-2); }
 .parts-shapes > summary span:last-child { max-width: 155px; text-align: right; font-weight: 450; text-transform: none; letter-spacing: 0; color: var(--text-3); }
@@ -118,22 +125,21 @@
 .parts-dimension .unit { position: relative; width: 98px; flex-shrink: 0; }
 .parts-dimension .unit i { position: absolute; right: 8px; top: 8px; font: normal 10px var(--mono); color: var(--text-3); pointer-events: none; }
 .parts-dimension .unit .input { padding-right: 29px; }
-.parts-designer details > summary { cursor: pointer; }
-.parts-designer summary.parts-form-title { margin-bottom: 0; }
-.parts-layout button:focus-visible, .parts-designer button:focus-visible, .parts-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.parts-shapes > summary { cursor: pointer; margin-bottom: 0; }
+.parts-layout button:focus-visible, .parts-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 1160px) {
-  .parts-library { padding: 24px 20px 18px; }
-  .parts-tools { flex-direction: column-reverse; }
+  .parts-library { --workspace-scroll-padding: 18px; padding-top: 24px; padding-inline: 20px; }
   .parts-process { padding: 22px 10px 12px; }
   .parts-process small { font-size: 9px; }
   .parts-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 960px) {
   .parts-layout { grid-template-columns: minmax(0, 1fr) 290px; }
-  .parts-library { padding: 20px 16px; }
+  .parts-library { --workspace-scroll-padding: 20px; padding-top: 20px; padding-inline: 16px; }
   .parts-processes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parts-process { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 7px; padding: 20px 8px 12px; }
   .parts-process > svg { grid-row: 1/3; height: 47px; margin: 0; }
+  .parts-assembly-category:last-child { grid-column: 1 / -1; }
   .parts-process strong { align-self: end; font-size: 11px; }
   .parts-process small { align-self: start; }
   .parts-list-heading { flex-wrap: wrap; gap: 10px; }
@@ -142,22 +148,17 @@
   .parts-card-picture { height: 88px; }
   .parts-summary-head { padding: 22px 17px 16px; }
   .parts-summary-body { padding: 0 17px 20px; }
+  .parts-assembly-body { padding-top: 16px; }
   .parts-summary-preview { margin: 0 13px; height: 200px; }
-  .parts-designer { grid-template-columns: 320px minmax(0, 1fr); }
   .parts-form-section { padding: 17px; }
 }
 @media (max-width: 700px) {
-  .parts-layout { display: block; overflow-y: auto; }
+  .parts-layout { --workspace-scroll-clearance: var(--workspace-dock-clearance); display: block; overflow-y: auto; }
+  .parts-layout > .workspace-dock-scroll { --workspace-scroll-clearance: 0px; }
   .parts-library, .parts-summary { overflow-y: visible; }
-  .parts-heading { gap: 10px; }
-  .parts-tools { flex-direction: column-reverse; }
   .parts-summary { border-left: 0; border-top: 1px solid var(--line); }
   .parts-summary-preview { height: 260px; }
   .parts-summary-empty { display: none; }
-  .parts-designer { grid-template-columns: min(62%, 320px) minmax(0, 1fr); }
-  .parts-editor-head { padding: 14px; }
-  .parts-editor-head h1 { font-size: 18px; }
-  .parts-editor-actions { flex-wrap: wrap; padding: 10px; }
   .parts-template-grid { grid-template-columns: 1fr; }
   .parts-process-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parts-dimension { flex-wrap: wrap; gap: 5px; }

@@ -40,6 +40,33 @@ async function call<T = any>(name: string, args: Record<string, unknown> = {}): 
   return JSON.parse(text) as T;
 }
 
+it('carries a standard workshop feature from MCP through the saved solid, drawing and exported sheet', async () => {
+  const features = [
+    { op: 'box', size: [32, 16, 6], center: [0, 0, 3] },
+    { op: 'cylinder', radius: 3, height: 4, base: [0, 0, 6] },
+    { op: 'hole', at: [-6, 0, 6], positions: [{ at: [6, 0, 6] }], diameter: 3, preset: { kind: 'tapped', size: 'M3' },
+      profile: { type: 'tapped', thread: 'M3', representation: 'tap-drill', depth: 3 } },
+    { op: 'hole', at: [12, 0, 6], entry: 'face', depth: 5, diameter: 3.4, preset: { kind: 'counterbore', size: 'M3' }, profile: { type: 'counterbore', diameter: 6.5, depth: 3.4 } },
+    { op: 'externalThread', at: [0, 0, 10], axis: [0, 0, -1], length: 2, thread: 'M6', representation: 'modeled' },
+  ];
+  const made = await call('create_solid_part', { name: 'Thread wizard fixture', features, material: 'aluminium', place: false });
+  const moduleId = made.moduleId ?? 'custom.thread-wizard-fixture';
+  const stored = await call('get_solid', { moduleId });
+  expect(stored.features).toEqual(features);
+  const drawing = await call('get_drawing', { moduleId });
+  const tap = drawing.holes.find((h: any) => h.thread?.name === 'M3');
+  expect(tap).toMatchObject({ diameter: 3, thread: { tap_drill: 2.5, depth: 3 }, places: [{}, {}] });
+  expect(tap.callout).toMatch(/2× M3 through, thread 3 deep/);
+  expect(drawing.holes.find((h: any) => h.diameter === 3.4)).toMatchObject({ through: false, length: 5, callout: expect.stringContaining('DIN 974-1 M3 · counterbore Ø6.5 × 3.4 deep') });
+  expect(drawing.holes.some((h: any) => h.diameter === 6.5)).toBe(false);
+  const shaft = drawing.holes.find((h: any) => h.kind === 'shaft' && h.thread);
+  expect(shaft.thread).toEqual({ name: 'M6', pitch: 1, depth: 2 });
+  expect(shaft.callout).toContain('external thread 2 long');
+  expect(drawing.warnings.filter((w: string) => w.includes('applies to nothing'))).toEqual([]);
+  const svg = readFileSync((await call('export_drawing', { moduleId, format: 'svg' })).path, 'utf8');
+  expect(svg).toContain('M6');
+}, 60000);
+
 /** The open issues of one kind, once the analysis of the last change has settled. */
 async function issues(code: string): Promise<{ code: string; message: string }[]> {
   for (;;) {
@@ -163,6 +190,28 @@ describe('drawings: from a solid to a sheet, through MCP', () => {
 
     const more = await call('export_part', { moduleId: plate, format: 'dxf' });
     expect(more.warning).toMatch(/is not only its outline: 1 face lies between its two sides/);
+  });
+
+  it('records bend dimensions in the drawing and keeps laser output guarded', async () => {
+    const { moduleId } = await call('create_solid_part', {
+      name: 'Folded sheet route', material: 'aluminium', process: 'laser-cut', tolerance: 'm', place: false,
+      features: [{ op: 'box', size: [60, 40, 3] }],
+    });
+    const steps = [{ op: 'laser' }, { op: 'bend', bend: { angle_deg: -90, inside_radius_mm: 2 }, note: 'Along the left flange' }];
+    const stored = await call('set_making', { moduleId, stock: { form: 'sheet', size: [3] }, steps });
+    expect(stored.manufacturing.steps).toEqual(steps);
+    const drawing = await call('get_drawing', { moduleId });
+    expect(drawing.route).toEqual([
+      { step: 1, op: 'laser', label: 'Laser cut', holes: [] },
+      { step: 2, op: 'bend', label: 'Bend', holes: [], note: '-90° bend, inside R2 mm — Along the left flange' },
+    ]);
+    await expect(call('export_part', { moduleId, format: 'dxf' })).rejects.toThrow(/explicit flat pattern/);
+
+    const pocketed = await call('create_solid_part', {
+      name: 'Pocketed laser sheet', material: 'aluminium', process: 'laser-cut', tolerance: 'm', place: false,
+      features: [{ op: 'box', size: [60, 40, 3] }, { op: 'hole', diameter: 4, at: [0, 0, 1.5], depth: 1 }],
+    });
+    await expect(call('export_part', { moduleId: pocketed.moduleId, format: 'svg' })).rejects.toThrow(/flat sheet profile/);
   });
 });
 

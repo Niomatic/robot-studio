@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio — Build workspace concept</title>
+<link rel="stylesheet" href="../src/renderer/src/styles/tokens.css">
+<link rel="stylesheet" href="../src/renderer/src/features/build/build.css">
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  body { margin: 0; color: var(--text); background: var(--bg-0); font: 13px/1.48 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  button, summary { color: inherit; font: inherit; cursor: pointer; }
+  button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; }
+  button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :where([hidden]) { display: none !important; }
+  .i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .float { background: var(--bg-1); border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow); }
+  .muted { color: var(--text-2); }
+  .caption { color: var(--text-2); font-size: 11px; font-weight: 650; letter-spacing: .065em; text-transform: uppercase; }
+  .icon-button { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 7px; color: var(--text-2); }
+  .icon-button:hover, .tool:hover { background: var(--bg-3); color: var(--text); }
+  .btn { border: 1px solid var(--line-strong); border-radius: 7px; min-height: 29px; padding: 4px 8px; background: var(--bg-2); white-space: nowrap; }
+  .btn:hover { background: var(--bg-3); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+  .btn:disabled { opacity: .49; cursor: default; }
+  .topbar { position: sticky; top: 0; z-index: 6; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); background: var(--bg-1); }
+  .brand { display: flex; align-items: center; gap: 8px; flex: none; color: var(--text-2); }
+  .brand strong { color: var(--text); font-size: 12px; }
+  .brand-mark { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: linear-gradient(140deg, #286bff, #7957f6); color: #fff; }
+  .tabs { display: flex; align-self: stretch; gap: 14px; margin-inline: auto; }
+  .tab { display: inline-flex; align-items: center; gap: 5px; padding-inline: 3px; color: var(--text-2); white-space: nowrap; border-bottom: 2px solid transparent; }
+  .tab[aria-current] { color: var(--text); border-color: var(--accent); font-weight: 600; }
+  .tab[aria-current] .i { color: var(--accent); }
+  .global-tools { display: flex; align-items: center; gap: 8px; }
+  .ready-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 6px; background: var(--ok-soft); color: var(--ok); font-size: 11px; white-space: nowrap; }
+  .ready-pill::before, .verdict::before { content: ""; display: block; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
+  .layout { display: grid; align-items: start; grid-template-columns: clamp(224px, 22vw, 300px) minmax(0, 1fr); gap: 12px; min-height: calc(100vh - 48px); padding: 12px 12px 72px; }
+  .outline { position: sticky; top: 60px; min-width: 0; min-height: calc(100vh - 130px); }
+  .outline .bd-side-head { padding: 12px 13px 10px; }
+  .outline .bd-side-head .caption { margin-bottom: 3px; }
+  .outline .bd-side-body { padding: 6px 6px 10px; }
+  .outline .bd-step-sub { color: var(--text-2); }
+  .outline .bd-strip { max-width: min(102px, 50%); }
+  .outline .bd-orb { width: 22px; height: 22px; }
+  .outline .bd-orb img { width: 100%; height: 100%; object-fit: cover; }
+  .outline .bd-orb .i { width: 12px; }
+  .outline .bd-orb.more { cursor: default; }
+  .orb-part, .part-thumb { background: var(--bg-2) url("readme/build-make.jpg") no-repeat var(--image-x, -376px) var(--image-y, -743px); }
+  .outline .orb-part { background-size: 800px auto; }
+  .outline .bd-step-top { gap: 4px; }
+  .outline .bd-node-label { text-decoration: none; }
+  .segment { display: flex; gap: 2px; margin-top: 10px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg-2); }
+  .segment button { justify-content: center; flex: 1; padding: 4px 6px; border-radius: 5px; color: var(--text-2); font-size: 12px; }
+  .segment button[aria-pressed="true"] { color: var(--accent); background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); font-weight: 600; }
+  .files-list, .files-location { padding: 8px; color: var(--text-2); }
+  .files-list div { display: flex; gap: 7px; align-items: center; min-height: 27px; }
+  .files-list .child { margin-left: 19px; }
+  .files-list .leaf { margin-left: 37px; }
+  .files-location { border-top: 1px solid var(--line); }
+  .files-location p { margin: 5px 0 8px; overflow-wrap: anywhere; }
+  .sheet { min-width: 0; }
+  .sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 15px 17px 13px; border-bottom: 1px solid var(--line); }
+  .head-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
+  .head-icon .i { width: 18px; height: 18px; }
+  .sheet-head h1 { margin: 1px 0 3px; font-size: 18px; font-weight: 650; }
+  .sheet-head p { color: var(--text-2); }
+  .verdict { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--ok); font-size: 12px; }
+  .menu-anchor { position: relative; margin-left: auto; }
+  .menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 4; min-width: 200px; max-width: calc(100vw - 22px); padding: 4px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg-1); box-shadow: var(--shadow); }
+  .menu button { display: flex; width: 100%; padding: 7px 8px; text-align: left; border-radius: 5px; }
+  .menu button:hover { background: var(--bg-2); }
+  .sheet-content { container: parts / inline-size; padding: 14px clamp(8px, 1.6vw, 20px) 10px; }
+  .material-head { display: flex; gap: 7px; align-items: center; min-height: 29px; padding: 0 3px; margin-bottom: 7px; }
+  .material-head strong { font-weight: 650; }
+  .material-head small { color: var(--text-2); font-size: 12px; }
+  .material-head .recipe { margin-left: auto; padding: 2px 7px; border-radius: 8px; background: var(--bg-2); color: var(--text-2); font-size: 11px; white-space: nowrap; }
+  .swatch { display: block; flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--text-2); }
+  .parts-list { margin-bottom: 14px; }
+  .part-row { position: relative; min-width: 0; isolation: isolate; border: 1px solid transparent; border-bottom-color: var(--line); }
+  .part-row.open { z-index: 1; margin: 6px 0 9px; border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); background: var(--bg-1); }
+  .part-row.open .part-line { background: var(--bg-2); border-radius: 9px 9px 0 0; }
+  .part-line { display: grid; grid-template-columns: minmax(188px, 1.3fr) minmax(0, 1fr) max-content; align-items: center; gap: 10px; min-height: 53px; padding: 6px 9px; cursor: pointer; }
+  .part-line:hover { background: var(--bg-2); }
+  .part-identity { display: flex; align-items: center; min-width: 0; gap: 8px; text-align: left; }
+  .part-thumb { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 6px; color: var(--text-2); }
+  .part-thumb.plain { background-image: none; }
+  .part-label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .part-label strong { font-size: 13.5px; font-weight: 650; }
+  .part-identity small { display: block; color: var(--text-2); font-size: 11px; }
+  .qty { display: inline-flex; align-items: center; padding: 0 6px; border-radius: 9px; background: var(--bg-3); color: var(--text-2); font-size: 11px; font-weight: 650; white-space: nowrap; }
+  .route { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .op { display: inline-flex; align-items: center; gap: 4px; min-height: 21px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--text-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .op.shape { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
+  .op .i, .route > .i { width: 12px; height: 12px; }
+  .route > .i { color: var(--text-2); }
+  .row-meta { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+  .mass { color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .slice-state { padding: 2px 7px; border-radius: 11px; background: var(--bg-3); color: var(--text-2); font-size: 11px; white-space: nowrap; }
+  .slice-state.ok { color: var(--ok); background: var(--ok-soft); }
+  .expand .i { width: 14px; }
+  .part-row.open .expand .i { transform: rotate(180deg); }
+  .expanded { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .9fr) minmax(230px, 1.05fr); align-items: start; gap: 16px; padding: 12px 12px 10px; border-top: 1px solid var(--line); }
+  .expanded > section { min-width: 0; }
+  .expanded h3 { margin-bottom: 8px; }
+  .route-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+  .route-steps li { position: relative; display: flex; align-items: flex-start; gap: 7px; }
+  .route-steps li:not(:last-child)::after { content: ""; position: absolute; top: 25px; left: 12px; bottom: -8px; width: 1px; background: var(--line-strong); }
+  .route-icon { display: grid; place-items: center; border-radius: 7px; width: 25px; height: 25px; flex: none; background: var(--bg-2); color: var(--text-2); }
+  .route-icon.shape { background: var(--accent-soft); color: var(--accent); }
+  .step-numbers { color: var(--text); font-size: 12px; font-weight: 550; }
+  .route-steps p { margin-top: 2px; color: var(--text-2); font-size: 12px; }
+  .spec { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 9px; margin: 0; font-size: 12px; }
+  .spec dt { color: var(--text-2); }
+  .spec dd { margin: 0; overflow-wrap: anywhere; }
+  .print-box { min-width: 0; margin: -3px 0 0; padding: 7px 9px 9px; border: 1px solid color-mix(in srgb, var(--text-2) 34%, transparent); border-radius: 9px; }
+  .print-box legend { padding: 0 6px; color: var(--text-2); font-weight: 650; }
+  .print-box legend span, .printer-fit { display: inline-flex; align-items: center; gap: 5px; }
+  .printer-fit { margin-top: 3px; color: var(--ok); font-size: 12px; }
+  .print-stats { display: block; margin: 3px 0 6px; color: var(--text-2); font-size: 12px; }
+  .print-actions, .part-links { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .send-line { padding-top: 7px; margin-top: 7px; border-top: 1px solid var(--line); }
+  .part-links { grid-column: 1 / -1; padding-top: 8px; margin-top: -7px; border-top: 1px solid var(--line); }
+  .part-links .tool { min-height: 24px; padding: 2px 6px; font-size: 12px; }
+  .file-section { display: flex; gap: 8px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); }
+  .file-section small { margin-left: auto; color: var(--text-2); }
+  .dock-wrap { position: fixed; inset: auto 8px 14px; display: grid; justify-content: center; pointer-events: none; z-index: 5; }
+  .dock { display: flex; align-items: center; gap: 3px; min-height: 44px; padding: 4px; pointer-events: auto; }
+  .tool { min-height: 32px; padding: 4px 8px; color: var(--text-2); border-radius: 6px; white-space: nowrap; }
+  .dock .separator { width: 1px; height: 18px; background: var(--line-strong); margin-inline: 3px; }
+  .annotate { display: inline-flex; align-items: stretch; min-height: 30px; border: 1px solid var(--note-line); border-radius: 7px; background: var(--note-soft); color: var(--note); }
+  .annotate button { padding: 3px 7px; }
+  .annotate button:hover, .annotate button[aria-pressed="true"] { background: var(--note-soft); }
+  .annotate b { padding: 0 3px; border-radius: 4px; background: var(--note); color: var(--bg-1); font-size: 10px; }
+  .annotate .annotation-menu { border-left: 1px solid var(--note-line); padding-inline: 5px; }
+  .dock-pop { width: min(320px, calc(100vw - 24px)); justify-self: center; margin-bottom: 7px; padding: 10px 12px; pointer-events: auto; }
+  .dock-pop p { margin-top: 3px; color: var(--text-2); font-size: 12px; }
+  @container parts (max-width: 790px) {
+    .part-line { grid-template-columns: minmax(0, 1fr) max-content; gap: 3px 8px; }
+    .route { grid-column: 1; grid-row: 2; padding-left: 40px; }
+    .row-meta { grid-column: 2; grid-row: 1 / span 2; }
+    .row-meta .mass { display: none; }
+    .expanded { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+    .print-section { grid-column: 1 / -1; }
+  }
+  @container parts (max-width: 489px) {
+    .expanded { grid-template-columns: minmax(0, 1fr); }
+    .row-meta { gap: 4px; }
+    .row-export .export-label { display: none; }
+    .slice-state { padding-inline: 4px; font-size: 10px; }
+    .material-head .recipe { display: none; }
+  }
+  @media (max-width: 1160px) { .tabs { gap: 6px; } }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 222px minmax(0, 1fr); }
+    .topbar { flex-wrap: wrap; justify-content: space-between; gap: 2px; padding-top: 5px; }
+    .tabs { order: 3; flex-basis: 100%; justify-content: center; min-height: 32px; }
+    .outline { top: 73px; }
+    .outline .bd-strip { max-width: 59px; overflow: hidden; }
+    .outline .bd-step { gap: 6px; }
+  }
+  @media (max-width: 650px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .outline { position: static; min-height: auto; }
+    .tab { font-size: 11px; padding-inline: 1px; }
+    .tabs { justify-content: flex-start; flex-wrap: wrap; }
+    .tab .i { width: 12px; }
+    .outline .bd-strip { max-width: 105px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3m-4 9h.01m8 0h.01M9 16h6M2 12v4m20-4v4"/></symbol>
+  <symbol id="motion" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+  <symbol id="schematic" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></symbol>
+  <symbol id="pcb" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 8h7l3-3M6 20l5-5v-3m4 3h4"/><circle cx="8" cy="8" r="1.5"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+  <symbol id="parts" viewBox="0 0 24 24"><path d="M15 10a5 5 0 0 0 5-6l-3 3-3-1-1-3a5 5 0 0 0-4 7L3 16a2.8 2.8 0 1 0 4 4l6-7"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+  <symbol id="build" viewBox="0 0 24 24"><path d="M3 20V8l6 3V8l6 3V8l6 4v8ZM7 16h1m4 0h1m4 0h1"/></symbol>
+  <symbol id="layer" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m3-7 2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M2 3h3l2.5 12h11.5L21 7H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8Zm0 10 9-5m-18 0 9 5v8"/></symbol>
+  <symbol id="apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.4"/></symbol>
+  <symbol id="send-icon" viewBox="0 0 24 24"><path d="m21 3-7 18-3-8-8-3 18-7ZM11 13 21 3"/></symbol>
+  <symbol id="slice-icon" viewBox="0 0 24 24"><path d="M4 20h5L21 8l-5-5L4 15v5ZM14 5l5 5"/></symbol>
+  <symbol id="workshop" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5v11H3Zm4 11v-8h10v8m-10-4h10"/></symbol>
+  <symbol id="details" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6"/></symbol>
+  <symbol id="note-icon" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4Zm4 6h8m-4-4v8"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"><svg class="i"><use href="#robot"/></svg></span>Robot Studio <span class="quiet">/</span> <strong>Hexapod H1</strong></div>
+  <nav class="tabs" aria-label="Workspaces">
+    <span class="tab"><svg class="i"><use href="#robot"/></svg>Robot</span><span class="tab"><svg class="i"><use href="#motion"/></svg>Motion</span>
+    <span class="tab"><svg class="i"><use href="#schematic"/></svg>Schematic</span><span class="tab"><svg class="i"><use href="#pcb"/></svg>PCB</span>
+    <span class="tab"><svg class="i"><use href="#code"/></svg>Code</span><span class="tab"><svg class="i"><use href="#parts"/></svg>Parts</span>
+    <span class="tab"><svg class="i"><use href="#folder"/></svg>Project</span><span class="tab" aria-current="page"><svg class="i"><use href="#build"/></svg>Build</span>
+  </nav>
+  <div class="global-tools"><span class="ready-pill">Ready</span><button id="theme" class="icon-button" type="button" aria-label="Dark theme" title="Dark theme"><svg class="i"><use href="#moon"/></svg></button></div>
+</header>
+
+<div class="layout">
+  <aside class="outline float" aria-label="Build steps and files">
+    <div class="bd-side-head">
+      <div class="caption">Build</div>
+      <div class="bd-side-title">What it takes to build Hexapod H1</div>
+      <div class="segment" aria-label="Outline view">
+        <button id="steps-toggle" type="button" aria-pressed="true">Steps</button>
+        <button id="files-toggle" type="button" aria-pressed="false">Files</button>
+      </div>
+    </div>
+    <div class="bd-side-body">
+      <div class="bd-steps" id="steps"></div>
+      <div id="files" hidden>
+        <div class="files-list" aria-label="Build package">
+          <div><svg class="i"><use href="#folder"/></svg><strong>hexapod-h1-build</strong></div>
+          <div class="child"><svg class="i"><use href="#folder"/></svg>2-make</div>
+          <div class="leaf"><svg class="i"><use href="#file"/></svg>tibia.gcode</div>
+        </div>
+        <div class="files-location">
+          <div class="caption">Build folder</div>
+          <p>exports / hexapod-h1-build</p>
+          <button type="button" class="btn" data-demo="The destination folder chooser would open.">Choose folder</button>
+          <button type="button" class="btn" data-demo="The build output folder would open.">Open</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="sheet float" aria-labelledby="sheet-title">
+    <header class="sheet-head">
+      <span class="head-icon"><svg class="i"><use href="#layer"/></svg></span>
+      <div>
+        <div class="caption">Step 2 of 5</div>
+        <h1 id="sheet-title">Make the parts and the boards</h1>
+        <p>Manufacture the custom parts and prepare the circuit boards.</p>
+        <div class="verdict">Every made part has its files · 35 pieces · 1 board ready to order</div>
+      </div>
+      <div class="menu-anchor">
+        <button type="button" class="icon-button" id="more-button" aria-label="More actions" aria-expanded="false" aria-controls="more-menu"><svg class="i"><use href="#more"/></svg></button>
+        <div class="menu" id="more-menu" hidden>
+          <button type="button" data-demo="Choose a G-code file to simulate."><svg class="i"><use href="#motion"/></svg>Simulate a G-code file…</button>
+          <button type="button" data-demo="The Make files would be exported to the build folder."><svg class="i"><use href="#download"/></svg>Export make files</button>
+        </div>
+      </div>
+    </header>
+    <div class="sheet-content" id="printing">
+      <div class="material-head" id="petg"><span class="swatch"></span><strong>PETG</strong><small>29 pieces · 551 g</small><span class="recipe">0.2 mm layers</span></div>
+      <div class="parts-list" id="parts-list"></div>
+      <div class="material-head" id="tpu"><span class="swatch"></span><strong>TPU</strong><small>6 pieces</small></div>
+      <div class="parts-list" id="tpu-list"></div>
+      <div class="file-section" id="boards"><svg class="i"><use href="#pcb"/></svg><strong>Circuit boards</strong><small>1 board</small></div>
+      <div class="file-section" id="bench"><svg class="i"><use href="#parts"/></svg><strong>After the machines</strong><small>3 operations</small></div>
+    </div>
+  </main>
+</div>
+
+<div class="dock-wrap">
+  <div class="dock-pop float" id="dock-pop" aria-live="polite" hidden></div>
+  <nav class="dock float" aria-label="Build toolbar">
+    <button type="button" class="tool" id="machines" aria-expanded="false" aria-controls="dock-pop"><svg class="i"><use href="#workshop"/></svg>Machines</button>
+    <button type="button" class="tool" id="export-all"><svg class="i"><use href="#download"/></svg>Export all</button>
+    <span class="separator" aria-hidden="true"></span>
+    <span class="annotate">
+      <button type="button" id="annotate" aria-pressed="false"><svg class="i"><use href="#note-icon"/></svg><b>AI</b> Annotate</button>
+      <button type="button" id="annotation-menu" class="annotation-menu" aria-label="Notes for the agent" aria-expanded="false"><svg class="i"><use href="#down"/></svg></button>
+    </span>
+  </nav>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const picture = (name) => `<img alt="" src="../samples/hexapod/electrical/schematic/pictures/${name}.webp">`;
+  const thumbStyle = (y, small = false) => y ? `style="--image-y:${small ? Math.round(y / 2) : y}px; --image-x:${small ? -185 : -376}px"` : '';
+  const steps = [
+    { title:'Buy', summary:'24 kinds · 401 pieces · 14.0 m of wire', images:[picture('part-DRV1'),picture('part-U1'),picture('part-PS1'),picture('part-ANT1')] },
+    { title:'Make', summary:'10 custom parts · 35 pieces · 1 board', images:[picture('board-PCB1'),-552,-618,-682,-747,-812], extra:true },
+    { title:'Program', summary:'2 controllers · 1 not programmed', images:[picture('part-U1'),picture('part-U2')], todo:true },
+    { title:'Assemble', summary:'12 steps · 27 sub-assemblies', images:['<img alt="" src="verification/robot-view-modes-v1/realistic-light.jpg">',-812,-618,-747,-552] },
+    { title:'Apps &amp; tools', summary:'1 made for this robot', images:[icon('apps')] },
+  ];
+  const tree = `
+    <nav class="bd-subtree" aria-label="Make sections"><ul class="bd-subtree-list">
+      <li class="bd-node"><div class="bd-node-row"><button class="bd-node-fold open" type="button" aria-label="Toggle 3D printing" aria-expanded="true" aria-controls="material-tree">${icon('right')}</button><a class="bd-node-label" href="#printing"><span>3D printing</span><span class="bd-count">35</span></a></div>
+        <ul class="bd-subtree-list" id="material-tree">
+          <li class="bd-node child"><div class="bd-node-row"><span class="bd-node-fold none"></span><a class="bd-node-label" href="#petg"><span>PETG</span><span class="bd-count">29</span></a></div></li>
+          <li class="bd-node child"><div class="bd-node-row"><span class="bd-node-fold none"></span><a class="bd-node-label" href="#tpu"><span>TPU</span><span class="bd-count">6</span></a></div></li>
+        </ul>
+      </li>
+      <li class="bd-node"><div class="bd-node-row"><button class="bd-node-fold open" type="button" aria-label="Toggle circuit boards" aria-expanded="true" aria-controls="board-tree">${icon('right')}</button><a class="bd-node-label" href="#boards"><span>Circuit boards</span><span class="bd-count">1</span></a></div>
+        <ul class="bd-subtree-list" id="board-tree"><li class="bd-node child"><div class="bd-node-row"><span class="bd-node-fold none"></span><a class="bd-node-label" href="#boards"><span>Controller carrier</span><span class="bd-count">12</span></a></div></li></ul>
+      </li>
+      <li class="bd-node"><div class="bd-node-row"><span class="bd-node-fold none"></span><a class="bd-node-label" href="#bench"><span>After the machines</span><span class="bd-count">3</span></a></div></li>
+    </ul></nav>`;
+  steps.forEach((step, i) => {
+    const state = step.todo ? 'todo' : 'ready';
+    const current = i === 1;
+    const pictures = step.images.map((image) => typeof image === 'number'
+      ? `<span class="bd-orb orb-part" ${thumbStyle(image, true)}></span>`
+      : `<span class="bd-orb">${image}</span>`).join('');
+    const more = step.extra ? '<span class="bd-orb more"><span>⋯</span></span>' : '';
+    $('steps').insertAdjacentHTML('beforeend', `<div class="bd-step-wrap ${state}"><div class="bd-step ${state} ${current ? 'on' : ''}" ${current ? 'aria-current="step"' : ''}>
+      <span class="bd-n">${i + 1}</span><span class="bd-step-text"><span class="bd-step-top"><span class="bd-step-title">${step.title}</span><span class="bd-strip" aria-hidden="true">${pictures}${more}</span></span><span class="bd-step-sub" title="${step.summary}">${step.summary}</span></span><span class="bd-dot" aria-hidden="true"></span></div>${current ? tree : ''}</div>`);
+  });
+  document.querySelectorAll('.bd-node-fold[aria-controls]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const branch = $(button.getAttribute('aria-controls'));
+      branch.hidden = !branch.hidden;
+      button.classList.toggle('open', !branch.hidden);
+      button.setAttribute('aria-expanded', String(!branch.hidden));
+    });
+  });
+
+  const parts = [
+    { name:'Coxa bracket', ref:'P5', refs:'P5, P10, P15, P20, P25, P30', size:'66 × 39.5 × 72.5', mass:'20', qty:6, y:-552, press:'An M3 nut into the pocket behind the femur pivot, before the servo is fitted.', print:'On its +Y face · 0.2 mm layers · 4 walls · 40% gyroid infill', extra:'On its side so the layers run along both arms. Print the arms and servo flange on supports.', fit:'Ø3.2 H12 · Ø3.4 H13' },
+    { name:'Femur frame (bearing side)', ref:'P7', size:'105 × 61 × 50', mass:'11.8', qty:6, y:-618, press:'Press in the two F693ZZ bearings from the inside, flange first.' },
+    { name:'Femur plate (drive side)', ref:'P6', size:'105 × 4 × 50', mass:'7.1', qty:6, y:-682 },
+    { name:'Tibia', ref:'P8', size:'31 × 32.5 × 143', mass:'21.9', qty:6, y:-747, press:'Press in the nut before assembly.' },
+    { name:'Bottom plate', ref:'P2', size:'242 × 212 × 4', mass:'76.5', qty:1, y:-812 },
+    { name:'Camera mast', ref:'P4', size:'23 × 28 × 38', mass:'5.1', qty:1, y:-878 },
+    { name:'Cover line', ref:'P36', size:'199.8 × 113.8 × 0.8', mass:'1.5', qty:1 },
+    { name:'Top cover', ref:'P35', size:'218 × 132 × 6', mass:'37.3', qty:1 },
+    { name:'Top plate', ref:'P1', size:'242 × 212 × 4', mass:'65.3', qty:1 },
+    { name:'Foot', ref:'P9', size:'16 × 16 × 13', qty:6, material:'TPU' },
+  ];
+  let openPart = 'P5';
+  let annotating = false;
+  const sliced = new Set();
+  function details(part) {
+    const hasSlice = sliced.has(part.ref);
+    const disabled = hasSlice ? '' : 'disabled';
+    return `<section class="expanded" id="detail-${part.ref}" aria-label="${part.name} details">
+      <section>
+        <h3 class="caption">How it is made</h3>
+        <ol class="route-steps"><li><span class="route-icon shape">${icon('layer')}</span><div><strong>3D print</strong>${part.print ? `<p><span class="step-numbers">${part.print}</span></p>` : ''}${part.extra ? `<p>${part.extra}</p>` : ''}</div></li>
+        ${part.press ? `<li><span class="route-icon">${icon('download')}</span><div><strong>Press in</strong><p>${part.press}</p></div></li>` : ''}</ol>
+      </section>
+      <section>
+        <h3 class="caption">Specification</h3>
+        <dl class="spec"><dt>Material</dt><dd>${part.material ?? 'PETG'}</dd><dt>Size</dt><dd>${part.size} mm</dd>${part.mass ? `<dt>Mass</dt><dd>${part.mass} g each</dd>` : ''}${part.fit ? `<dt>Tolerance</dt><dd>ISO 2768-c · coarse</dd><dt>Fits</dt><dd>${part.fit}</dd>` : ''}<dt>${part.qty > 1 ? `${part.qty} parts` : 'Part'}</dt><dd>${part.refs ?? part.ref}</dd></dl>
+      </section>
+      <section class="print-section">
+        <fieldset class="print-box"><legend><span>${icon('printer')}3D printer</span></legend>
+          <strong>3D Printer (Sample)</strong><br><span class="printer-fit">${icon('check')}Fits as printed</span>
+          <span class="print-stats">${hasSlice ? 'G-code ready' : 'Slice this part to enable Preview, Simulate and Send.'}</span>
+          <div class="print-actions">
+            <button type="button" class="btn ${hasSlice ? '' : 'primary'}" data-slice="${part.ref}">${icon('slice-icon')}${hasSlice ? 'Slice again' : 'Slice'}</button>
+            <button type="button" class="btn" data-demo="The layers of the selected G-code would open in Preview." ${disabled}>${icon('eye')}Preview</button>
+            <button type="button" class="btn" data-demo="The selected G-code would play move by move." ${disabled}>${icon('motion')}Simulate</button>
+          </div>
+          <div class="send-line"><button type="button" class="btn ${hasSlice ? 'primary' : ''}" data-demo="G-code saved. The destination folder would open with next steps for starting the print." ${disabled}>${icon('send-icon')}Send</button></div>
+        </fieldset>
+      </section>
+      <div class="part-links">
+        <button type="button" class="tool" data-demo="The selected part would be highlighted in Robot.">${icon('robot')}Show in robot</button>
+        <button type="button" class="tool" data-demo="The selected part’s manufacturing drawing would open.">${icon('file')}Drawing</button>
+      </div>
+    </section>`;
+  }
+  function renderParts(focusRef, focusClass) {
+    $('parts-list').replaceChildren();
+    $('tpu-list').replaceChildren();
+    for (const part of parts) {
+      const open = openPart === part.ref;
+      const thumb = `<span aria-hidden="true" class="part-thumb${part.y ? '' : ' plain'}" ${thumbStyle(part.y)}>${part.y ? '' : icon('box')}</span>`;
+      const access = `aria-expanded="${open}" aria-controls="detail-${part.ref}"`;
+      const row = `<article class="part-row${open ? ' open' : ''}" data-ref="${part.ref}">
+        <div class="part-line">
+          <button type="button" class="part-identity" ${access}>${thumb}<span><span class="part-label"><strong>${part.name}</strong><span class="qty">× ${part.qty}</span></span><small>${part.ref}${part.refs ? ' · ' + part.qty + ' in all' : ''} · ${part.size} mm</small></span></button>
+          <span class="route"><span class="op shape">${icon('layer')}3D print</span>${part.press ? `${icon('right')}<span class="op">${icon('download')}Press in</span>` : ''}</span>
+          <span class="row-meta">${part.mass ? `<span class="mass">${part.mass} g</span>` : ''}<span class="slice-state${sliced.has(part.ref) ? ' ok' : ''}">${sliced.has(part.ref) ? 'Sliced' : 'Not sliced'}</span>
+            <button type="button" class="btn row-export" aria-label="Export ${part.name}" aria-haspopup="menu" data-export="${part.ref}">${icon('download')}<span class="export-label">Export</span>${icon('down')}</button>
+            <button type="button" class="icon-button expand" aria-label="${open ? 'Collapse' : 'Expand'} ${part.name}" ${access}>${icon('down')}</button>
+          </span>
+        </div>${open ? details(part) : `<div id="detail-${part.ref}" hidden></div>`}</article>`;
+      $(part.material === 'TPU' ? 'tpu-list' : 'parts-list').insertAdjacentHTML('beforeend', row);
+    }
+    if (focusRef && focusClass) document.querySelector(`[data-ref="${focusRef}"] ${focusClass}`)?.focus({ preventScroll: true });
+  }
+
+  function setFiles(show) {
+    $('files').hidden = !show;
+    $('steps').hidden = show;
+    $('files-toggle').setAttribute('aria-pressed', String(show));
+    $('steps-toggle').setAttribute('aria-pressed', String(!show));
+  }
+  function setPop(title, text, kind) {
+    const box = $('dock-pop');
+    const active = !box.hidden && box.dataset.kind === kind && kind !== 'demo';
+    box.hidden = active;
+    box.dataset.kind = active ? '' : kind;
+    $('machines').setAttribute('aria-expanded', String(!active && kind === 'machines'));
+    $('annotation-menu').setAttribute('aria-expanded', String(!active && kind === 'notes'));
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const body = document.createElement('p');
+    body.textContent = text;
+    box.replaceChildren(heading, body);
+  }
+  function closePop() {
+    $('dock-pop').hidden = true;
+    $('machines').setAttribute('aria-expanded', 'false');
+    $('annotation-menu').setAttribute('aria-expanded', 'false');
+  }
+  function closeMenu() { $('more-menu').hidden = true; $('more-button').setAttribute('aria-expanded', 'false'); }
+  $('theme').addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    const label = light ? 'Dark theme' : 'Light theme';
+    $('theme').setAttribute('aria-label', label);
+    $('theme').title = label;
+    $('theme').querySelector('use').setAttribute('href', light ? '#moon' : '#sun');
+  });
+  $('steps-toggle').addEventListener('click', () => setFiles(false));
+  $('files-toggle').addEventListener('click', () => setFiles(true));
+  $('machines').addEventListener('click', () => setPop('3D Printer (Sample)', '300 × 300 × 300 mm build volume · 0.4 mm nozzle', 'machines'));
+  $('export-all').addEventListener('click', () => setPop('Export all', 'Write all build files to hexapod-h1-build.', 'export'));
+  $('annotate').addEventListener('click', () => {
+    annotating = !annotating;
+    $('annotate').setAttribute('aria-pressed', String(annotating));
+    if (annotating) setPop('AI Annotate', 'Select a part to add a note for your agent.', 'annotate');
+    else closePop();
+  });
+  $('annotation-menu').addEventListener('click', () => setPop('Notes for the agent', 'No queued notes.', 'notes'));
+  $('more-button').addEventListener('click', () => {
+    const open = $('more-menu').hidden;
+    $('more-menu').hidden = !open;
+    $('more-button').setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (!target.closest('.menu-anchor')) closeMenu();
+    if (!target.closest('.dock-wrap, .part-row, [data-demo]')) closePop();
+    const example = target.closest('[data-demo]');
+    if (example && !example.disabled) { setPop(example.textContent.trim(), example.dataset.demo, 'demo'); closeMenu(); }
+    const exportButton = target.closest('[data-export]');
+    if (exportButton) {
+      const part = parts.find((entry) => entry.ref === exportButton.dataset.export);
+      setPop(`Export ${part.name}`, 'Choose STL, 3MF, STEP or the drawing.', 'demo');
+      return;
+    }
+    const sliceButton = target.closest('[data-slice]');
+    if (sliceButton) {
+      sliced.add(sliceButton.dataset.slice);
+      renderParts(sliceButton.dataset.slice, '[data-slice]');
+      return;
+    }
+    const line = target.closest('.part-line');
+    if (!line) return;
+    const ref = line.closest('.part-row').dataset.ref;
+    if (annotating) { setPop('AI Annotate', `Write a note about ${parts.find((part) => part.ref === ref).name}.`, 'demo'); return; }
+    openPart = openPart === ref ? null : ref;
+    renderParts(ref, target.closest('.expand') ? '.expand' : '.part-identity');
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    closeMenu();
+    closePop();
+    annotating = false;
+    $('annotate').setAttribute('aria-pressed', 'false');
+  });
+  renderParts();
+</script>
+</body>
+</html>

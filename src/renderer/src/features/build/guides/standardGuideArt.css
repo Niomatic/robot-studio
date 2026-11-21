@@ -1,0 +1,78 @@
+.making-guide-art {
+  --guide-edge: light-dark(#324958, #c1d2e1);
+  --guide-fine: light-dark(#647b8b, #90a7bb);
+  --guide-ink: light-dark(#09616c, #84e1d6);
+  --guide-hot: light-dark(#a64d18, #ffc389);
+  --guide-sheet: light-dark(#387d86, #71bebd);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.making-guide-art .guide-field-light { stop-color: light-dark(#f9fcfd, #263544); }
+.making-guide-art .guide-field-dark { stop-color: light-dark(#e8eff3, #17212d); }
+.making-guide-art .guide-steel-light { stop-color: light-dark(#eef6fa, #95acbf); }
+.making-guide-art .guide-steel-mid { stop-color: light-dark(#a4bdcb, #607c94); }
+.making-guide-art .guide-steel-dark { stop-color: light-dark(#7694a7, #40596f); }
+.making-guide-art .guide-brass-light { stop-color: light-dark(#ffe09b, #f7d78f); }
+.making-guide-art .guide-brass-mid { stop-color: light-dark(#e4b55c, #d8a956); }
+.making-guide-art .guide-brass-dark { stop-color: light-dark(#9c6c2d, #92612a); }
+.making-guide-art .guide-field { fill: var(--guide-field); }
+.making-guide-art .guide-grid { fill: var(--guide-grid); }
+.making-guide-art .guide-grid-line { fill: none; stroke: var(--guide-fine); stroke-width: .6; opacity: .14; }
+.making-guide-art .guide-frame-marks { fill: none; stroke: var(--guide-fine); opacity: .55; }
+.making-guide-art .guide-steel, .making-guide-art .guide-brass,
+.making-guide-art .guide-section, .making-guide-art .guide-printed,
+.making-guide-art .guide-fixture { stroke: var(--guide-edge); stroke-width: 1.1; stroke-linejoin: round; }
+.making-guide-art .guide-steel { fill: var(--guide-steel); }
+.making-guide-art .guide-brass { fill: var(--guide-brass); }
+.making-guide-art .guide-section { fill: var(--guide-section); }
+.making-guide-art .guide-printed { fill: var(--guide-printed); }
+.making-guide-art .guide-section-base { fill: light-dark(#c5d7e0, #4b6479); }
+.making-guide-art .guide-section-line { stroke: light-dark(#9bb4c1, #688199); stroke-width: 1.25; }
+.making-guide-art .guide-printed-base { fill: light-dark(#a9cbd3, #375e69); }
+.making-guide-art .guide-printed-line { stroke: light-dark(#79a4b0, #628d98); stroke-width: 1.1; }
+.making-guide-art .guide-fixture { fill: light-dark(#b9cbd6, #3b5266); }
+.making-guide-art .guide-fine, .making-guide-art .guide-axis, .making-guide-art .guide-cut {
+  fill: none; stroke: var(--guide-fine); stroke-linecap: round; stroke-linejoin: round;
+}
+.making-guide-art .guide-axis { stroke-dasharray: 7 3 2 3; opacity: .65; }
+.making-guide-art .guide-cut { stroke: var(--guide-ink); stroke-width: 1.4; }
+.making-guide-art .guide-hot-ink, .making-guide-art .guide-motion-ink {
+  fill: none; stroke: var(--guide-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.making-guide-art .guide-hot-ink { stroke: var(--guide-hot); }
+.making-guide-art .guide-void { fill: var(--guide-field); stroke: var(--guide-edge); }
+.making-guide-art .guide-leader { color: var(--guide-ink); }
+.making-guide-art .guide-leader path { fill: none; stroke: currentColor; stroke-width: .85; }
+.making-guide-art .guide-leader circle { fill: currentColor; }
+.making-guide-art .guide-leader text, .making-guide-art .guide-caption { fill: var(--guide-ink); font: 700 8px var(--font, system-ui); letter-spacing: .05em; }
+.making-guide-art .guide-sheet { fill: none; stroke: var(--guide-sheet); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.making-guide-art .guide-sheet-edge { fill: none; stroke: var(--guide-edge); stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
+.making-guide-art .guide-feed { animation: make-guide-feed 1.65s cubic-bezier(.45, 0, .25, 1) both paused; }
+.making-guide-art .guide-bending path { animation: make-guide-bend 1.65s cubic-bezier(.45, 0, .25, 1) both paused; }
+.making-guide-art .guide-chip { animation: make-guide-chip 1s .2s ease-out both paused; }
+.making-guide-art .guide-fade { animation: make-guide-fade .85s .45s ease-out both paused; }
+.making-guide-art.is-playing :is(.guide-feed, .guide-bending path, .guide-chip, .guide-fade) { animation-play-state: running; }
+@keyframes make-guide-feed {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--guide-travel)); }
+}
+@keyframes make-guide-bend {
+  from { d: path('M81 105 L152 105 Q160 105 168 105 L239 105'); }
+  to { d: path('M99 85 L154 128 Q160 133 166 128 L221 85'); }
+}
+@keyframes make-guide-chip {
+  from, to { opacity: 0; }
+  45% { opacity: 1; }
+  to { transform: translateY(-5px); }
+}
+@keyframes make-guide-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .making-guide-art .guide-feed { animation: none; transform: translateY(var(--guide-travel)); }
+  .making-guide-art .guide-bending path { animation: none; d: path('M99 85 L154 128 Q160 133 166 128 L221 85'); }
+  .making-guide-art :is(.guide-chip, .guide-fade) { animation: none; opacity: 0; }
+}

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { poseMatrix } from '@core/math';
@@ -31,9 +31,8 @@ interface Job {
 
 const pictures = new Map<string, string>();
 const queue: Job[] = [];
-const listeners = new Set<() => void>();
-let version = 0;
-let working = false;
+const listeners = new Map<string, Set<() => void>>();
+let drawing: string | undefined;
 
 interface Painter {
   gl: THREE.WebGLRenderer;
@@ -48,14 +47,19 @@ interface Painter {
 }
 let painter: Painter | null | undefined;
 
-const subscribe = (fn: () => void) => {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-};
-const told = () => {
-  version++;
-  listeners.forEach((fn) => fn());
-};
+function usePictureUrl(key: string | undefined): string | null {
+  const subscribe = useCallback((notify: () => void) => {
+    if (key === undefined) return () => {};
+    const subscribed = listeners.get(key) ?? new Set();
+    listeners.set(key, subscribed);
+    subscribed.add(notify);
+    return () => {
+      subscribed.delete(notify);
+      if (!subscribed.size) listeners.delete(key);
+    };
+  }, [key]);
+  return useSyncExternalStore(subscribe, () => key === undefined ? '' : pictures.get(key) ?? null);
+}
 
 /** The one renderer, made the first time a picture is asked for; null where the window cannot draw (no WebGL). */
 function paint(): Painter | null {
@@ -148,10 +152,10 @@ async function draw(job: Job): Promise<string> {
 
 /** Draws what is waiting, one picture a task. */
 function work(): void {
-  if (working) return;
+  if (drawing !== undefined) return;
   const next = queue.shift();
   if (!next) return;
-  working = true;
+  drawing = next.key;
   void draw(next)
     .catch((e: Error) => {
       console.warn(`[robot-studio] no picture of ${next.key}:`, e);
@@ -159,8 +163,8 @@ function work(): void {
     })
     .then((url) => {
       pictures.set(next.key, url);
-      working = false;
-      told();
+      drawing = undefined;
+      listeners.get(next.key)?.forEach((notify) => notify());
       setTimeout(work, 0);
     });
 }
@@ -169,9 +173,9 @@ function work(): void {
 function pictureOf(job: Job): string | null {
   const url = pictures.get(job.key);
   if (url !== undefined) return url;
-  if (!queue.some((q) => q.key === job.key)) {
+  if (drawing !== job.key && !queue.some((q) => q.key === job.key)) {
     queue.push(job);
-    setTimeout(work, 0);
+    if (drawing === undefined && queue.length === 1) setTimeout(work, 0);
   }
   return null;
 }
@@ -183,8 +187,16 @@ export function hash(text: string): string {
   return (h >>> 0).toString(36);
 }
 
-/** A picture is kept by the part and the exact solid it shows: a part that changes gets a new one. */
-const keyOf = (def: ModuleDef) => `${def.id}|${def.solid?.derived?.hash ?? 'shape'}|${def.solid?.color ?? ''}`;
+/** Edited solids and parts built from primitives each get a fresh picture. */
+const partKeys = new WeakMap<ModuleDef, string>();
+function keyOf(def: ModuleDef): string {
+  const cached = partKeys.get(def);
+  if (cached !== undefined) return cached;
+  const shape = def.solid?.derived?.hash ?? hash(JSON.stringify(def.geometry));
+  const key = `${def.id}|${shape}|${def.solid?.color ?? ''}|${def.solid?.material ?? def.manufacturing?.material ?? ''}`;
+  partKeys.set(def, key);
+  return key;
+}
 
 /** The picture of a part as a data URL; null while it is being drawn, '' when it cannot be. */
 export function partPicture(def: ModuleDef): string | null {
@@ -200,8 +212,8 @@ export function partPicture(def: ModuleDef): string | null {
 
 /** The picture of a part in a component: drawn when first shown, then kept. */
 export function usePartPicture(def: ModuleDef | undefined): string | null {
-  useSyncExternalStore(subscribe, () => version);
-  return def ? partPicture(def) : '';
+  const url = usePictureUrl(def && keyOf(def));
+  return def && url === null ? partPicture(def) : url;
 }
 
 /** A part of a scene: its module, where it stands in the robot, and whether it is only there to say where (faded). */
@@ -212,6 +224,9 @@ export interface ScenePart {
   ghost?: boolean;
 }
 
+const scenePictureKey = (key: string, parts: ScenePart[], size: [number, number]) =>
+  `scene|${key}|${size.join('x')}|${hash(parts.map((part) => keyOf(part.def)).join(','))}`;
+
 /**
  * Parts where they stand in the robot, drawn together from the front-right: a sub-assembly, or a step of putting the
  * robot together — its parts in their colours with blue edges, where they go faded round them. Framed on what is not faded.
@@ -219,7 +234,7 @@ export interface ScenePart {
  */
 export function scenePicture(key: string, parts: ScenePart[], size: [number, number]): string | null {
   return pictureOf({
-    key: `scene|${key}|${size.join('x')}|${hash(parts.map((s) => keyOf(s.def)).join(','))}`,
+    key: scenePictureKey(key, parts, size),
     size,
     build: async (p) => {
       const group = new THREE.Group();
@@ -241,6 +256,8 @@ export function scenePicture(key: string, parts: ScenePart[], size: [number, num
 
 /** A scene picture in a component; null while it is drawn. */
 export function useScenePicture(key: string, parts: ScenePart[] | null, size: [number, number]): string | null {
-  useSyncExternalStore(subscribe, () => version);
-  return parts?.length ? scenePicture(key, parts, size) : '';
+  const [width, height] = size;
+  const pictureKey = useMemo(() => parts?.length ? scenePictureKey(key, parts, [width, height]) : undefined, [key, parts, width, height]);
+  const url = usePictureUrl(pictureKey);
+  return parts?.length && url === null ? scenePicture(key, parts, size) : url;
 }

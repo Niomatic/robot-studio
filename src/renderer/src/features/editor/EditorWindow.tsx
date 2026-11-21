@@ -6,7 +6,7 @@ import '@/features/details/details.css';
 import './editor.css';
 
 /** What a window says when the thing it was opened on is gone: deleted, or another project was opened. */
-function Gone({ what }: { what: string }) {
+export function Gone({ what }: { what: string }) {
   return (
     <div className="empty">
       <div className="box">

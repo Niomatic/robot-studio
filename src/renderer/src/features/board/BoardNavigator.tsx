@@ -28,7 +28,7 @@ const tabs = ['nets', 'components', 'layers'] as const;
 export function BoardNavigator({ project, local, boardId, lookup, view, selection, pickBoard, changeView, pickPart, placePart, create, rename, setup, schematic, focusedNetId, pickNet, focusNet, focusPart, selectLayer, allLayers, layerMenu }: Props) {
   const [tab, setTab] = useState<typeof tabs[number]>('nets');
   const stack = pcbConfiguration(local.pcb).stackup.stack;
-  return <aside className="pcb-navigator" aria-label="PCB navigator"><div className="pcb-nav-scroll"><div className="pcb-nav-heading"><span>Project boards</span><button className="icon-btn" title="Create control board" aria-label="Create control board" onClick={create}><Plus size={13} /></button></div><div className="pcb-boards">{projectBoards(project).map((board) => {
+  return <aside className="pcb-navigator" aria-label="PCB navigator"><div className="pcb-nav-scroll workspace-dock-scroll"><div className="pcb-nav-heading"><span>Project boards</span><button className="icon-btn" title="Create control board" aria-label="Create control board" onClick={create}><Plus size={13} /></button></div><div className="pcb-boards">{projectBoards(project).map((board) => {
     const pcb = boardLayout(project, board.id);
     const units = pcbUnits(pcb);
     return <div className="pcb-board-entry" key={board.id}><button className={'pcb-board-link ' + (boardId === board.id ? 'active' : '')} aria-current={boardId === board.id ? 'page' : undefined} onClick={() => pickBoard(board.id)}><CircuitBoard size={16} /><span><b>{board.name}</b><small>{board.id} · {formatPcbValue(pcb.width, units)} × {formatPcbLength(pcb.height, units)}</small></span></button><button className="icon-btn" title={'Rename ' + board.name} aria-label={'Rename ' + board.name} onClick={() => rename(board.id)}><MoreHorizontal size={13} /></button></div>;
@@ -42,5 +42,6 @@ export function BoardNavigator({ project, local, boardId, lookup, view, selectio
     <div id={'pcb-nav-panel-' + tab} role="tabpanel" aria-labelledby={'pcb-nav-tab-' + tab}>
       {tab === 'nets' ? <BoardNets project={local} lookup={lookup} focusedNetId={focusedNetId === undefined ? view.focusedNetId : focusedNetId} pickNet={pickNet ?? ((id) => changeView({ focusedNetId: id }))} pickPart={pickPart} focusNet={focusNet} focusPart={focusPart} /> : tab === 'layers' ? <BoardLayers stack={stack} pcb={local.pcb} view={view} change={changeView} select={selectLayer} all={allLayers} menu={layerMenu} drills={drillHoles(local, lookup, pcbPads(local, lookup), pcbConfiguration(local.pcb).holes).length} /> : <PartsTray parts={local.parts} pcb={local.pcb} lookup={lookup} selection={selection} onPick={pickPart} onPlace={placePart} onSchematic={schematic} onFocus={focusPart} />}
     </div>
-  </div><div className="pcb-nav-footer"><button className="btn sm" onClick={setup}><Layers size={14} />Stackup & board setup</button></div></aside>;
+    <div className="pcb-nav-footer"><button className="btn sm" onClick={setup}><Layers size={14} />Stackup & board setup</button></div>
+  </div></aside>;
 }

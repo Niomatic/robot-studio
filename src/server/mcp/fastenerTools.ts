@@ -3,6 +3,7 @@ import type { Command } from '@core/commands';
 import { FASTENER_TYPES, HAS_LENGTH, THREADED } from '@core/library/fastenerData';
 import { fastenerParts, fastenersNamed, findFasteners, type FastenerPart } from '@core/library/fasteners';
 import type { ToolRegistrar } from '../mcp';
+import { registerHolePresetTool } from './holePresetTool';
 
 const brief = (part: FastenerPart) => ({
   moduleId: part.def.id,
@@ -16,6 +17,7 @@ const brief = (part: FastenerPart) => ({
 
 /** MCP tools for the standard library of fasteners (brief 148): what there is, and the fastener for a standard and a size. */
 export function registerFastenerTools(tool: ToolRegistrar, run: (cmd: Command) => Record<string, unknown>): void {
+  registerHolePresetTool(tool);
   tool(
     'list_standard_fasteners',
     {

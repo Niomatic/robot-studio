@@ -4,7 +4,6 @@
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.schematic-workspace:has(.system-overview-dock) .schematic-erc-panel { top: 128px; }
 .schematic-erc-panel > header { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 13px 12px 10px 15px; border-bottom: 1px solid var(--line); }
 .schematic-erc-panel > header h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .schematic-erc-panel > header small { display: block; margin-top: 2px; color: var(--text-3); font-size: 10.5px; }

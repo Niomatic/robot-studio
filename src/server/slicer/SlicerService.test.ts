@@ -1,13 +1,16 @@
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OWN_SOURCE } from '@core/addons';
 import { slicePlan } from '@core/build';
 import { parseGcode } from '@core/gcode';
 import { AddonService } from '../addons/AddonService';
+import { localCompute } from '../compute/ComputeApi';
+import { GcodeService } from '../gcode/GcodeService';
 import { Jobs } from '../jobs/Jobs';
 import { localKernel } from '../kernel/Kernel';
+import { PrinterService } from '../printer/PrinterService';
 import { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
 import { WorkshopService } from '../workshop/WorkshopService';
@@ -156,8 +159,38 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
 
     // What does not fit the printer is refused by the slicer, and nothing is written.
     await expect(slicer.slice('t.huge')).rejects.toThrow(/does not fit the print volume of "Original Prusa MK4S 0\.4 nozzle"/);
-    expect(existsSync(join(dataDir, 'exports', 'gcode', 'test-huge.gcode'))).toBe(false);
+    expect(readdirSync(join(dataDir, 'exports', 'gcode')).some((file) => file.startsWith('test-huge'))).toBe(false);
     await expect(slicer.slice('bearing.ball.608zz')).rejects.toThrow(/not a 3D-printed part/);
+  }, 300_000);
+
+  it('keeps G-code for the same part separate per printer, even in the same export folder', async () => {
+    const link = { kind: 'folder', address: mkdtempSync(join(dataDir, 'printer-card-')) };
+    const first = workshop.setMachine({ name: 'Comparison One', kind: 'printer', size: [220, 220, 250], start_gcode: 'G28 ; comparison one', link });
+    const second = workshop.setMachine({ name: 'Comparison Two', kind: 'printer', size: [230, 230, 250], start_gcode: 'G28 ; comparison two', link });
+    const folder = join(dataDir, 'exports', 'gcode');
+    mkdirSync(folder, { recursive: true });
+    const [a, b] = await Promise.all([slicer.slice('t.upright', { machine: first.id }), slicer.slice('t.upright', { machine: second.id, folder })]);
+    expect(dirname(a.path)).toBe(folder);
+    expect(dirname(b.path)).toBe(folder);
+    expect(a.path).not.toBe(b.path);
+    expect(readFileSync(a.path, 'utf8')).toContain('G28 ; comparison one');
+    expect(readFileSync(b.path, 'utf8')).toContain('G28 ; comparison two');
+    expect(slicer.currentResult('t.upright', first)).toBe(a);
+    expect(slicer.currentResult('t.upright', second)).toBe(b);
+
+    const updated = await slicer.slice('t.upright', { machine: first.id });
+    expect(updated.path).toBe(a.path);
+    expect(slicer.state.slices[0]).toBe(updated);
+    expect(slicer.state.slices).not.toContain(a);
+    expect(slicer.currentResult('t.upright', second)).toBe(b);
+    const gcode = new GcodeService(store, slicer, workshop, localCompute);
+    expect(gcode.ofSlice('t.upright').machine).toBe(first.id);
+    expect(gcode.ofSlice('t.upright', second.id).path).toBe(b.path);
+    const printers = new PrinterService(workshop, (id, machine) => slicer.currentResult(id, machine), new Jobs(), dataDir);
+    const sent = await printers.send('t.upright', { machine: second.id });
+    expect(readFileSync(sent.file, 'utf8')).toBe(readFileSync(b.path, 'utf8'));
+    workshop.removeMachine(first.id);
+    workshop.removeMachine(second.id);
   }, 300_000);
 
   it('lays the printer\'s setting for the part\'s material over its profiles: temperatures, flow, fan, retraction, the structure and a print profile of its own', async () => {

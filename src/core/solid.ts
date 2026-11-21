@@ -1,4 +1,7 @@
 import { isFiniteVec3 } from './math';
+import { parseThread } from './drawing/thread';
+import { normalizeHolePreset, type HolePreset } from './holeStandards';
+import { splineProblem } from './geometry2d/spline';
 import type { Bounds, MaterialKind, Vec2, Vec3 } from './types';
 
 /**
@@ -20,6 +23,7 @@ export type Sketch = (
   | { type: 'rect'; width: number; height: number; radius?: number }
   | { type: 'circle'; radius: number }
   | { type: 'polygon'; points: Vec2[] }
+  | { type: 'spline'; points: Vec2[] }
 ) & { at?: Vec2 };
 
 /** Which edges a fillet or chamfer applies to. Every given condition must hold; none = all edges. */
@@ -33,6 +37,16 @@ export interface EdgeSelector {
   near?: Vec3;
 }
 
+/** Optional entrance geometry or thread specification for a round hole. */
+export type HoleProfile =
+  | { type: 'counterbore'; diameter: number; depth: number }
+  | { type: 'countersink'; diameter: number; angle: number }
+  | { type: 'tapped'; thread: string; depth?: number; representation?: 'tap-drill' | 'modeled' };
+
+export function holeSeatDepth(diameter: number, profile: Extract<HoleProfile, { type: 'counterbore' | 'countersink' }>): number {
+  return profile.type === 'counterbore' ? profile.depth : (profile.diameter - diameter) / (2 * Math.tan(profile.angle * Math.PI / 360));
+}
+
 export type Feature =
   /** Box of `size`, centred on `center` (default: the origin). */
   | { op: 'box'; size: Vec3; center?: Vec3; mode?: Mode }
@@ -44,8 +58,10 @@ export type Feature =
   | { op: 'extrude'; sketch: Sketch; height: number; plane?: PlaneName; offset?: number; mode?: Mode }
   /** Sketch drawn in the XZ plane (x = radius, y = height), turned `angle` degrees (default 360) about Z. */
   | { op: 'revolve'; sketch: Sketch; angle?: number; mode?: Mode }
-  /** Round hole of `diameter` through the point `at` along `axis` (default Z); through everything unless `depth` is given. */
-  | { op: 'hole'; diameter: number; at: Vec3; axis?: Vec3; depth?: number }
+  /** Round hole along `axis` (default −Z). Blind holes and recesses begin at the entry point `at`. */
+  | { op: 'hole'; diameter: number; at: Vec3; axis?: Vec3; entry?: 'face'; depth?: number; profile?: HoleProfile; preset?: HolePreset; positions?: { at: Vec3; axis?: Vec3 }[] }
+  /** Metric external thread on an existing shaft. The axis points into the shaft from its circular end. */
+  | { op: 'externalThread'; thread: string; at: Vec3; axis: Vec3; length: number; representation?: 'cosmetic' | 'modeled' }
   | { op: 'fillet'; radius: number; edges?: EdgeSelector }
   | { op: 'chamfer'; distance: number; edges?: EdgeSelector }
   /** Hollow the body to a wall of `thickness`, leaving the face lying in `open` plane (at `at`) open. */
@@ -56,6 +72,15 @@ export type Feature =
   | { op: 'step'; asset: string; mode?: Mode }
   /** A sub-body: built on its own from its own features (so it can be turned or moved by itself), then combined. */
   | { op: 'body'; features: Feature[]; mode?: Mode };
+
+export type HoleFeature = Extract<Feature, { op: 'hole' }>;
+
+/** The first position is the original single hole; further positions inherit its direction. */
+export function individualHoles(hole: HoleFeature): HoleFeature[] {
+  if (!hole.positions?.length) return [hole];
+  const { positions, ...first } = hole;
+  return [first, ...positions.map((p) => ({ ...first, ...p }))];
+}
 
 /** What the kernel worked out from a feature list. */
 export interface SolidDerived {
@@ -83,6 +108,8 @@ export interface FaceInfo {
   /** Cylinder: its radius, and whether it is a hole (material around it) or a shaft / boss. */
   radius?: number;
   hole?: boolean;
+  /** Centre of each full circular end, when both rims of a cylinder exist. */
+  rims?: [Vec3, Vec3];
 }
 
 /** An edge of a solid, in the part's own frame. */
@@ -91,6 +118,8 @@ export interface EdgeInfo {
   length_mm: number;
   start: Vec3;
   end: Vec3;
+  /** An interior point on the exact curve for selecting this edge in a feature. */
+  pickPoint?: Vec3;
   /** Circle or arc: its centre and radius. */
   center?: Vec3;
   radius?: number;
@@ -100,6 +129,10 @@ export interface EdgeInfo {
 export interface Topology {
   faces: FaceInfo[];
   edges: EdgeInfo[];
+  /** Editor snapshots only. Per face, zero-based feature paths (primary contributor first). */
+  faceOwners?: number[][][];
+  /** Editor snapshots only. Exact boundary edges of each face, indexing edgeRanges. */
+  faceEdges?: number[][];
   /** Per face: [first index, number of indices] into the mesh's triangle indices. */
   faceRanges: [number, number][];
   /** Per edge: [first segment, number of segments] of the mesh's edge lines. */
@@ -177,8 +210,14 @@ function sketch(s: any, i: number): Sketch {
     case 'polygon':
       if (!Array.isArray(s.points) || s.points.length < 3 || s.points.length > 4000 || !s.points.every(isPoint2)) fail(i, 'sketch.points must be 3 to 4000 [x, y] points.');
       return { type: 'polygon', points: s.points, ...at };
+    case 'spline': {
+      if (!Array.isArray(s.points) || !s.points.every(isPoint2)) return fail(i, 'sketch.points must contain [x, y] fit points.');
+      const problem = splineProblem(s.points);
+      if (problem) return fail(i, problem);
+      return { type: 'spline', points: s.points, ...at };
+    }
     default:
-      return fail(i, `unknown sketch type "${s.type}". Use rect, circle or polygon.`);
+      return fail(i, `unknown sketch type "${s.type}". Use rect, circle, polygon or spline.`);
   }
 }
 
@@ -196,6 +235,32 @@ function edges(e: any, i: number): { edges?: EdgeSelector } {
   const near = vec(e.near, i, 'edges.near');
   if (near) out.near = near;
   return Object.keys(out).length ? { edges: out } : {};
+}
+
+function holeProfile(raw: any, diameter: number, depth: number | undefined, i: number): HoleProfile | undefined {
+  if (raw === undefined) return undefined;
+  if (!raw || typeof raw !== 'object') return fail(i, 'profile must specify counterbore, countersink or tapped.');
+  if (raw.type === 'tapped') {
+    if (typeof raw.thread !== 'string' || raw.thread.length > 40) return fail(i, 'profile.thread must be a metric thread such as M3 or M8x1.');
+    let thread: ReturnType<typeof parseThread>;
+    try { thread = parseThread(raw.thread); }
+    catch (error) { return fail(i, (error as Error).message); }
+    if (Math.abs(thread.nominal - diameter) > 1e-9) fail(i, `a ${thread.name} tapped hole uses its nominal diameter Ø${thread.nominal}.`);
+    const tapDepth = raw.depth === undefined ? undefined : positive(raw.depth, i, 'profile.depth');
+    if (depth !== undefined && tapDepth !== undefined && tapDepth > depth) fail(i, 'the thread cannot be deeper than the bore.');
+    const representation = oneOf(raw.representation, ['tap-drill', 'modeled'] as const, i, 'profile.representation');
+    return { type: 'tapped', thread: thread.name, ...(tapDepth !== undefined ? { depth: tapDepth } : {}), ...(representation ? { representation } : {}) };
+  }
+  if (raw.type !== 'counterbore' && raw.type !== 'countersink') return fail(i, 'profile.type must be counterbore, countersink or tapped.');
+  const opening = positive(raw.diameter, i, 'profile.diameter');
+  if (opening <= diameter) fail(i, 'profile.diameter must be larger than the drilled diameter.');
+  const profile: HoleProfile = raw.type === 'counterbore'
+    ? { type: 'counterbore', diameter: opening, depth: positive(raw.depth, i, 'profile.depth') }
+    : { type: 'countersink', diameter: opening, angle: positive(raw.angle, i, 'profile.angle') };
+  if (profile.type === 'countersink' && profile.angle >= 180) fail(i, 'profile.angle must be less than 180°.');
+  const seatDepth = holeSeatDepth(diameter, profile);
+  if (!Number.isFinite(seatDepth) || (depth !== undefined && seatDepth >= depth)) fail(i, 'the recess must fit inside the drilled depth.');
+  return profile;
 }
 
 /** Validates untrusted feature data (MCP input, project files) and returns a clean list. */
@@ -250,7 +315,35 @@ function featureList(raw: unknown, budget: { left: number }, depth: number): Fea
         const at = vec(f.at, i, 'at');
         if (!at) fail(i, 'at must be [x, y, z].');
         const axis = direction(f.axis, i, 'axis');
-        return { op: 'hole', diameter: positive(f.diameter, i, 'diameter'), at: at!, ...(axis ? { axis } : {}), ...(f.depth !== undefined ? { depth: positive(f.depth, i, 'depth') } : {}) };
+        const diameter = positive(f.diameter, i, 'diameter');
+        const depth = f.depth === undefined ? undefined : positive(f.depth, i, 'depth');
+        const profile = holeProfile(f.profile, diameter, depth, i);
+        const entry = oneOf(f.entry, ['face'] as const, i, 'entry');
+        let preset: HolePreset | undefined;
+        try { preset = f.preset === undefined ? undefined : normalizeHolePreset(f.preset, diameter, profile); }
+        catch (e) { return fail(i, (e as Error).message); }
+        const positions = f.positions === undefined ? [] : f.positions;
+        if (!Array.isArray(positions) || (budget.left -= positions.length) < 0) return fail(i, 'hole positions must be an array within the 300-operation limit.');
+        const seen = [{ at: at!, axis: axis ?? [0, 0, -1] as Vec3 }];
+        const extra = positions.map((p, j) => {
+          const point = vec(p?.at, i, `positions[${j}].at`), override = direction(p?.axis, i, `positions[${j}].axis`);
+          if (!point) return fail(i, `positions[${j}].at must be [x, y, z].`);
+          const dir = override ?? seen[0].axis;
+          if (seen.some((other) => Math.hypot(...point.map((v, k) => v - other.at[k])) < 1e-6 &&
+            Math.abs(dir.reduce((sum, v, k) => sum + v * other.axis[k], 0)) >= (1 - 1e-8) * Math.hypot(...dir) * Math.hypot(...other.axis))) return fail(i, `positions[${j}] duplicates a hole position.`);
+          seen.push({ at: point, axis: dir });
+          return { at: point, ...(override ? { axis: override } : {}) };
+        });
+        return { op: 'hole', diameter, at: at!, ...(axis ? { axis } : {}), ...(entry ? { entry } : {}), ...(depth !== undefined ? { depth } : {}), ...(profile ? { profile } : {}), ...(preset ? { preset } : {}), ...(extra.length ? { positions: extra } : {}) };
+      }
+      case 'externalThread': {
+        const at = vec(f.at, i, 'at'), axis = direction(f.axis, i, 'axis');
+        if (!at || !axis) return fail(i, 'externalThread needs a shaft end at and its inward axis.');
+        if (typeof f.thread !== 'string' || f.thread.length > 40) return fail(i, 'thread must be a metric designation.');
+        let thread: string;
+        try { thread = parseThread(f.thread).name; } catch (e) { return fail(i, (e as Error).message); }
+        const representation = oneOf(f.representation, ['cosmetic', 'modeled'] as const, i, 'representation');
+        return { op: 'externalThread', thread, at, axis, length: positive(f.length, i, 'length'), ...(representation ? { representation } : {}) };
       }
       case 'fillet':
         return { op: 'fillet', radius: positive(f.radius, i, 'radius'), ...edges(f.edges, i) };
@@ -275,7 +368,7 @@ function featureList(raw: unknown, budget: { left: number }, depth: number): Fea
         if (typeof f.asset !== 'string' || !STEP_ASSET.test(f.asset)) fail(i, 'asset must be a STEP asset name produced by import_step.');
         return { op: 'step', asset: f.asset, ...m };
       default:
-        return fail(i, `unknown op "${f.op}". Use box, cylinder, sphere, extrude, revolve, hole, fillet, chamfer, shell, translate, rotate, step or body.`);
+        return fail(i, `unknown op "${f.op}". Use box, cylinder, sphere, extrude, revolve, hole, externalThread, fillet, chamfer, shell, translate, rotate, step or body.`);
     }
   });
 }

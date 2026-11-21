@@ -7,7 +7,7 @@ import { pruneNets } from './shared';
 
 /** Commands on the custom modules a project carries. */
 export type ModuleCommand =
-  | { type: 'module.define'; module: unknown }
+  | { type: 'module.define'; module: unknown; replaceManufacturing?: boolean }
   | { type: 'module.remove'; id: string }
   /** How exact a made part has to be. A field left out stays as it is; null clears it; `tolerances` replaces the whole list. */
   | { type: 'module.tolerances'; id: string; tolerance?: ToleranceClass | null; ra_um?: number | null; finish?: string | null; revision?: string | null; tolerances?: FeatureTolerance[] }
@@ -27,7 +27,7 @@ function define(p: Project, cmd: Extract<ModuleCommand, { type: 'module.define' 
   // A part that is edited keeps the tolerances it was given: they name features, and the features are mostly still there.
   // So it keeps its stock and its route, while it is still made the same way.
   const before = i >= 0 ? p.customModules[i].manufacturing : undefined;
-  if (def.manufacturing) def.manufacturing = { ...kept(before), ...(before?.process === def.manufacturing.process ? routed(before) : {}), ...def.manufacturing };
+  if (def.manufacturing && cmd.replaceManufacturing !== true) def.manufacturing = { ...kept(before), ...(before?.process === def.manufacturing.process ? routed(before) : {}), ...def.manufacturing };
   if (i >= 0) p.customModules[i] = def;
   else p.customModules.push(def);
   // An edited module may have lost pins or ports that are in use.

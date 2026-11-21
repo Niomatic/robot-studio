@@ -6,6 +6,9 @@
   --topbar-h: 48px;
   --gap: 12px;
   --left-w: 272px;
+  --workspace-dock-inset: 14px;
+  --workspace-dock-height: 44px;
+  --workspace-dock-clearance: 64px;
 }
 /* When the brand, the places and the pills do not fit side by side, the places get a row of their own: a name is never
    dropped and nothing runs into anything (brief 39). The top bar measures the room and sets the class (shell/barRows.ts). */
@@ -95,9 +98,13 @@
 
 /* ───────────── the dock: the few tools of a place, in one row ───────────── */
 .dock {
-  position: absolute; z-index: 20; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
-  height: 44px; max-width: calc(100% - 2 * var(--gap)); padding: 5px; white-space: nowrap;
+  position: fixed; z-index: 24; left: 50%; bottom: var(--workspace-dock-inset); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; height: var(--workspace-dock-height);
+  max-width: calc(100vw - 2 * var(--gap)); padding: 3px 5px; white-space: nowrap;
 }
+/* Keep native bottom bars in flow below the full-width content area. The dock follows the area as it resizes. */
+.workspace-dock-area { position: relative; }
+.workspace-dock-area .workspace-dock { position: absolute; }
 .tool { display: flex; align-items: center; gap: 7px; flex: none; height: 32px; padding: 0 11px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font-weight: 500; cursor: pointer; }
 .tool:hover:not(:disabled) { background: var(--bg-3); color: var(--text); }
 /* A switch that is on — a tool, a segment, a chip, a toggled icon — stands raised, in the primary blue (brief 142). */
@@ -105,6 +112,12 @@
 .tool:disabled { opacity: 0.35; cursor: default; }
 .dock .sep { width: 1px; height: 18px; margin: 0 6px; flex: none; background: var(--line-strong); }
 .dock .hint { min-width: 0; padding: 0 12px 0 6px; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: 12.5px; }
+.workspace-dock-actions { min-width: 0; display: flex; align-items: center; gap: 2px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+/* Apply to the scrolling element so the last item can pass above the floating dock. */
+.workspace-dock-scroll:not(:empty) {
+  padding-block-end: calc(var(--workspace-scroll-padding, 0px) + var(--workspace-scroll-clearance, var(--workspace-dock-clearance)));
+  scroll-padding-block-end: var(--workspace-scroll-clearance, var(--workspace-dock-clearance));
+}
 .seg { display: flex; flex: none; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
 .seg button { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .seg button:hover { color: var(--text); }

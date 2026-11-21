@@ -1,0 +1,12 @@
+.cad-tool-icon {
+  --cad-face-top: color-mix(in srgb, var(--lane-6) 24%, var(--bg-1));
+  --cad-face-front: color-mix(in srgb, var(--lane-6) 44%, var(--bg-1));
+  --cad-face-side: color-mix(in srgb, var(--lane-6) 62%, var(--bg-1));
+  --cad-modified-face: color-mix(in srgb, var(--lane-2) 65%, var(--bg-1));
+  --cad-add-edge: color-mix(in srgb, var(--lane-3) 84%, var(--text));
+  --cad-added-face: color-mix(in srgb, var(--lane-3) 62%, var(--bg-1));
+  --cad-tool-color: var(--lane-2);
+  color: color-mix(in srgb, var(--group-control) 65%, var(--text));
+  display: block;
+  flex: none;
+}

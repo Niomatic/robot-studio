@@ -35,8 +35,10 @@ function useRect(anchor: RefObject<HTMLElement | null>, active: boolean): DOMRec
     observer.observe(document.body);
     window.addEventListener('resize', measure);
     // A bar that centres itself (a dock) moves the button when its other tools come and go.
-    const parent = el.closest('.dock, header, .ide-toolbar, [class*="command-actions"]');
+    const parent = el.closest('.dock, .schematic-sheet-dock, .ide-toolbar, .cad-body, header');
     if (parent) observer.observe(parent);
+    const area = el.closest('.workspace-dock-area');
+    if (area) observer.observe(area);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [anchor, active]);
   return rect;

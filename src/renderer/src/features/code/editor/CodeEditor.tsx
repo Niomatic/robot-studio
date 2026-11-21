@@ -26,7 +26,7 @@ export function CodeEditor() {
   const projectId = useApp((s) => s.project?.id);
 
   useEffect(() => {
-    const editor = monaco.editor.create(host.current!, { ...editorOptions(), model: null, theme: studioTheme(useApp.getState().theme) });
+    const editor = monaco.editor.create(host.current!, { ...editorOptions(true), model: null, theme: studioTheme(useApp.getState().theme) });
     editorRef.current = editor;
     place.editor = editor;
     const cursor = editor.onDidChangeCursorPosition((e) => useCode.getState().setCaret(e.position.lineNumber, e.position.column));

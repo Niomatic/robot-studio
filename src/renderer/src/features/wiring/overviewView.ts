@@ -18,7 +18,7 @@ export function overviewViewNodes(project: Project, system: ReturnType<typeof el
 
 export function frameOverview(box: OverviewBox, viewport: { width: number; height: number }) {
   const width = Math.max(1, box.x1 - box.x0), height = Math.max(1, box.y1 - box.y0);
-  const availableWidth = Math.max(1, viewport.width - 285), availableHeight = Math.max(1, viewport.height - 182);
+  const availableWidth = Math.max(1, viewport.width - 285), availableHeight = Math.max(1, viewport.height - 204);
   const k = Math.max(0.001, Math.min(1.05, availableWidth / width, availableHeight / height));
   return { k, x: 260 + Math.max(0, (availableWidth - width * k) / 2) - box.x0 * k, y: 104 + Math.max(0, (availableHeight - height * k) / 2) - box.y0 * k };
 }

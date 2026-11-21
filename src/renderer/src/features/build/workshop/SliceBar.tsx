@@ -1,13 +1,13 @@
 import { CircleCheck, Clapperboard, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } from 'lucide-react';
-import type { MouseEvent } from 'react';
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { slicePlan, type MakeGroup, type MakeItem, type ShopMachine } from '@core/build';
-import { printerLinkSpec, type SendResult } from '@core/printerLink';
+import { printerLinkSpec } from '@core/printerLink';
 import { NO_SLICER, coreOf, durationText, filamentFor, slicerName, slicerSpec, type SliceResult } from '@core/slicing';
 import type { Machine } from '@core/workshop';
 import { request, useApp, useLookup } from '@/state/store';
 import type { ModuleLookup } from '@core/types';
 import { useSlicer } from './useSlicer';
+import { useSendSlice } from './useSendSlice';
 import { simulateSlice } from '@/features/toolpath/openToolpath';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >= 100 ? Math.round(g) : Math.round(g * 10) / 10} g`);
@@ -33,19 +33,11 @@ export function useSliceOf(item: MakeItem, machine: Machine | undefined) {
   return { why, result, stale: !!result && result.key !== plan?.key, machine };
 }
 
-/** The button that plays a part's slice as the printer will run it (brief 211): beside Slice, and on the part's row. */
-export function SimulateButton({ moduleId, machine, compact }: { moduleId: string; machine: string; compact?: boolean }) {
+/** The button that shows a part's slice as the printer will run it (brief 211). */
+export function SimulateButton({ moduleId, machine }: { moduleId: string; machine: string }) {
   const title = "Simulate: plays the G-code as the printer will run it — every layer, the nozzle's path, the time each part of it takes";
-  const go = (e: MouseEvent) => {
-    e.stopPropagation();
-    void simulateSlice(moduleId, machine);
-  };
-  return compact ? (
-    <button className="icon-btn sm mk-sim" title={title} aria-label="Simulate" onClick={go}>
-      <Clapperboard size={14} />
-    </button>
-  ) : (
-    <button className="btn sm" title={title} onClick={go}>
+  return (
+    <button className="btn sm" title={title} onClick={() => void simulateSlice(moduleId, machine)}>
       <Clapperboard size={13} />
       Simulate
     </button>
@@ -217,17 +209,8 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
 /** What the slice of one part says, under its route: how long it prints, what it takes, and where its file is. */
 export function SliceLine({ item, result, stale, machine }: { item: MakeItem; result: SliceResult; stale: boolean; machine?: Machine }) {
   const desktop = useApp((s) => s.info?.desktop);
-  const toast = useApp((s) => s.toast);
-  const [sending, setSending] = useState(false);
+  const { sending, send } = useSendSlice(item.moduleId, machine);
   const link = machine?.link;
-  // The person's own click: the file goes where the printer's link says, and may be started there.
-  const send = async (start: boolean) => {
-    if (!machine) return;
-    setSending(true);
-    const done = await request<SendResult>('printer.send', { moduleId: item.moduleId, machine: machine.id, start });
-    setSending(false);
-    if (done) toast('info', done.note ? `${done.file} is on ${machine.name}. ${done.note}` : done.started ? `${machine.name} is printing ${done.file}.` : link?.kind === 'folder' ? `Copied to ${done.file}` : `${done.file} is on ${machine.name}.`);
-  };
   return (
     <div className={`wk-slice ${stale ? 'stale' : ''}`}>
       {stale ? <TriangleAlert size={12} /> : <CircleCheck size={12} />}

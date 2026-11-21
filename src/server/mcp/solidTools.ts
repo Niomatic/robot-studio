@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { PART_GROUPS } from '@core/groups';
 import { poseMatrix, roundVec } from '@core/math';
 import type { FaceInfo } from '@core/solid';
+import { MAX_SPLINE_POINTS } from '@core/geometry2d/spline';
 import { TEMPLATE_MATERIALS } from '@core/templates';
 import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess, type PartGroup, type Vec3 } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
@@ -17,6 +18,7 @@ const sketch = z.discriminatedUnion('type', [
   z.object({ type: z.literal('rect'), width: z.number(), height: z.number(), radius: z.number().optional().describe('Corner radius'), at: vec2.optional() }),
   z.object({ type: z.literal('circle'), radius: z.number(), at: vec2.optional() }),
   z.object({ type: z.literal('polygon'), points: z.array(vec2), at: vec2.optional() }),
+  z.object({ type: z.literal('spline'), points: z.array(vec2).min(3).max(MAX_SPLINE_POINTS).describe('Ordered fit points of a closed cubic spline. Do not repeat the first point at the end.'), at: vec2.optional() }),
 ]);
 
 const edges = z
@@ -24,12 +26,23 @@ const edges = z
   .optional()
   .describe('Which edges: along an axis, lying in a plane (plane + at), and/or passing through a point (near). Omit for all edges.');
 
+const holeProfile = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('counterbore'), diameter: z.number().positive(), depth: z.number().positive() }),
+  z.object({ type: z.literal('countersink'), diameter: z.number().positive(), angle: z.number().gt(0).lt(180).describe('Included angle, degrees') }),
+  z.object({ type: z.literal('tapped'), thread: z.string().max(40), depth: z.number().positive().optional().describe('Thread depth, independent of the bore'), representation: z.enum(['tap-drill', 'modeled']).optional().describe('Cut the tabulated pilot or a physical right-hand 60° thread. Omit only for a legacy nominal-diameter bore.') }),
+]).optional().describe('Counterbore or countersink starts at the entry face; a tapped hole uses its metric nominal diameter and adds a drawing callout.');
+
 const feature = z.discriminatedUnion('op', [
   z.object({ op: z.literal('box'), size: vec3, center: vec3.optional().describe('Default: the origin'), mode }),
   z.object({ op: z.literal('cylinder'), radius: z.number(), height: z.number(), base: vec3.optional().describe('Centre of the starting face'), axis: vec3.optional().describe('Default +Z'), mode }),
   z.object({ op: z.literal('extrude'), sketch, height: z.number(), plane: plane.optional().describe('Default XY'), offset: z.number().optional().describe('Position of the sketch along the plane normal'), mode }),
   z.object({ op: z.literal('revolve'), sketch: sketch.describe('Drawn in XZ: x = radius, y = height'), angle: z.number().optional(), mode }),
-  z.object({ op: z.literal('hole'), diameter: z.number(), at: vec3, axis: vec3.optional().describe('Drilling direction, default −Z'), depth: z.number().optional().describe('Omit for a through hole') }),
+  z.object({ op: z.literal('hole'), diameter: z.number(), at: vec3, axis: vec3.optional().describe('Drilling direction, default −Z'), depth: z.number().optional().describe('Omit for a through hole'), profile: holeProfile,
+    entry: z.literal('face').optional().describe('Place at an actual face, drilling into material. Use for all new positioned holes.'),
+    positions: z.array(z.object({ at: vec3, axis: vec3.optional() })).max(299).optional().describe('Additional entry points of the same feature. The primary drilling direction is inherited unless overridden.'),
+    preset: z.object({ kind: z.enum(['clearance','counterbore','countersink','tapped']), size: z.string(), fit: z.enum(['fine','medium','coarse']).optional() }).optional().describe('Use list_hole_presets to resolve the matching reference dimensions.'),
+  }),
+  z.object({ op: z.literal('externalThread'), thread: z.string().max(40), at: vec3.describe('Center of the nominal-diameter shaft end'), axis: vec3.describe('Direction into the shaft'), length: z.number().positive(), representation: z.enum(['cosmetic','modeled']).optional().describe('Default cosmetic validates the shaft and adds the callout. Modeled cuts a right-hand 60° basic-profile helix.') }),
   z.object({ op: z.literal('fillet'), radius: z.number(), edges }),
   z.object({ op: z.literal('chamfer'), distance: z.number(), edges }),
   z.object({ op: z.literal('shell'), thickness: z.number(), open: plane.describe('Plane of the face left open'), at: z.number() }),
@@ -56,8 +69,8 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
   tool('get_geometry', {
     description: 'Get one immutable Open CASCADE geometry snapshot for any catalog or custom module. Its hash binds the exact display mesh, topology face/edge ranges and measured properties together. Read mesh bytes from /mesh/<hash>. Queries never modify module definitions or the saved project.',
-    input: { moduleId: z.string().min(1) },
-  }, (a) => settleWithin(ctx.solids.geometry(a.moduleId), 'Building the geometry snapshot', 'get_geometry again'));
+    input: { moduleId: z.string().min(1), featureOwners: z.boolean().optional().describe('Include topology.faceOwners, the zero-based feature paths contributing to each final face. The first path is its primary pick target.') },
+  }, (a) => settleWithin(ctx.solids.geometry(a.moduleId, a.featureOwners), 'Building the geometry snapshot', 'get_geometry again'));
   const { store, solids } = ctx;
 
   tool(
@@ -65,8 +78,8 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
     {
       description:
         'Design a custom part as real solid geometry (Open CASCADE B-rep): a list of features replayed in order onto one body. ' +
-        'Shapes — box (centred on center), cylinder (from base along axis), extrude (a rect / circle / polygon sketch pulled along the plane normal: XY → +Z, XZ → +Y, YZ → +X), revolve (sketch in XZ turned about Z), step — add to the body, or cut from / intersect with it via mode. ' +
-        'Then hole, fillet, chamfer, shell, translate, rotate act on the body. Units mm and degrees. ' +
+        'Shapes — box (centred on center), cylinder (from base along axis), extrude (a rect / circle / polygon / spline sketch pulled along the plane normal: XY → +Z, XZ → +Y, YZ → +X), revolve (sketch in XZ turned about Z), step — add to the body, or cut from / intersect with it via mode. ' +
+        'Then hole, externalThread, fillet, chamfer, shell, translate, rotate act on the body. Use list_hole_presets for standards and matching hole profiles. One hole specification can have multiple positions. Read get_faces for shaft rim centers. Modeled internal/external threads cut exportable right-hand basic-profile helices (up to 128 turns per position). Units mm and degrees. ' +
         'Returns the measured volume, bounds, centre of mass and mass. Reuse a moduleId to edit the part; all its instances update. Give ports so it can be mated. ' +
         'Example: [{"op":"box","size":[60,40,8],"center":[0,0,4]},{"op":"fillet","radius":4,"edges":{"direction":"Z"}},{"op":"hole","diameter":5,"at":[20,0,8]}]',
       write: true,
@@ -189,7 +202,7 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
       return {
         module: moduleId,
         frame: part ? `world, as ${part.id} stands` : "the part's own",
-        faces: found.faces.map((f, index) => ({ index, ...f, center: point(f.center), axis: direction(f.axis) })).filter(wanted),
+        faces: found.faces.map((f, index) => ({ index, ...f, center: point(f.center), axis: direction(f.axis), ...(f.rims ? { rims: [point(f.rims[0]), point(f.rims[1])] as [Vec3, Vec3] } : {}) })).filter(wanted),
         ...(a.edges ? { edges: found.edges.map((e, index) => ({ index, ...e, start: point(e.start), end: point(e.end), ...(e.center ? { center: point(e.center) } : {}) })) } : { edge_count: found.edges.length }),
       };
     },

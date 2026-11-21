@@ -54,7 +54,7 @@ export function ShopSection({ shop, groups, machine }: { shop: Shop; groups: Mak
             </div>
             <div className="mk-list">
               {g.items.map((item) => (
-                <PartRow key={item.moduleId} item={item} group={g} fit={machine?.parts.find((p) => p.moduleId === item.moduleId)} machine={machine?.machine} open={open === item.moduleId} onToggle={() => setOpen(open === item.moduleId ? null : item.moduleId)} />
+                <PartRow key={item.moduleId} item={item} group={g} shop={machine} open={open === item.moduleId} onToggle={() => setOpen(open === item.moduleId ? null : item.moduleId)} />
               ))}
             </div>
           </div>

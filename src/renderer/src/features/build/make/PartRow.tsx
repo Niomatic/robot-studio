@@ -1,12 +1,12 @@
 import { ArrowRight, ChevronDown, CircleCheck, CircuitBoard, Loader, Shapes, TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { refRanges, type MakeGroup, type MakeItem, type PartFit } from '@core/build';
+import { useState, type ReactNode } from 'react';
+import { refRanges, type MakeGroup, type MakeItem, type PartFit, type ShopMachine } from '@core/build';
 import { MAKING_OP } from '@core/making';
 import { durationText } from '@core/slicing';
-import type { Machine } from '@core/workshop';
+import { fitOf, type Machine } from '@core/workshop';
 import { useLookup } from '@/state/store';
 import { PartThumb } from '@/ui/PartThumb';
-import { SimulateButton, useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
+import { useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
 import { ExportMenu } from './ExportMenu';
 import { OP_ICON } from './ops';
 import { PartSpec } from './PartSpec';
@@ -18,38 +18,34 @@ const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >
  * its mass, where it stands, and one Export for its files. A click opens what a workshop needs to know of it — the
  * route step by step, its specification, and making it on the machine.
  */
-export function PartRow({ item, group, fit, machine, open, onToggle }: { item: MakeItem; group: MakeGroup; fit?: PartFit; machine?: Machine; open: boolean; onToggle(): void }) {
+export function PartRow({ item, group, shop, open, onToggle }: { item: MakeItem; group: MakeGroup; shop?: ShopMachine; open: boolean; onToggle(): void }) {
   const def = useLookup()(item.moduleId);
-  // A printed part is sliced for the printer its shop is made on.
-  const printer = machine?.kind === 'printer' && group.shop === '3d-print' ? machine : undefined;
+  const [printerId, setPrinterId] = useState('');
+  const printers = group.shop === '3d-print' ? (shop?.choices ?? []) : undefined;
+  const target = printers?.length === 1 ? printers[0] : printers?.find((printer) => printer.id === printerId);
+  const machine = target ?? shop?.machine;
+  const fit = target && target !== shop?.machine && item.size_mm
+    ? { moduleId: item.moduleId, name: item.name, fit: fitOf(item.size_mm, target, item.print?.down) }
+    : shop?.parts.find((part) => part.moduleId === item.moduleId);
+  const printer = printers && machine?.kind === 'printer' ? machine : undefined;
   const sliced = useSliceOf(item, printer);
   const slicing = useSlicing().ids.has(item.moduleId);
   return (
     <div className={`mk-row ${open ? 'open' : ''}`}>
-      <div
-        className="mk-row-main"
-        role="button"
-        tabIndex={0}
-        aria-expanded={open}
-        title={open ? 'Fold it away' : 'Everything a workshop needs to know of it'}
-        onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          onToggle();
-        }}
-      >
-        <PartThumb def={def} size={46} fallback={<Shapes size={16} />} />
-        <span className="mk-name">
-          <span className="mk-name-top">
-            <b>{item.name}</b>
-            <span className="mk-qty">× {item.quantity}</span>
+      <div className="mk-row-main" onClick={onToggle}>
+        <button className="mk-identity" type="button" aria-expanded={open} title={open ? 'Collapse part details' : 'Expand part details'}>
+          <PartThumb def={def} size={32} fallback={<Shapes size={16} />} />
+          <span className="mk-name">
+            <span className="mk-name-top">
+              <b>{item.name}</b>
+              <span className="mk-qty">× {item.quantity}</span>
+            </span>
+            <span className="mk-sub">
+              <span className="mono">{refRanges(item.refs, 22)}</span>
+              {item.size_mm && <span>{item.size_mm.map((n) => Math.round(n * 10) / 10).join(' × ')} mm</span>}
+            </span>
           </span>
-          <span className="mk-sub">
-            <span className="mono">{refRanges(item.refs, 22)}</span>
-            {item.size_mm && <span>{item.size_mm.map((n) => Math.round(n * 10) / 10).join(' × ')} mm</span>}
-          </span>
-        </span>
+        </button>
         <span className="mk-route">
           {group.shop === 'pcb' ? (
             <span className="mk-op shape" title="Made by a board house from its board's fabrication files">
@@ -75,21 +71,26 @@ export function PartRow({ item, group, fit, machine, open, onToggle }: { item: M
             </span>
           )}
         </span>
-        <span className="mk-mass">
-          {item.mass_g !== undefined ? grams(item.mass_g) : '—'}
-          <i>each</i>
+        <span className="mk-row-meta">
+          <span className="mk-mass">
+            {item.mass_g !== undefined ? grams(item.mass_g) : '—'}
+            <i>each</i>
+          </span>
+          <span className="mk-status">
+            <Status item={item} fit={fit} printer={printer} sliced={sliced} slicing={slicing} />
+          </span>
+          <span className="mk-actions" onClick={(e) => e.stopPropagation()}>
+            <ExportMenu item={item} slice={sliced.result && !sliced.stale ? sliced.result : undefined} />
+          </span>
+          <ChevronDown size={15} className="mk-chev" aria-hidden="true" />
         </span>
-        <span className="mk-status">
-          <Status item={item} fit={fit} printer={printer} sliced={sliced} slicing={slicing} />
-        </span>
-        <span className="mk-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-          {/* A sliced part is simulated from its row (brief 211); the place is kept on the others, so the rows line up. */}
-          {sliced.result ? <SimulateButton moduleId={item.moduleId} machine={sliced.result.machine} compact /> : <span className="mk-sim" />}
-          <ExportMenu item={item} slice={sliced.result && !sliced.stale ? sliced.result : undefined} />
-        </span>
-        <ChevronDown size={15} className="mk-chev" />
       </div>
-      {open && <PartSpec item={item} group={group} def={def} fit={fit} machine={machine} printer={printer} />}
+      {open && (
+        <PartSpec
+          item={item} group={group} def={def} fit={fit} machine={machine}
+          print={printers && { printers, target, choose: setPrinterId }}
+        />
+      )}
     </div>
   );
 }

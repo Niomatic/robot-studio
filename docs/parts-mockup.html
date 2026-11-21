@@ -10,6 +10,49 @@
 @media(max-width:1250px){.top{flex-wrap:wrap;gap:10px;padding:10px 18px}.places{order:3;width:100%;justify-content:center}.project{margin-right:auto}.layout{grid-template-columns:minmax(0,1fr) 310px}.library{padding:24px 22px}.head{align-items:flex-start}.head .tools{flex-direction:column}.processes{gap:7px}.process{padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.selection{padding:18px}.selection .selected-image svg{width:230px}.process small{font-size:9px}}
 @media(max-width:950px){.layout{grid-template-columns:minmax(0,1fr) 280px}.library{padding:22px 18px}.processes{grid-template-columns:repeat(2,minmax(0,1fr))}.process{display:grid;grid-template-columns:65px 1fr;column-gap:8px;align-items:center;min-height:77px}.process svg{grid-row:1/3;height:58px;margin:0}.process strong{align-self:end}.process small{align-self:start}.process .count{top:5px;right:7px}.cards{gap:9px}.card-body{padding:10px}.card-body h3{font-size:11px}.part-image{height:94px}.selection{padding:17px 15px}.selection h2{font-size:17px}.search input{width:90px}.list-head{flex-wrap:wrap}.list-head .search{margin-left:0;width:100%}.search input{width:100%}.head{flex-wrap:wrap}.tools{margin-left:0!important;flex-direction:row!important}.editor.visible{grid-template-columns:300px minmax(0,1fr)}.preview-bar{gap:12px}.places{justify-content:flex-start;gap:0}.place{padding:6px 9px;font-size:11px}}
 @media(max-width:700px){.layout{display:block}.selection{border-left:0;border-top:1px solid var(--line)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.editor.visible{grid-template-columns:1fr}.editor-view{min-height:450px}.selection .selected-image{height:240px}.brand{font-size:12px}.project{font-size:11px}.place{padding:5px}.concept{display:none}}
+.processes{grid-template-columns:repeat(5,minmax(0,1fr))}.process[data-process=assembly] svg{color:var(--green)}.assembly-members{list-style:none;padding:0;margin:0;display:grid;gap:8px}.assembly-members li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.robot-concept{margin:30px;display:grid;gap:12px}.robot-concept svg{width:100%;height:min(60vh,420px);background:var(--well);border:1px solid var(--line);border-radius:8px;color:var(--sub)}.robot-concept svg .found{color:var(--green)}.robot-concept.placing svg{cursor:crosshair}.robot-concept.placing svg .found{opacity:.36}.editing .top,.editing #library,.editing #robot-concept{display:none}.editing #editor{display:grid;min-height:100vh}
+.assembly-tree{--indent:24px;--rail:color-mix(in srgb,var(--blue) 23%,var(--strong));--row:44px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.assembly-root{display:flex;align-items:center;gap:10px;min-height:var(--row);font-size:13px;font-weight:650}
+.assembly-root-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--blue-soft);color:var(--blue);z-index:1}
+.assembly-root-icon svg{width:17px;height:17px;flex:none}
+.assembly-tree ul{position:relative;list-style:none;padding:0;margin:0;margin-inline-start:var(--indent)}
+.assembly-tree li{position:relative}
+.assembly-tree ul::before,.assembly-tree li::before,.assembly-tree li::after{content:'';position:absolute;pointer-events:none;inset-inline-start:calc(11px - var(--indent));border-color:var(--rail);border-style:solid;border-width:0}
+.assembly-tree ul::before{top:calc(var(--row) / -2);height:calc(var(--row) / 2);border-inline-start-width:1px}
+.assembly-tree li::before{inset-block:0;border-inline-start-width:1px}
+.assembly-tree li:last-child::before{height:calc(var(--row) / 2)}
+.assembly-tree li::after{top:calc(var(--row) / 2);width:var(--indent);border-top-width:1px}
+.assembly-node{display:flex;align-items:center;gap:5px;min-height:var(--row);position:relative;z-index:1}
+.assembly-tree .assembly-toggle,.assembly-node-point{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;padding:0;border:1px solid transparent;background:var(--panel);border-radius:50%}
+.assembly-tree .assembly-toggle{color:var(--sub);border-color:var(--rail)}
+.assembly-tree .assembly-toggle:hover{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+.assembly-toggle svg{width:11px;aspect-ratio:1}
+.assembly-toggle[aria-expanded=true] svg{transform:rotate(90deg)}
+.assembly-node-point{background:transparent}
+.assembly-node-point::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--rail)}
+.assembly-node:has([aria-pressed=true]) .assembly-node-point::after{background:var(--blue)}
+.assembly-tree .assembly-row{display:flex;align-items:center;flex:1;min-width:0;min-height:32px;gap:8px;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:var(--panel);text-align:start}
+.assembly-tree .assembly-row:hover{background:var(--well)}
+.assembly-tree .assembly-row[aria-pressed=true]{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 42%,var(--line))}
+.assembly-row strong{flex:0 1 auto;min-width:0;max-width:min(42%,12rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:550}
+.assembly-row[data-context=true]:not([aria-pressed=true]) strong{color:var(--sub)}
+.assembly-avatars{display:flex;flex:1;min-width:0;gap:4px;align-items:center}
+.assembly-avatar{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:5px;background:var(--well);color:var(--sub)}
+.assembly-avatar.main{width:32px;height:32px;color:var(--text)}
+.assembly-avatar:hover{border-color:var(--blue);color:var(--text)}
+.assembly-avatar svg{display:block;width:24px;height:24px}
+.assembly-avatar.main svg{width:28px;height:28px}
+.assembly-avatar[data-art=board]{color:var(--green)}
+.assembly-avatar[data-art=servo]{color:var(--orange)}
+.assembly-avatar[data-art=cover]{color:var(--violet)}
+.assembly-avatar.more{font:10px var(--mono)}
+.assembly-row .branch-count{color:var(--sub);font-size:10px;white-space:nowrap}
+.assembly-row .mono{min-width:3ch;text-align:end;color:var(--sub)}
+.assembly-members button{padding:0;border:0;background:none;text-align:start}
+.assembly-members button:hover{color:var(--blue)}
+@media(max-width:980px){.processes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.assembly-tree{--indent:18px;padding:8px}.assembly-row .branch-count{display:none}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -18,35 +61,53 @@
 <symbol id="cnc" viewBox="0 0 160 100"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M30 86V18h88v68M23 86h104l9 7H15zM37 26h73M74 26v22h18V26M78 48v11h10V48m-5 11v10"/><path d="m42 74 37-13 34 13-37 15z" fill="currentColor" fill-opacity=".08"/><path d="m42 74 34 15v7m0-7 37-15m-59-3 19 8 27-10M111 33h10m-10 8h10"/><path d="m78 68 5-3 6 3-6 3z"/></g></symbol>
 <symbol id="laser" viewBox="0 0 160 100"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m23 72 69-25 47 23-68 26z" fill="currentColor" fill-opacity=".07"/><path d="M37 66V21h83v38M36 29h84M68 22v17l10 9 10-9V22M78 48v20"/><path d="m47 72 18-7 19 9 22-9M68 69l9 5 9-3M71 62l7 6 7-6M69 68h18M78 59v18"/><path d="M23 72v7l48 22 68-26v-5M71 96v5"/></g></symbol>
 <symbol id="sheet" viewBox="0 0 160 100"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m31 64 47-17 43 21-46 18z" fill="currentColor" fill-opacity=".12"/><path d="m31 64 47-17V17L32 34z" fill="currentColor" fill-opacity=".06"/><path d="m31 64 44 22v7l46-18v-7M32 34l46-17 5 3v29M42 40l23-9M42 49l23-9M75 86v7M91 65l12 6"/><path d="M104 27q20 0 20 24m-6-7 6 7 6-7" stroke-dasharray="3 4"/></g></symbol>
+<symbol id="assembly-icon" viewBox="0 0 160 100"><g fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m80 9 22 12v23L80 57 58 44V21zM58 21l22 13 22-13M80 34v23M54 50l22 12v23L54 98 32 85V62zM32 62l22 13 22-13M54 75v23M106 50l22 12v23l-22 13-22-13V62zM84 62l22 13 22-13M106 75v23"/></g></symbol>
 <symbol id="plate" viewBox="0 0 320 210"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m40 111 86-61 151 54-85 67z" fill="currentColor" fill-opacity=".11"/><path d="M40 111v12l152 61 85-68v-12M192 171v13" fill="currentColor" fill-opacity=".09"/><path d="m92 106 49-33 83 31-46 35zM106 104l35-24 69 25-33 26z" opacity=".65"/><g fill="var(--well)"><ellipse cx="70" cy="112" rx="7" ry="4"/><ellipse cx="125" cy="72" rx="7" ry="4"/><ellipse cx="246" cy="108" rx="7" ry="4"/><ellipse cx="191" cy="151" rx="7" ry="4"/></g><path d="m47 147 133 54m-136-59-5 11m145 42-5 12M61 143l-16 7m121 43 15 7" opacity=".35"/><path d="m98 33 165 60M96 38l6-13m162 75 6-13" opacity=".25"/></g></symbol>
 <symbol id="bracket" viewBox="0 0 160 100"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m33 64 36-17 52 23-34 20z" fill="currentColor" fill-opacity=".12"/><path d="M33 64V27l35-16v36M33 27l7 3 35-16-7-3m7 3v38l46 18v8L87 98 33 72v-8m54 26v8"/><ellipse cx="53" cy="39" rx="6" ry="8" transform="rotate(20 53 39)"/><ellipse cx="87" cy="72" rx="7" ry="4"/></g></symbol>
 <symbol id="limb" viewBox="0 0 160 100"><g fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="1.5"><path d="m31 63 19-22 78-14 10 14-16 24-77 13z"/><path d="m31 63 14 15v7l77-13 16-23v-8M45 78v7" fill-opacity=".05"/><ellipse cx="51" cy="62" rx="11" ry="7" fill="var(--well)"/><ellipse cx="119" cy="43" rx="8" ry="5" fill="var(--well)"/><path d="m70 58 30-6" fill="none"/></g></symbol>
 <symbol id="cover" viewBox="0 0 160 100"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m28 62 22-27 55-10 35 24-16 29-63 12z" fill="currentColor" fill-opacity=".1"/><path d="m28 62 33 28 63-12 16-29m-112 13v8l33 28 63-12 16-29v-8M61 90v8"/><path d="m60 46 35-7m-31 14 35-7m-31 14 35-7m-31 14 35-7" opacity=".6"/></g></symbol>
+<symbol id="board" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" fill="none"><path d="m4 23 19-13 15 9-19 14z" fill="currentColor" fill-opacity=".22"/><path d="m4 23v3l15 10 19-14v-3m-19 14v3M12 22l9-6 9 5-9 6z"/><path d="m18 15 16 9m-18 1 8 5m1-17 4-3 5 3-4 3" opacity=".55"/></g></symbol>
+<symbol id="servo" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" fill="none"><path d="m9 15 13-8 11 7-12 9z" fill="currentColor" fill-opacity=".28"/><path d="m9 15v12l12 8 12-9V14M21 23v12M7 25l-3 2 12 8 4-2m12-9 5 3-6 4" fill="currentColor" fill-opacity=".12"/><ellipse cx="22" cy="14" rx="4" ry="2.4"/></g></symbol>
+<symbol id="battery" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" fill="none"><path d="M6 19 21 9l13 9-15 11z" fill="currentColor" fill-opacity=".2"/><path d="M6 19v7l13 9 15-11v-6M19 29v6m11-21 4-3 5 2-4 4m-16 2 4-3m-2 1 3 2"/></g></symbol>
+<symbol id="screw" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" fill="none"><path d="m13 21 11-10 6 4-12 11m-7-3 11-11m-6 13 11-11m-7 15 11-12"/><path d="m7 25 5-5 8 5-5 6zm0 0v5l8 5 5-5v-5m-5 6v4m-4-10 2-2 4 2-2 2z" fill="currentColor" fill-opacity=".22"/></g></symbol>
+<symbol id="nut" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" fill="none"><path d="m8 21 6-7 13-3 8 6-5 8-13 3z" fill="currentColor" fill-opacity=".22"/><path d="m8 21v6l9 7 13-3 5-8v-6m-18 11v6m13-9v6"/><ellipse cx="22" cy="20" rx="5" ry="3"/></g></symbol>
 </defs></svg>
 <header class="top"><div class="brand"><span>⬡</span>Robot Studio</div><div class="project">Hexapod H1</div><nav class="places" aria-label="Places"><button class="place">◇ Robot</button><button class="place">▷ Motion</button><button class="place">⌁ Schematic</button><button class="place">▤ PCB</button><button class="place">⌘ Code</button><button class="place active">⬡ Parts</button><button class="place">▱ Project</button><button class="place">↗ Build</button></nav><span class="concept">Design concept</span><button class="theme" id="theme" title="Toggle theme">◐</button></header>
 <main id="library" class="layout">
 <section class="library">
 <header class="head"><div><h1>Parts</h1><p>Designs made for this robot</p></div><div class="tools"><button id="import">↥ Import STEP</button><button class="primary" id="new">＋ New design</button></div></header>
-<div class="eyebrow">How they are made</div>
-<div class="processes" aria-label="Filter by manufacturing process">
+<div class="eyebrow">Browse by category</div>
+<div class="processes" aria-label="Categories">
 <button class="process" data-process="print"><span class="count">10</span><svg><use href="#print"/></svg><strong>3D printing</strong><small>Built layer by layer</small></button>
 <button class="process" data-process="cnc"><span class="count">0</span><svg><use href="#cnc"/></svg><strong>CNC machining</strong><small>Cut from solid stock</small></button>
 <button class="process" data-process="laser"><span class="count">0</span><svg><use href="#laser"/></svg><strong>Laser cutting</strong><small>Profiles from flat sheet</small></button>
 <button class="process" data-process="sheet"><span class="count">0</span><svg><use href="#sheet"/></svg><strong>Sheet metal</strong><small>Cut, folded and formed</small></button>
+<button class="process" data-process="assembly"><span class="count">27</span><svg><use href="#assembly-icon"/></svg><strong>Assembly</strong><small>Parts and sub-assemblies</small></button>
 </div>
-<div class="list-head"><h2>Custom designs <span class="counter" id="count">11</span></h2><button class="reset" id="reset" hidden>Show all</button><label class="search">⌕<input id="search" type="search" placeholder="Find a part…" aria-label="Search parts"></label></div>
+<div class="list-head"><h2><span id="list-name">Custom designs</span> <span class="counter" id="count">11</span></h2><button class="reset" id="reset" hidden>Show all</button><label class="search">⌕<input id="search" type="search" placeholder="Find a part…" aria-label="Search parts"></label></div>
 <div class="cards" id="cards"></div>
+<div id="assembly-list" hidden></div>
 </section>
-<aside class="selection" aria-label="Selected part">
+<aside class="selection" id="part-selection" aria-label="Selected part">
 <div><div class="meta"><span class="eyebrow">Selected design</span><span class="spacer"></span><span class="badge">Made here</span></div><h2 id="part-name">Top plate</h2><p class="mono muted" id="part-id" style="margin-top:5px">hexapod.plate-top</p></div>
 <div class="selected-image"><span class="view-tag">3D PREVIEW</span><svg><use id="selected-use" href="#plate"/></svg></div>
 <p class="sub small" id="part-description">The upper structural plate of the robot. A single design, used wherever the assembly needs it.</p>
 <div class="made"><svg><use href="#print"/></svg><div><span class="eyebrow">How it is made</span><strong id="made-title">3D printing</strong><p id="made-description">Layered plastic · PETG</p></div></div>
 <div class="facts"><div><span>Material</span><strong id="material">PETG</strong></div><div><span>In the robot</span><strong id="quantity">1 instance</strong></div><div><span>Geometry</span><strong>Solid features</strong></div><div><span>Manufacturing files</span><strong>STL · STEP · Drawing</strong></div></div>
 <button class="detail-toggle" id="details" aria-expanded="false">All manufacturing details <span>⌄</span></button><div class="detail-extra" id="extra" hidden>Detailed production notes, drawing tolerances and the exact measurements belong here, read from the same part definition used by CAD and the robot.</div>
-<div class="actions"><button class="primary" id="place">＋ Place in robot</button><button id="edit">✎ Edit dimensions</button></div>
+<div class="actions"><button class="primary" id="edit">✎ Edit design ↗</button><button id="place">＋ Place in robot</button><button id="show">Show in robot ↗</button></div>
 <div class="selection-foot">Custom designs are saved with this project.<br>Purchased parts are added from Robot → Add.</div>
 </aside>
+<aside class="selection" id="assembly-selection" aria-label="Selected assembly" hidden>
+<div><span class="eyebrow">Selected assembly</span><h2 id="assembly-name"></h2><p class="mono muted" id="assembly-id"></p></div>
+<div class="selected-image"><svg><use href="#assembly-icon"/></svg></div>
+<div><h3>Contents</h3><ul id="assembly-members" class="assembly-members"></ul></div>
+<div class="actions"><button class="primary" id="assembly-edit">Open assembly editor ↗</button><button id="assembly-show">Show in robot ↗</button></div>
+</aside>
+</main>
+<main id="robot-concept" class="robot-concept" hidden>
+<div class="row"><h1>Robot</h1><span class="sub" id="robot-status"></span><span class="spacer"></span><button id="robot-back">← Parts</button></div>
+<svg id="robot-preview" viewBox="0 0 620 340" aria-label="Robot placement preview"><use href="#plate" width="300" height="190" x="152" y="65"/><use href="#limb" width="160" height="100" x="73" y="38"/><use href="#limb" width="160" height="100" x="45" y="120"/><use href="#limb" width="160" height="100" x="44" y="204"/><use href="#limb" width="160" height="100" x="403" y="38"/><use href="#limb" width="160" height="100" x="413" y="120"/><use href="#limb" width="160" height="100" x="379" y="204"/><use class="found" id="place-preview" width="160" height="100" hidden/></svg>
 </main>
 <main id="editor" class="editor">
 <section class="editor-form"><button class="back" id="back">← Back to Parts</button><p class="eyebrow">New custom design</p><h1 style="margin-top:6px">Start with a shape</h1><p class="sub small" style="margin-top:7px">Set its dimensions. See the solid as you work.</p><div class="templates"><button class="template active">▱ Plate with holes</button><button class="template">∟ L-bracket</button><button class="template">⊙ Motor mount</button><button class="template">◉ Disc / flange</button><button class="template">▰ Shaft</button><button class="template">◎ Spacer</button><button class="template">⚙ Spur gear</button><button class="template">◉ Wheel</button></div><label class="field">Part name<input value="Plate with holes" id="design-name"></label><label class="field">Material<select><option>Aluminium 6061</option><option>PETG</option><option>PLA</option><option>Steel</option><option>Acrylic</option></select></label><label class="field">Manufacturing process<select><option>CNC machining</option><option>3D printing</option><option>Laser cutting</option><option>Sheet metal</option><option>Other</option></select></label><div class="dimensions"><div class="eyebrow" style="grid-column:1/-1">Dimensions · mm</div><label class="field">Width (X)<input type="number" value="120"></label><label class="field">Depth (Y)<input type="number" value="80"></label><label class="field">Thickness<input type="number" value="3"></label><label class="field">Corner radius<input type="number" value="4"></label></div><button class="primary" style="width:100%" id="create">＋ Create and place in robot</button></section>
@@ -67,9 +128,224 @@ const parts=[
  {name:'Cover line',id:'hexapod.cover-line',material:'PETG',quantity:1,shape:'cover',process:'print'},
 ];
 let selected=0,filter='';const $=id=>document.getElementById(id);
-function render(){const query=$('search').value.toLowerCase();const shown=parts.map((p,i)=>({...p,i})).filter(p=>(!filter||p.process===filter)&&`${p.name} ${p.material}`.toLowerCase().includes(query));$('count').textContent=shown.length;$('reset').hidden=!filter&&!query;$('cards').innerHTML=shown.length?shown.map(p=>`<button class="part-card ${p.i===selected?'selected':''}" data-index="${p.i}" aria-pressed="${p.i===selected}"><div class="part-image"><svg><use href="#${p.shape}"/></svg></div><div class="card-body"><h3>${p.name}</h3><p>${p.material} <span class="muted">· Solid features</span></p><div class="card-foot"><span class="method"><i></i>${p.process==='pcb'?'PCB fabrication':'3D print'}</span><span class="qty">×${p.quantity}</span></div></div></button>`).join(''):'<div class="empty">No designs match this view.<br><button class="reset" id="empty-reset">Show all designs</button></div>';document.querySelectorAll('[data-index]').forEach(el=>el.onclick=()=>{selected=Number(el.dataset.index);updateSelection();render()});$('empty-reset')?.addEventListener('click',reset)}
+function render() {
+  const query = $('search').value.toLowerCase();
+  const shown = parts.map((part, index) => ({ ...part, index })).filter((part) =>
+    (!filter || part.process === filter) && `${part.name} ${part.material}`.toLowerCase().includes(query));
+  $('count').textContent = shown.length;
+  $('reset').hidden = !filter && !query;
+  $('cards').innerHTML = shown.length ? shown.map((p) => `<button class="part-card" data-index="${p.index}"><div class="part-image"><svg><use href="#${p.shape}"/></svg></div><div class="card-body"><h3>${p.name}</h3><p>${p.material}</p><div class="card-foot"><span class="method"><i></i>${p.process === 'pcb' ? 'PCB fabrication' : '3D print'}</span><span class="qty">×${p.quantity}</span></div></div></button>`).join('') : '<div class="empty">No designs match this view.<br><button class="reset" id="empty-reset">Show all designs</button></div>';
+  function markSelected() {
+    $('cards').querySelectorAll('[data-index]').forEach((card) => {
+      const active = Number(card.dataset.index) === selected;
+      card.classList.toggle('selected', active);
+      card.setAttribute('aria-pressed', String(active));
+    });
+  }
+  if (shown.length && !shown.some((part) => part.index === selected)) selected = shown[0].index;
+  markSelected();
+  updateSelection();
+  $('cards').onclick = (event) => {
+    const card = event.target.closest('[data-index]');
+    if (!card) return;
+    selected = Number(card.dataset.index);
+    markSelected();
+    updateSelection();
+  };
+  $('empty-reset')?.addEventListener('click', reset);
+}
 function updateSelection(){const p=parts[selected];$('part-name').textContent=p.name;$('part-id').textContent=p.id;$('selected-use').setAttribute('href',`#${p.shape}`);$('material').textContent=p.material;$('quantity').textContent=`${p.quantity} ${p.quantity===1?'instance':'instances'}`;$('made-title').textContent=p.process==='pcb'?'PCB fabrication':'3D printing';$('made-description').textContent=(p.process==='pcb'?'Fabricated board':'Layered plastic')+' · '+p.material;$('part-description').textContent=p.name==='Top plate'?'The upper structural plate of the robot. A single design, used wherever the assembly needs it.':`A custom ${p.name.toLowerCase()} from the Hexapod H1 design.`}
 function reset(){filter='';$('search').value='';document.querySelectorAll('.process').forEach(el=>el.classList.remove('on'));render()}
-document.querySelectorAll('.process').forEach(el=>el.onclick=()=>{filter=filter===el.dataset.process?'':el.dataset.process;document.querySelectorAll('.process').forEach(p=>p.classList.toggle('on',p.dataset.process===filter));render()});$('search').oninput=render;$('reset').onclick=reset;$('theme').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';$('details').onclick=()=>{$('extra').hidden=!$('extra').hidden;$('details').setAttribute('aria-expanded',String(!$('extra').hidden))};function showEditor(){$('library').classList.add('hide');$('editor').classList.add('visible')}$('new').onclick=showEditor;$('edit').onclick=showEditor;$('back').onclick=()=>{$('library').classList.remove('hide');$('editor').classList.remove('visible')};$('design-name').oninput=e=>$('preview-name').textContent=e.target.value||'Plate with holes';document.querySelectorAll('.template').forEach(el=>el.onclick=()=>{document.querySelectorAll('.template').forEach(b=>b.classList.toggle('active',b===el))});for(const id of ['import','place','create'])$(id).onclick=()=>alert('Design concept: this action uses the existing Robot Studio command in the implemented workspace.');render();
+const assemblies = [
+  { name: 'Body', id: 'A1', shape: 'plate', members: [
+    ['Top plate', 'Part', 'plate'], ['Bottom plate', 'Part', 'plate'], ['M3 standoff', 'Fastener', 'nut', 12],
+    ['M3×8 socket head cap screw', 'Fastener', 'screw', 20], ['Camera mast', 'Part', 'bracket'],
+    ['M3×12 socket head cap screw', 'Fastener', 'screw', 2], ['M3 hex nut', 'Fastener', 'nut', 2],
+    ['M2×10 socket head cap screw', 'Fastener', 'screw', 4], ['M2 hex nut', 'Fastener', 'nut', 4],
+  ], children: [
+    { name: 'Electronics', id: 'A2', shape: 'board', members: [['Controller board', 'PCB', 'board'], ['Battery', 'Part', 'battery'], ['Camera', 'Part', 'board']] },
+    { name: 'Top cover', id: 'A27', shape: 'cover', members: [['Top cover', 'Part', 'cover'], ['Cover line', 'Part', 'cover']] },
+  ] },
+  ...['L1 (front left)', 'L2 (middle left)', 'L3 (rear left)', 'R1 (front right)', 'R2 (middle right)', 'R3 (rear right)'].map((leg, index) => ({
+    name: `Leg ${leg}`, id: `A${3 + 4 * index}`, shape: 'limb', children: ['Coxa', 'Femur', 'Tibia'].map((name, joint) => ({
+      name, id: `A${4 + 4 * index + joint}`, shape: joint === 0 ? 'bracket' : 'limb', members: [
+        [`${name} servo`, 'Motor', 'servo'], [name === 'Tibia' ? name : `${name} bracket`, 'Part', joint === 0 ? 'bracket' : 'limb'],
+        ['M3×10 socket head cap screw', 'Fastener', 'screw', 4], ['M3 hex nut', 'Fastener', 'nut', name === 'Tibia' ? 5 : 4],
+        ...(name === 'Tibia' ? [['M3×8 socket head cap screw', 'Fastener', 'screw'], ['Foot', 'Part', 'bracket']] : []),
+      ],
+    })),
+  })),
+];
+const collapsed = new Set();
+const byId = new Map(assemblies.flatMap((entry) => [entry, ...entry.children]).map((entry) => [entry.id, entry]));
+const parentIds = new Map(assemblies.flatMap((entry) => entry.children.map((child) => [child.id, entry.id])));
+const assemblyIcon = '<svg aria-hidden="true"><use href="#assembly-icon"/></svg>';
+function assemblyAvatar(shape, label, main = false) {
+  return `<span class="assembly-avatar${main ? ' main' : ''}" data-art="${shape}" title="${label}"><svg aria-hidden="true"><use href="#${shape}"/></svg></span>`;
+}
+const avatarSizes = new ResizeObserver((entries) => {
+  for (const { target, contentRect } of entries) {
+    const { children = [], members = [] } = byId.get(target.dataset.avatars);
+    const items = [
+      ...children.map(({ name, shape }) => [name, 'Sub-assembly', shape, 1]),
+      ...members,
+    ];
+    const slots = Math.min(12, Math.floor((contentRect.width + 4) / 32));
+    const visibleCount = items.length > slots ? Math.max(0, slots - 1) : items.length;
+    const remaining = items.length - visibleCount;
+    target.innerHTML = items.slice(0, visibleCount).map(([name, , shape, count = 1]) => assemblyAvatar(shape, `${name} · ${count}×`)).join('')
+      + (slots && remaining ? `<span class="assembly-avatar more" title="${remaining} more item types">+${remaining}</span>` : '');
+  }
+});
+let assembly = assemblies[0];
+let selectedAssemblyId = assembly.id;
+let selectedAssemblyQuery = '';
+function selectAssembly(id) {
+  selectedAssemblyId = id;
+  selectedAssemblyQuery = $('search').value.trim().toLowerCase();
+  assembly = byId.get(id);
+  for (let parentId = parentIds.get(id); parentId; parentId = parentIds.get(parentId)) collapsed.delete(parentId);
+}
+function filterAssemblyTree(entries, query, parentPath = '') {
+  return entries.flatMap((entry) => {
+    const path = parentPath ? `${parentPath} › ${entry.name}` : entry.name;
+    const matches = path.toLowerCase().includes(query) || entry.id.toLowerCase().includes(query);
+    const children = filterAssemblyTree(entry.children ?? [], query, path);
+    return matches || children.length ? [{ entry, matches, children }] : [];
+  });
+}
+function visibleAssemblyBranches(tree) {
+  return tree.flatMap((node) => [node, ...visibleAssemblyBranches(node.children)]);
+}
+function assemblyBranches(tree, searching) {
+  return `<ul>${tree.map(({ entry, children, matches }) => {
+    const opened = searching || !collapsed.has(entry.id);
+    const toggle = children.length && !searching ? `<button class="assembly-toggle" data-toggle="${entry.id}" aria-expanded="${opened}" aria-controls="branch-${entry.id}" aria-label="Sub-assemblies of ${entry.name}">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg>
+    </button>` : '<span class="assembly-node-point" aria-hidden="true"></span>';
+    const childCount = entry.children?.length ?? 0;
+    return `<li><div class="assembly-node">${toggle}<button class="assembly-row" data-assembly="${entry.id}" data-context="${!matches}" aria-pressed="${entry === assembly}">
+      ${assemblyAvatar(entry.shape, `${entry.name} · Assembly`, true)}<strong title="${entry.name}">${entry.name}</strong><span class="assembly-avatars" data-avatars="${entry.id}"></span>${childCount ? `<span class="branch-count">${childCount} sub-assemblies</span>` : ''}<span class="mono">${entry.id}</span>
+    </button></div>${children.length ? `<div id="branch-${entry.id}" ${opened ? '' : 'hidden'}>${assemblyBranches(children, searching)}</div>` : ''}</li>`;
+  }).join('')}</ul>`;
+}
+function updateAssemblySelection() {
+  $('assembly-list').querySelectorAll('[data-assembly]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.assembly === assembly.id));
+  });
+  $('assembly-name').textContent = assembly.name;
+  $('assembly-id').textContent = assembly.id;
+  const children = (assembly.children ?? []).map((item) => `<li><button data-child="${item.id}">${item.name}</button><small class="sub">Sub-assembly</small></li>`);
+  const members = (assembly.members ?? []).map(([name, kind]) => `<li>${name}<small class="sub">${kind}</small></li>`);
+  $('assembly-members').innerHTML = [...children, ...members].join('');
+}
+function refresh() {
+  avatarSizes.disconnect();
+  const browsingAssemblies = filter === 'assembly';
+  $('list-name').textContent = browsingAssemblies ? 'Assemblies' : 'Custom designs';
+  $('search').placeholder = browsingAssemblies ? 'Find an assembly…' : 'Find a part…';
+  $('search').setAttribute('aria-label', browsingAssemblies ? 'Search assemblies' : 'Search parts');
+  $('cards').hidden = $('part-selection').hidden = browsingAssemblies;
+  $('assembly-list').hidden = $('assembly-selection').hidden = !browsingAssemblies;
+  if (!browsingAssemblies) { render(); return; }
+  const query = $('search').value.trim().toLowerCase();
+  const tree = filterAssemblyTree(assemblies, query);
+  const visible = visibleAssemblyBranches(tree);
+  const matches = visible.filter((node) => node.matches);
+  const choices = query === selectedAssemblyQuery ? visible : matches;
+  assembly = choices.find(({ entry }) => entry.id === selectedAssemblyId)?.entry ?? matches[0]?.entry;
+  $('count').textContent = matches.length;
+  $('reset').hidden = false;
+  $('assembly-list').innerHTML = tree.length ? `<div class="assembly-tree" role="group" aria-label="Project assemblies">
+    <div class="assembly-root"><span class="assembly-root-icon">${assemblyIcon}</span>Hexapod H1</div>
+    ${assemblyBranches(tree, Boolean(query))}
+  </div>` : '<div class="empty">No matching assemblies</div>';
+  $('assembly-list').querySelectorAll('[data-avatars]').forEach((strip) => avatarSizes.observe(strip));
+  $('assembly-selection').hidden = !assembly;
+  if (assembly) updateAssemblySelection();
+}
+$('assembly-list').onclick = (event) => {
+  const toggle = event.target.closest('[data-toggle]');
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    const opened = collapsed.delete(id);
+    if (!opened) collapsed.add(id);
+    $(`branch-${id}`).hidden = !opened;
+    toggle.setAttribute('aria-expanded', String(opened));
+  }
+  const button = event.target.closest('[data-assembly]');
+  if (button) {
+    selectAssembly(button.dataset.assembly);
+    updateAssemblySelection();
+  }
+};
+$('assembly-list').ondblclick = (event) => {
+  if (event.target.closest('[data-assembly]')) openEditor(assembly.name);
+};
+$('assembly-members').onclick = (event) => {
+  const button = event.target.closest('[data-child]');
+  if (!button) return;
+  $('search').value = '';
+  selectAssembly(button.dataset.child);
+  refresh();
+  $('assembly-list').querySelector(`[data-assembly="${assembly.id}"]`).focus();
+};
+function openEditor(name) {
+  const url = new URL(location.href);
+  url.searchParams.set('edit', name);
+  window.open(url.href, 'parts-editor-concept', 'popup,width=1020,height=740');
+}
+function robotView(placing) {
+  $('library').hidden = true;
+  $('robot-concept').hidden = false;
+  $('robot-concept').classList.toggle('placing', placing);
+  $('robot-status').textContent = placing ? 'Move the part · Click to place · Esc to cancel' : 'Matching instances highlighted';
+  $('place-preview').toggleAttribute('hidden', !placing);
+  $('place-preview').setAttribute('href', `#${parts[selected].shape}`);
+  $('robot-preview').querySelectorAll('use[href="#limb"]').forEach((item) => {
+    if (item.id !== 'place-preview') item.classList.toggle('found', !placing);
+  });
+}
+document.querySelectorAll('.process').forEach((el) => el.onclick = () => {
+  filter = filter === el.dataset.process ? '' : el.dataset.process;
+  document.querySelectorAll('.process').forEach((p) => p.classList.toggle('on', p.dataset.process === filter));
+  refresh();
+});
+$('search').oninput = refresh;
+$('reset').onclick = () => { reset(); refresh(); };
+$('theme').onclick = () => document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+$('details').onclick = () => { $('extra').hidden = !$('extra').hidden; $('details').setAttribute('aria-expanded', String(!$('extra').hidden)); };
+$('new').onclick = () => openEditor('New part');
+$('edit').onclick = () => openEditor(parts[selected].name);
+$('cards').ondblclick = (event) => { if (event.target.closest('.part-card')) openEditor(parts[selected].name); };
+$('assembly-edit').onclick = () => openEditor(assembly.name);
+$('place').onclick = () => robotView(true);
+$('show').onclick = $('assembly-show').onclick = () => robotView(false);
+$('robot-back').onclick = () => { $('robot-concept').hidden = true; $('library').hidden = false; };
+$('robot-preview').onpointermove = (event) => {
+  if (!$('robot-concept').classList.contains('placing')) return;
+  const svg = $('robot-preview');
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  $('place-preview').setAttribute('x', point.x - 80);
+  $('place-preview').setAttribute('y', point.y - 50);
+};
+$('robot-preview').onclick = () => {
+  if (!$('robot-concept').classList.contains('placing')) return;
+  $('robot-concept').classList.remove('placing');
+  $('robot-status').textContent = 'Part placed';
+};
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('robot-concept').classList.contains('placing')) $('robot-back').click();
+});
+$('back').onclick = () => window.close();
+$('design-name').oninput = (event) => $('preview-name').textContent = event.target.value || 'Plate with holes';
+document.querySelectorAll('.template').forEach((el) => el.onclick = () => document.querySelectorAll('.template').forEach((button) => button.classList.toggle('active', button === el)));
+for (const id of ['import', 'create']) $(id).onclick = () => alert('Design concept: this action uses the existing Robot Studio command in the implemented workspace.');
+const editName = new URLSearchParams(location.search).get('edit');
+if (editName) {
+  document.body.classList.add('editing');
+  $('design-name').value = $('preview-name').textContent = editName;
+}
+refresh();
 </script>
 </body></html>

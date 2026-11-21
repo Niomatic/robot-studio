@@ -35,14 +35,18 @@
 .schematic-workspace .schematic-tree-entry > .schematic-tree-head { flex: 1; min-width: 0; }
 .schematic-workspace .schematic-tree-add { flex: none; padding: 11px 5px 4px; border-top: 1px solid var(--line); margin-top: 7px; }
 .schematic-workspace .schematic-tree-add .btn { width: 100%; justify-content: center; }
-.schematic-workspace .schematic-sheet-tabs { display: flex; position: absolute; bottom: 0; left: 0; right: 0; height: 35px; gap: 1px; overflow: auto; padding-left: 250px; background: var(--bg-1); border-top: 1px solid var(--line-strong); z-index: 4; scrollbar-width: none; }
+.schematic-workspace .schematic-sheet-tabs {
+  display:flex; flex:none; gap:1px; height:var(--schematic-tabs-height); padding-inline:12px;
+  overflow:auto hidden; background:var(--bg-1); border-top:1px solid var(--line);
+}
+.schematic-sheet-tabs::-webkit-scrollbar { height:6px; }
 .schematic-workspace .schematic-sheet-tab { display: flex; flex: none; align-items: stretch; color: var(--text-3); border-right: 1px solid var(--line); }
 .schematic-workspace .schematic-sheet-tab.active { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 2px var(--accent); }
 .schematic-workspace .schematic-sheet-tab > button { display: flex; align-items: center; gap: 7px; padding: 0 12px; background: none; color: inherit; border: 0; cursor: pointer; white-space: nowrap; font-size: 11px; }
 .schematic-workspace .schematic-sheet-tab > button:first-child { max-width: 210px; }
 .schematic-workspace .schematic-sheet-tab > button:first-child span { overflow: hidden; text-overflow: ellipsis; }
 .schematic-workspace .schematic-sheet-tab > .tab-close { padding: 0 5px; }
-.schematic-workspace .schematic-sheet-tabs > .tab-add { padding: 0 10px; border: 0; background: none; color: var(--text-3); cursor: pointer; }
+.schematic-workspace .schematic-sheet-tabs > .tab-add { flex:none; padding:0 10px; border:0; background:none; color:var(--text-3); cursor:pointer; }
 .schematic-workspace .schematic-context-readonly { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-3); white-space: nowrap; }
 .schematic-workspace .schematic-catalog-note { padding: 8px 12px; color: var(--text-3); font-size: 10px; line-height: 1.6; }
 
@@ -106,7 +110,6 @@
 .schematic-dialog .schematic-manage-section .btn { margin-top: 12px; }
 @media (max-width: 900px) {
   .schematic-workspace .schematic-nav { width: 205px; }
-  .schematic-workspace .schematic-sheet-tabs { padding-left: 225px; }
   .schematic-workspace .schematic-context-readonly { display: none; }
   .schematic-dialog .schematic-add-layout { grid-template-columns: 205px minmax(0, 1fr); }
   .schematic-dialog-backdrop { padding: 16px; }

@@ -34,6 +34,7 @@ import { AnnotateScene3D } from '@/features/annotate/AnnotateScene3D';
 import { useAnnotate } from '@/features/annotate/annotateStore';
 import { partCallout } from '@/features/robot/partCalloutModel';
 import { PartObject } from '@/features/robot/PartObject';
+import { PartPlacement } from '@/features/robot/PartPlacement';
 import { PoseLayer, PoseLayerProvider } from '@/features/robot/pose/PoseLayer';
 import { PosePreview } from '@/features/robot/pose/PosePreview';
 import { FOV } from '@/features/robot/projection';
@@ -45,6 +46,7 @@ import { GrabBand } from '@/features/controls/grab/GrabBand';
 import { PhysicsGrab, type GrabHandle } from '@/features/controls/grab/PhysicsGrab';
 import type { BodyDrag } from '@/features/robot/useBodyDrag';
 import { ViewOffset } from '@/features/robot/ViewOffset';
+import { usePartsReveal } from '@/features/robot/usePartsReveal';
 
 /** What the outline floating over the view covers on the left, in pixels: its width plus the gap to the window's edge. */
 const OUTLINE = 272 + 12;
@@ -133,9 +135,36 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
   }, [project.assemblies, scopeAssembly, scopePart, openedAssembly]);
   const inFocus = useMemo(() => partIdsInside(project, focus), [project.parts, project.assemblies, focus]);
 
+  // Reframe a changed focus before a reveal asks to fit its own bounds in that focus.
+  const lastFocus = useRef(focus);
+  useEffect(() => {
+    if (lastFocus.current === focus) return;
+    lastFocus.current = focus;
+    fit();
+  }, [focus]);
+
+  const partsAction = useApp((s) => s.robotFromParts);
+  const partsNavigation = !bare && !scope && workspace === 'assembly';
+  const revealed = usePartsReveal(partsNavigation, partById, inFocus, lookup, fit);
+  const placement = partsNavigation && partsAction?.kind === 'place' ? partsAction : null;
+  const [readyPlacement, setReadyPlacement] = useState<typeof placement>(null);
+  const placementDef = placement ? lookup(placement.moduleId) : null;
+  useEffect(() => {
+    if (!placement) return;
+    const state = useApp.getState();
+    if (!placementDef) {
+      useApp.setState({ robotFromParts: null });
+      state.toast('error', 'This design is no longer in the project.');
+      return;
+    }
+    state.select([]);
+    state.selectAssembly(null);
+    state.setDetails(false);
+  }, [placement, placementDef]);
+
   // What is selected in this view: another window may have picked something this one does not show.
   const selected = useMemo(() => new Set(scopedIds ? selection.filter((id) => scopedIds.has(id)) : selection), [selection, scopedIds]);
-  const primary = scopePart ? undefined : [...selected].pop();
+  const primary = scopePart || revealed.size > 1 ? undefined : [...selected].pop();
   const selectedAssembly = pickedAssembly && (!scopeAssembly || subtreeIds(project, scopeAssembly).includes(pickedAssembly)) && !scopePart ? pickedAssembly : null;
 
   // What the selection may move: a joint, a group of parts fixed together, or nothing.
@@ -146,8 +175,8 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
         ? { kind: 'none', hint: 'Physics is on: the robot is where the simulation puts it' }
         : motionShown
           ? { kind: 'none', hint: 'Showing a moment of the motion · “Edit this moment” puts the robot in this pose so it can be changed' }
-          : moverFor(project, lookup, selectedAssembly, primary),
-    [project.parts, project.assemblies, project.mates, lookup, selectedAssembly, primary, motionShown, simOn],
+          : placement ? { kind: 'none' } : moverFor(project, lookup, selectedAssembly, primary),
+    [project.parts, project.assemblies, project.mates, lookup, selectedAssembly, primary, motionShown, simOn, placement],
   );
   const inAssembly = useMemo(() => new Set(selectedAssembly ? partsIn(project, selectedAssembly).map((p) => p.id) : []), [project.parts, project.assemblies, selectedAssembly]);
   // Where parts collide, and which parts: drawn in red so a clash is seen the moment it is made.
@@ -162,7 +191,7 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
   useEffect(() => { if (details && primary) setCalloutClosed(primary); }, [details, primary]);
   // A note on the part, open from the queue, has a leader of its own there (brief 209): the callout steps aside meanwhile.
   const noteOn = useAnnotate((s) => (s.composer?.at === 'tray' && s.composer.target.kind === 'part' ? s.composer.target.ids?.[0] ?? null : null));
-  const calloutOn = !bare && !scopePart && workspace === 'assembly' && !details && !motionShown && !simOn && selected.size === 1 && !!primary && calloutClosed !== primary && noteOn !== primary && (!inFocus || inFocus.has(primary));
+  const calloutOn = !placement && !bare && !scopePart && workspace === 'assembly' && !details && !motionShown && !simOn && selected.size === 1 && !!primary && calloutClosed !== primary && noteOn !== primary && (!inFocus || inFocus.has(primary));
   const callout = useMemo(() => (calloutOn ? partCallout(project, lookup, primary!) : null), [calloutOn, project, lookup, primary]);
   // Its own bounds, which the line stands on top of where the part is drawn now. A circuit board's line stands off its middle,
   // toward a corner: the move gizmo's arms stand on the middle, its upward one blue like the line (brief 189).
@@ -196,14 +225,6 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
     return () => window.removeEventListener('rs:fit', onFit);
   }, []);
 
-  // Opening or leaving a sub-assembly re-frames the view (but not the first render: the camera is remembered).
-  const lastFocus = useRef(focus);
-  useEffect(() => {
-    if (lastFocus.current === focus) return;
-    lastFocus.current = focus;
-    fit();
-  }, [focus]);
-
   // A part shown here from elsewhere — "See it in the robot" (brief 183): selected already, framed with what is round it.
   const reveal = useApp((s) => s.robotReveal);
   useEffect(() => {
@@ -232,13 +253,14 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
     (part: PartInstance): PartLook => {
       if (inFocus && !inFocus.has(part.id)) return 'ghost';
       const board = carriers.get(part.id);
+      if (revealed.has(part.id) || (board && revealed.has(board))) return 'revealed';
       if (selected.has(part.id) || inAssembly.has(part.id) || (board && selected.has(board))) return scopePart ? 'normal' : 'selected';
       // What sits on a board is seen through with its board.
       const shownAs = (board && partById.get(board)) || part, def = lookup(shownAs.moduleId);
       if (def && groupView[groupOf(shownAs, def)] === 'faded') return 'faded';
       return flash.has(part.id) ? 'agent' : clashing.has(part.id) ? 'problem' : 'normal';
     },
-    [inFocus, selected, inAssembly, scopePart, lookup, groupView, flash, clashing, carriers, partById],
+    [inFocus, selected, revealed, inAssembly, scopePart, lookup, groupView, flash, clashing, carriers, partById],
   );
 
   // Every solid part that is shown, sorted into batches of parts drawn alike and the few drawn by themselves: the
@@ -247,12 +269,15 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
   const plan = useMemo(() => {
     const shown = scoped.flatMap((part): Shown[] => {
       const def = lookup(part.moduleId);
+      if (!def || part.route) return [];
+      const look = lookOf(part);
+      if (look === 'revealed') return [{ part: part.visible === false ? { ...part, visible: true } : part, def, look }];
       // A hidden group is not drawn at all (brief 48); the wires are drawn all at once, as one mesh (RobotWires).
-      if (!def || part.route || groupView[groupOf(part, def)] === 'hidden') return [];
+      if (groupView[groupOf(part, def)] === 'hidden') return [];
       // What sits on a board is hidden with its board (brief 189).
       const board = carriers.get(part.id), holder = board ? partById.get(board) : undefined, holderDef = holder && lookup(holder.moduleId);
       if (holder && (holder.visible === false || (holderDef && groupView[groupOf(holder, holderDef)] === 'hidden'))) return [];
-      return [{ part, def, look: lookOf(part) }];
+      return [{ part, def, look }];
     });
     return batched(shown, ({ part, look }) => part.id === primary || part.id === scopePart || part.id === pickedPart || (pickMode && look !== 'ghost' && look !== 'faded'));
   }, [scoped, lookup, groupView, lookOf, primary, scopePart, pickedPart, pickMode, carriers, partById]);
@@ -274,9 +299,9 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
     () =>
       scoped.filter(isRouted).filter((wire) => {
         const def = lookup(wire.moduleId);
-        return !!def && wire.visible !== false && groupView[groupOf(wire, def)] !== 'hidden';
+        return !!def && (revealed.has(wire.id) || (wire.visible !== false && groupView[groupOf(wire, def)] !== 'hidden'));
       }),
-    [scoped, lookup, groupView],
+    [scoped, lookup, groupView, revealed],
   );
   // The parts a joint carries: they are dragged by their bodies.
   const carried = useMemo(() => (mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : NO_IDS), [project.parts, project.mates, mover]);
@@ -307,6 +332,7 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
     <div className="view">
       <Canvas
         frameloop="demand"
+        style={placementDef ? { cursor: 'crosshair' } : undefined}
         dpr={[1, 2]}
         gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
         shadows={realistic ? 'percentage' : false}
@@ -348,6 +374,7 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
           </mesh>
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
+        {placement && placementDef && <PartPlacement action={placement} def={placementDef} onReady={setReadyPlacement} />}
         <CameraRig bounds={aim ?? bounds} fitSignal={fitSignal} projection={projection} />
         <ViewKeys />
         <CameraPoseSync />
@@ -361,7 +388,7 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
       <ViewSelector />
       {!bare && <Breadcrumb scope={scope} />}
 
-      {!scope && project.parts.length === 0 && (
+      {!scope && !placementDef && project.parts.length === 0 && (
         <div className="empty">
           <div className="box">
             <div className="ico">
@@ -372,7 +399,7 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
           </div>
         </div>
       )}
-      {!bare && <RobotDock mover={mover} onFit={() => fit()} scope={scope} />}
+      {!bare && <RobotDock mover={mover} onFit={() => fit()} scope={scope} placing={placementDef ? { name: placementDef.name, ready: readyPlacement === placement } : undefined} />}
       {!bare && !scopePart && <DetailsPanel />}
       {!bare && <RobotMenu />}
       {!bare && <KeysSheet />}

@@ -1,14 +1,12 @@
 /* The Details panel (brief 129): asked for, never opened by a click. It lies over the right of the
-   view — the view itself does not move — and ends above the dock, so the two never meet. */
+   view. Its content can scroll clear of the dock. */
 .details {
-  position: absolute; z-index: 20; top: var(--gap); right: var(--gap); bottom: 68px; width: min(420px, calc(100% - 2 * var(--gap)));
+  position: absolute; z-index: 20; top: var(--gap); right: var(--gap); bottom: var(--gap); width: min(420px, calc(100% - 2 * var(--gap)));
   display: flex; flex-direction: column; overflow: hidden; animation: dt-in 0.16s ease-out;
 }
 @keyframes dt-in { from { opacity: 0; transform: translateX(12px); } }
-/* A view wide enough for the dock and the panel side by side: the panel takes the whole height. */
-@container (min-width: 1880px) { .details { bottom: var(--gap); } }
-/* In the schematic: under the place's own bar, level with the navigator, and above the sheet's dock and its tabs. */
-.schematic-workspace > .details { top: 70px; right: 16px; bottom: 124px; }
+/* In the schematic: under the place's own bar, level with the navigator. */
+.schematic-workspace > .details { top: 70px; right: 16px; }
 /* The System Overview keeps its tools at the top right: the panel starts under them. */
 .schematic-workspace:has(.system-overview-dock) > .details { top: 128px; }
 
@@ -33,6 +31,7 @@
 
 /* ───────────── head ───────────── */
 .dt-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 10px 12px 14px; }
+.dt-edit-part { flex: none; }
 .dt-ico {
   width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none;
   color: var(--dt-tint); background: color-mix(in srgb, var(--dt-tint) 15%, transparent);
@@ -53,7 +52,7 @@ input.dt-name:focus { border-color: var(--accent); background: var(--bg-2); }
 .dt-tabs { flex: none; padding: 0 8px; }
 
 /* ───────────── body ───────────── */
-.dt-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 12px; padding: 14px 4px 16px 14px; }
+.dt-body { --workspace-scroll-padding: 16px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 12px; padding: 14px 4px 16px 14px; }
 .dt-body > * { flex: none; }
 .dt-lead { margin: 0; color: var(--text-2); font-size: 12.5px; line-height: 1.55; user-select: text; }
 .dt-note { margin: 8px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.5; }
@@ -69,9 +68,13 @@ input.dt-name:focus { border-color: var(--accent); background: var(--bg-2); }
 button.dt-block { display: block; width: 100%; background: none; color: inherit; text-align: left; cursor: pointer; }
 button.dt-block:hover { border-color: var(--line-strong); background: var(--bg-2); }
 .dt-block.bad { border-color: transparent; background: var(--err-soft); }
-.dt-block.bad > h4, .dt-block.bad .dt-issue svg { color: var(--err); }
+.dt-block.bad > h4, .dt-block.bad > summary, .dt-block.bad .dt-issue svg { color: var(--err); }
 .dt-block.warn { border-color: transparent; background: var(--warn-soft); }
-.dt-block.warn > h4, .dt-block.warn .dt-issue svg { color: var(--warn); }
+.dt-block.warn > h4, .dt-block.warn > summary, .dt-block.warn .dt-issue svg { color: var(--warn); }
+.dt-checks > summary { display: flex; align-items: center; gap: 7px; font-weight: 600; cursor: pointer; }
+.dt-checks > summary svg:last-child { margin-left: auto; }
+.dt-checks[open] > summary { margin-bottom: 7px; }
+.dt-checks[open] > summary svg:last-child { transform: rotate(90deg); }
 .dt-issue { display: flex; gap: 8px; margin: 0; padding: 2px 0; font-size: 12.5px; line-height: 1.45; user-select: text; }
 .dt-issue svg { flex: none; margin-top: 2px; }
 .dt-body .field:last-child { margin-bottom: 0; }

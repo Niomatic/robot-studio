@@ -15,7 +15,7 @@ export function ToolStripe({ edge, badges }: { edge: 'left' | 'right'; badges: P
     const on = open[t.side] === id;
     const badge = badges[id];
     return (
-      <button key={id} className={`ide-sbtn${on ? ' on' : ''}${id === 'agent' ? ' agent' : ''}`} title={`${t.name}${t.keys ? ` (${t.keys})` : ''} — ${t.about}`} onClick={() => toggle(id)}>
+      <button key={id} className={`ide-sbtn${on ? ' on' : ''}${id === 'agent' ? ' agent' : ''}`} aria-pressed={on} title={`${t.name}${t.keys ? ` (${t.keys})` : ''} — ${t.about}`} onClick={() => toggle(id)}>
         <Icon size={16} />
         <span>{t.name}</span>
         {badge ? <i className="badge">{badge > 99 ? '99+' : badge}</i> : null}

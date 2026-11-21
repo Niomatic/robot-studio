@@ -1,7 +1,8 @@
-import { Bug, ChevronDown, FilePlus, FolderOpen, FolderTree, Library, PackageOpen, Table } from 'lucide-react';
+import { Bug, ChevronDown, Download, FilePlus, FolderOpen, FolderTree, Library, PackageOpen, Table } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildBom, totalMass } from '@core/checks';
 import { joints } from '@core/joints';
+import { CloneProjectDialog, type CloneSource } from '@/features/project/versioning/CloneProjectDialog';
 import { dispatch, request, useApp, useLookup } from '@/state/store';
 import { TextField } from '@/ui/TextField';
 
@@ -27,6 +28,7 @@ function Description() {
 export function ProjectMenu() {
   const project = useApp((s) => s.project)!;
   const desktop = useApp((s) => s.info?.desktop);
+  const connected = useApp((s) => s.connected);
   const samples = useApp((s) => s.info?.samples) ?? [];
   const setWorkspace = useApp((s) => s.setWorkspace);
   const version = useApp((s) => s.info?.version);
@@ -36,8 +38,15 @@ export function ProjectMenu() {
   const setLibraries = useApp((s) => s.setLibrariesDialog);
   const lookup = useLookup();
   const [open, setOpen] = useState(false);
+  const [cloneSource, setCloneSource] = useState<CloneSource | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const mass = useMemo(() => (open ? totalMass(buildBom(project, lookup)) : 0), [open, project, lookup]);
+  const showClone = cloneSource?.projectId === project.id && cloneSource.filePath === filePath;
+
+  useEffect(() => {
+    if (!showClone) setCloneSource(null);
+  }, [showClone]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +64,7 @@ export function ProjectMenu() {
 
   return (
     <div className="menu-wrap" ref={ref}>
-      <button className="project-btn" onClick={() => setOpen(!open)} title="Project">
+      <button className="project-btn" type="button" ref={trigger} aria-expanded={open} onClick={() => setOpen(!open)} title="Project">
         <span className="name">{project.name}</span>
         <ChevronDown size={13} />
       </button>
@@ -81,6 +90,12 @@ export function ProjectMenu() {
           <button disabled={!desktop} onClick={run(() => request('project.open'))} title="A project folder's project.rsproj, or an exported .robotstudio file (unpacked into the projects folder)">
             <FolderOpen size={14} /> Open project…
           </button>
+          <button type="button" disabled={!connected} onClick={run(() => {
+            trigger.current?.focus();
+            setCloneSource({ projectId: project.id, filePath });
+          })}>
+            <Download size={14} aria-hidden="true" /> Clone project…
+          </button>
           <button
             disabled={!desktop}
             title="The whole project as one .robotstudio file, to send or keep: Open project… opens it again"
@@ -91,7 +106,10 @@ export function ProjectMenu() {
           >
             <PackageOpen size={14} /> Export project…
           </button>
-          <button onClick={run(() => setWorkspace('project'))} title="Every file of the project, in its standard folders">
+          <button onClick={run(() => {
+            useApp.setState({ projectTab: 'explorer' });
+            setWorkspace('project');
+          })} title="Every file of the project, in its standard folders">
             <FolderTree size={14} /> Project files
           </button>
           <button onClick={run(() => setLibraries(true))} title="The libraries of standard parts — bearings, board components — and adding more from an address">
@@ -103,6 +121,7 @@ export function ProjectMenu() {
           </div>
         </div>
       )}
+      {showClone && <CloneProjectDialog source={cloneSource} close={() => setCloneSource(null)} />}
     </div>
   );
 }

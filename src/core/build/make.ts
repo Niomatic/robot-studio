@@ -1,5 +1,8 @@
+import { designTolerances } from '../drawing/featureThreads';
 import { parseThread } from '../drawing/thread';
-import { MAKING_OP, describeRef, stockText } from '../making';
+import { MAKING_OP, bendFacts, describeRef, stockText } from '../making';
+import { inferMakingGuide, type MakingGuideRef } from '../makingGuides';
+import { outlineUnavailable } from '../makingProcesses';
 import { PRINT_DOWN, printFacts } from '../printing';
 import { SHOPS, shopOf, type Shop } from '../shops';
 import type { BomLine, FeatureTolerance, MakingOp, MakingStep, ManufacturingProcess, ModuleDef, PrintSettings, ToleranceClass } from '../types';
@@ -54,6 +57,7 @@ export interface MakeStepLine {
   /** The step that prints the part: the face on the bed, then its numbers — "0.2 mm layers", "4 walls". */
   facts?: string[];
   note?: string;
+  guide?: MakingGuideRef;
 }
 
 export interface MakeItem {
@@ -116,6 +120,7 @@ export interface BenchLine {
   what: string;
   /** The tool it takes, where the design says enough to name it: "M3 tap · tap drill Ø2.5". */
   tool?: string;
+  guide?: MakingGuideRef;
 }
 
 /** "PETG, 0.2 mm layers, 40 % infill." — up to the first full stop that ends a sentence (not the one in "0.2"). */
@@ -139,10 +144,10 @@ export const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0
  * bent sheet: the solid (a laser service unfolds it) and the drawing. A circuit board: the files a board house and an
  * assembler take — never a solid, which makes no board.
  */
-export function formatsFor(process: ManufacturingProcess): MakeFormat[] {
+export function formatsFor(process: ManufacturingProcess, outlineSupported = true): MakeFormat[] {
   if (process === 'pcb') return BOARD_FORMATS;
   if (process === '3d-print') return ['stl', '3mf', 'step', 'pdf'];
-  if (process === 'laser-cut') return ['dxf', 'svg', 'pdf', 'drawing-dxf'];
+  if (process === 'laser-cut' && outlineSupported) return ['dxf', 'svg', 'pdf', 'drawing-dxf'];
   return ['step', 'pdf', 'drawing-dxf'];
 }
 
@@ -159,14 +164,16 @@ function worked(step: MakingStep, tolerances: FeatureTolerance[]): FeatureTolera
 function toolOf(step: MakingStep, tolerances: FeatureTolerance[]): string | undefined {
   const on = worked(step, tolerances);
   if (step.op === 'thread') {
-    const taps = once(on.filter((t) => t.thread).map((t) => t.thread!)).map((name) => {
+    const tools = on.filter((t) => t.thread).map((t) => {
+      const name = t.thread!;
+      if (t.feature === 'shaft') return `${name} die`;
       try {
         return `${name} tap · tap drill Ø${parseThread(name).tap_drill}`;
       } catch {
         return `${name} tap`;
       }
     });
-    return taps.join(', ') || undefined;
+    return once(tools).join(', ') || undefined;
   }
   if (step.op === 'ream' || step.op === 'bore') {
     const sized = step.on ? on.filter((t) => t.fit) : [];
@@ -177,15 +184,24 @@ function toolOf(step: MakingStep, tolerances: FeatureTolerance[]): string | unde
   return undefined;
 }
 
-function itemOf(line: BomLine, def: ModuleDef | undefined): MakeItem {
+function itemOf(line: BomLine, def: ModuleDef | undefined, tolerances: FeatureTolerance[]): MakeItem {
   const made = line.manufacturing!;
   const steps = made.steps ?? [];
   // A print's numbers are read with the step that prints it: what a workshop without the studio still needs on paper.
   const facts = made.print ? [...(made.print.down ? [PRINT_DOWN[made.print.down]] : []), ...printFacts(made.print)] : [];
-  const lines: MakeStepLine[] = steps.map((s) => ({ op: s.op, label: MAKING_OP[s.op].label, ...(s.on ? { on: s.on.map(describeRef).join(', ') } : {}), ...(s.op === 'print' && facts.length ? { facts } : {}), ...(s.note ? { note: s.note } : {}) }));
+  const lines: MakeStepLine[] = steps.map((s) => {
+    const stepFacts = s.op === 'print' ? facts : bendFacts(s.bend);
+    const guide = inferMakingGuide(s);
+    return {
+      op: s.op, label: MAKING_OP[s.op].label,
+      ...(s.on ? { on: s.on.map(describeRef).join(', ') } : {}),
+      ...(stepFacts.length ? { facts: stepFacts } : {}),
+      ...(s.note ? { note: s.note } : {}),
+      ...(guide ? { guide } : {}),
+    };
+  });
   const note = [...lines.map((s) => stepLine(s)), ...(made.note ? [made.note] : [])].join('\n');
   const bounds = def?.solid?.derived?.bounds;
-  const tolerances = made.tolerances ?? [];
   return {
     moduleId: line.moduleId,
     name: line.name,
@@ -202,7 +218,7 @@ function itemOf(line: BomLine, def: ModuleDef | undefined): MakeItem {
     ...(made.tolerance ? { tolerance: made.tolerance } : {}),
     threads: once(tolerances.filter((t) => t.thread).map((t) => t.thread!)),
     fits: once(tolerances.filter((t) => t.fit).map((t) => `Ø${t.diameter} ${t.fit}`)),
-    formats: def?.board ? BOARD_FORMATS : def?.solid ? formatsFor(made.process) : [],
+    formats: def?.board ? BOARD_FORMATS : def?.solid ? formatsFor(made.process, !outlineUnavailable(made)) : [],
     ...(def?.board ? { boardId: def.board.id } : {}),
     file: `${slug(line.name)}_x${line.quantity}`,
   };
@@ -218,15 +234,21 @@ export function makePlan(lines: BomLine[], lookup: (id: string) => ModuleDef | u
     const shop = shopOf(made);
     const key = `${shop}|${made.material ?? ''}`;
     const group = groups.get(key) ?? { shop, process: made.process, ...(made.material ? { material: made.material } : {}), items: [], pieces: 0, mass_g: 0 };
-    group.items.push(itemOf(line, lookup(line.moduleId)));
+    const def = lookup(line.moduleId);
+    const tolerances = def ? designTolerances(def) : made.tolerances ?? [];
+    const item = itemOf(line, def, tolerances);
+    group.items.push(item);
     group.pieces += line.quantity;
     group.mass_g += (line.mass_g ?? 0) * line.quantity;
     groups.set(key, group);
     // Whatever follows the step that gives the part its shape is done at the bench (or in a second setup).
-    for (const step of (made.steps ?? []).slice(1)) {
-      const what = [step.on?.map(describeRef).join(', '), step.note].filter(Boolean).join(' — ');
-      const tool = toolOf(step, made.tolerances ?? []);
-      bench.push({ op: step.op, shop, moduleId: line.moduleId, part: line.name, quantity: line.quantity, what, ...(tool ? { tool } : {}) });
+    const steps = made.steps ?? [];
+    for (let i = 1; i < steps.length; i++) {
+      const step = steps[i];
+      const what = [step.on?.map(describeRef).join(', '), bendFacts(step.bend).join(', '), step.note].filter(Boolean).join(' — ');
+      const tool = toolOf(step, tolerances);
+      const { guide } = item.steps[i];
+      bench.push({ op: step.op, shop, moduleId: line.moduleId, part: line.name, quantity: line.quantity, what, ...(tool ? { tool } : {}), ...(guide ? { guide } : {}) });
     }
   }
 

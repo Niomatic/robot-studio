@@ -114,9 +114,8 @@ export function Sequencer({ motion, playback, onSeek }: SequencerProps) {
   const cardAt = shown ? (shown.kind === 'start' ? 8 : shown.kind === 'end' ? width - 560 : scale.x(shown.span?.[0] ?? 0) - 12) : 0;
   const inMotion = Math.min(time, scale.span);
 
-  return (
+  const timeline = (
     <div ref={root} className={`seq${playing ? ' playing' : ''}`} style={{ height }}>
-      {shown && <CodeCard step={shown} color={openLane >= 0 ? laneColor(openLane) : 'var(--accent)'} left={Math.max(8, Math.min(cardAt, width - 560))} onSeek={seek} onClose={() => setOpen(null)} />}
       {width > 0 && (
         <>
           {/* The rows: the ruler, a lane for each part of the robot that acts, the poses. */}
@@ -205,5 +204,14 @@ export function Sequencer({ motion, playback, onSeek }: SequencerProps) {
         </>
       )}
     </div>
+  );
+
+  return (
+    <>
+      {shown && <CodeCard step={shown} color={openLane >= 0 ? laneColor(openLane) : 'var(--accent)'} left={Math.max(8, Math.min(cardAt, width - 560))} onSeek={seek} onClose={() => setOpen(null)} />}
+      <div className="seq-scroll" style={{ height }}>
+        {timeline}
+      </div>
+    </>
   );
 }

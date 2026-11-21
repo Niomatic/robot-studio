@@ -5,6 +5,7 @@ import { hasInput, isGamepad } from '@core/controls';
 import type { BaseVelocity } from '@core/drivebase';
 import { useApp } from '@/state/store';
 import { Assembly3D } from '@/features/robot/Assembly3D';
+import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { SensorReadback } from '@/features/simulation/SensorReadback';
 import { ControlList } from './ControlList';
 import { GamepadView, KeyboardView } from './DeviceViews';
@@ -80,32 +81,34 @@ export function ControlsView() {
             )}
           </div>
         </div>
-        {pilot ? (
-          <PolicyPilot model={pilot} policies={policies} physics={physics} run={run} />
-        ) : activeDevice === 'drive' ? (
-          <DriveBasePanel key={project.id} physics={physics} run={run} velocity={baseVelocity} />
-        ) : (
-          <>
-            <p className="controls-sum">Keys and sticks, linked to what the robot does. Press one to try it.</p>
-            <div className="device">{activeDevice === 'keyboard' ? <KeyboardView links={links} drive={drive} /> : <GamepadView links={links} drive={drive} />}</div>
-            <div className="binds">
-              {project.controls.length === 0 ? (
-                <div className="bottom-empty">
-                  No key is linked yet. Leave control mode and “Add” in the outline makes a control — or ask your agent: “link W to Walk forward and Space to stop”.
-                </div>
-              ) : (
-                <ControlList project={project} links={links} live={drive.down} open={open} onOpen={setOpen} />
-              )}
-            </div>
-            <div className="agent-note">
-              <Sparkles size={14} />
-              <span>Your AI agent sets these links up. Ask it for a new one — “make F wave the front leg”.</span>
-            </div>
-          </>
-        )}
-        {!!project.sensors?.length && <SensorReadback sensors={project.sensors} physics={physics} />}
+        <div className="controls-content workspace-dock-scroll">
+          {pilot ? (
+            <PolicyPilot model={pilot} policies={policies} physics={physics} run={run} />
+          ) : activeDevice === 'drive' ? (
+            <DriveBasePanel key={project.id} physics={physics} run={run} velocity={baseVelocity} />
+          ) : (
+            <>
+              <p className="controls-sum">Keys and sticks, linked to what the robot does. Press one to try it.</p>
+              <div className="device">{activeDevice === 'keyboard' ? <KeyboardView links={links} drive={drive} /> : <GamepadView links={links} drive={drive} />}</div>
+              <div className="binds">
+                {project.controls.length === 0 ? (
+                  <div className="bottom-empty">
+                    No key is linked yet. Leave control mode and “Add” in the outline makes a control — or ask your agent: “link W to Walk forward and Space to stop”.
+                  </div>
+                ) : (
+                  <ControlList project={project} links={links} live={drive.down} open={open} onOpen={setOpen} />
+                )}
+              </div>
+              <div className="agent-note">
+                <Sparkles size={14} />
+                <span>Your AI agent sets these links up. Ask it for a new one — “make F wave the front leg”.</span>
+              </div>
+            </>
+          )}
+          {!!project.sensors?.length && <SensorReadback sensors={project.sensors} physics={physics} />}
+        </div>
       </aside>
-      <div className="dock float controls-dock">
+      <WorkspaceDock label="Robot control tools">
         <button className="tool on" title="Leave control mode: back to building the robot" onClick={() => setWorkspace('assembly')}>
           <Gamepad2 size={15} /> Controls
         </button>
@@ -127,7 +130,7 @@ export function ControlsView() {
             </button>
           </>
         )}
-      </div>
+      </WorkspaceDock>
     </div>
   );
 }

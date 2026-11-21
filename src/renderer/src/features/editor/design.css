@@ -1,0 +1,59 @@
+.cad-editor { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-1); }
+.cad-toolbar, .cad-editor .cad-status { display: flex; align-items: center; gap: 12px; padding: 9px 12px; }
+.cad-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; border-bottom: 1px solid var(--line); }
+.cad-tabs { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); overflow: auto; }
+.cad-tab { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
+.cad-tab:hover { background: var(--bg-2); color: var(--text); }
+.cad-tab[aria-pressed=true] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 650; }
+.cad-lane { display: flex; align-items: center; color: var(--text-2); padding: 0 8px; font-size: 11px; white-space: nowrap; }
+.cad-tabs > .cad-lane { margin-left: auto; }
+.cad-save-actions { display: flex; align-items: center; gap: 6px; }
+.cad-body {
+  /* Leave space for the sketch readout in both views so switching views keeps the dock in place. */
+  --sketch-readout-height: 32px;
+  --cad-dock-bottom: calc(var(--sketch-readout-height) + 12px);
+  --cad-dock-clearance: calc(var(--cad-dock-bottom) + 48px);
+  position: relative; display: grid; min-height: 0; flex: 1;
+  grid-template-columns: clamp(165px, 18vw, 245px) minmax(0, 1fr) clamp(245px, 24vw, 345px);
+}
+.cad-annotation-dock { position: absolute; grid-area: 1 / 2 / 2 / 3; left: 50%; bottom: var(--cad-dock-bottom); translate: -50% 0; }
+.cad-inspector { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.cad-inspector > header { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-bottom: 1px solid var(--line); color: var(--text-2); }
+.cad-inspector h2 { margin: 0; font-size: 13px; font-weight: 650; color: var(--text); }
+.cad-inspector-scroll { display: block; min-width: 0; flex: 1; overflow: auto; margin: 0; padding: 0; border: 0; }
+.cad-inspector-scroll .parts-form-section { padding: 14px; }
+.cad-inspector-scroll > .starting-shapes { padding: 12px; }
+.cad-inspector-action { margin: 9px 12px; }
+.cad-viewport { position: relative; min-width: 0; min-height: 0; }
+.cad-viewport > .mech-preview { position: absolute; inset: 0; }
+.cad-viewport > .pick-surface { cursor: crosshair; }
+.cad-viewport .preview-badge { max-width: calc(100% - 24px); overflow-wrap: anywhere; }
+.cad-pick-action { margin: 12px 12px 0; }
+.cad-pick-action[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+.cad-alert { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; color: var(--err); background: var(--err-soft); font-size: 12px; }
+.cad-properties { display: flex; flex-direction: column; gap: 9px; padding: 13px; }
+.cad-coordinates { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0; padding: 8px 9px; border: 1px solid var(--line); border-radius: 6px; }
+.cad-coordinates > legend { color: var(--text); font-size: 11px; }
+.cad-dimension { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 48%); align-items: center; gap: 5px; min-width: 0; color: var(--text-2); font-size: 11px; }
+.cad-dimension :is(input, select), .cad-title-field input { width: 100%; }
+.cad-number { position: relative; }
+.cad-number:has(> span) input { padding-right: 25px; }
+.cad-number > span { position: absolute; top: 8px; right: 6px; pointer-events: none; font: 10px var(--mono); color: var(--text-3); }
+.cad-note, .cad-check, .cad-title-field, .cad-coordinates > details { color: var(--text-2); font-size: 11px; }
+.cad-title-field { display: grid; gap: 5px; }
+.cad-note { margin: 2px 0; line-height: 1.5; }
+.cad-coordinates summary { cursor: pointer; padding: 5px 0; }
+.cad-profile-next { display: grid; gap: 8px; }
+.cad-sketch-target { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 12px; }
+.cad-profile-next p, .cad-plane-info { margin: 0 0 5px; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.cad-properties > .sk-properties { padding: 3px 0; }
+.cad-properties > .sk-props-empty { margin: 4px 0; }
+.cad-editor .cad-status { flex: none; min-height: 32px; gap: 8px; padding: 3px 10px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 11px; }
+.cad-status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-status > .btn { flex: none; }
+.cad-editor button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 750px) {
+  .cad-body { grid-template-columns: minmax(102px, 19%) minmax(135px, 1fr) minmax(176px, 35%); }
+  .cad-inspector > header, .cad-properties { padding-inline: 7px; }
+  .cad-dimension { grid-template-columns: minmax(0, 1fr) minmax(55px, 48%); }
+}

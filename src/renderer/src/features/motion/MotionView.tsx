@@ -43,7 +43,7 @@ export function MotionView() {
 
   return (
     <div className="motion-place">
-      <div className="motion-stage">
+      <div className="motion-stage workspace-dock-area">
         <Assembly3D extra={scene} />
       </div>
       {joints(project).length === 0 ? (

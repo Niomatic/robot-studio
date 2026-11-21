@@ -9,7 +9,7 @@ import { ProgramState } from '@/features/inspector/sections/Program';
 import { Wire } from '@/features/inspector/sections/Wire';
 import { useApp, useIssues, useLookup, type DetailsTab } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
-import { Block, Meter, Stat } from '../blocks';
+import { Meter, Stat } from '../blocks';
 import { BoardCard } from '../BoardCard';
 import { PcbCard } from '../PcbCard';
 import { massText, shareText, sizeOf } from '../detailsModel';
@@ -23,7 +23,7 @@ import { PinStrip, usePins } from './Wiring';
  * numbers a person asks for first, whether it is made or bought, how far it is wired — and,
  * where the robot is looked at in 3D, how it moves.
  */
-export function PartOverview({ part, def, go, schematic = false }: { part: PartInstance; def: ModuleDef; go(tab: DetailsTab): void; schematic?: boolean }) {
+export function PartOverview({ part, def, go, schematic = false, projectPart }: { part: PartInstance; def: ModuleDef; go(tab: DetailsTab): void; schematic?: boolean; projectPart: boolean }) {
   const project = useApp((s) => s.project)!;
   const select = useApp((s) => s.select);
   // How a part moves belongs to the places that show the robot: on a schematic sheet a joint's slider would move nothing in sight.
@@ -37,26 +37,28 @@ export function PartOverview({ part, def, go, schematic = false }: { part: PartI
   const robotMass = useMemo(() => totalMass(buildBom(project, lookup)), [project, lookup]);
   const size = useMemo(() => sizeOf(def), [def]);
   const mine = issues.filter((i) => i.parts?.includes(part.id));
+  const hasError = mine.some((issue) => issue.severity === 'error');
   const wire = isRouted(part);
-  const ProcessIcon = made ? PROCESS_ICON[made.process] : ShoppingBag;
+  const ProcessIcon = made ? PROCESS_ICON[made.process] : projectPart ? Box : ShoppingBag;
   const source = made
     ? [made.material, made.fill !== undefined ? `${Math.round(made.fill * 100)} % fill` : '', made.tolerance ? `ISO 2768-${made.tolerance}` : ''].filter(Boolean).join(' · ') || 'A part designed for this robot'
-    : [def.manufacturer, def.standard].filter(Boolean).join(' · ') || 'A standard part';
+    : [def.manufacturer, def.standard].filter(Boolean).join(' · ') || (projectPart ? 'Manufacturing process not set' : 'A standard part');
 
   return (
     <>
       {!wire && <PartHero def={def} />}
 
       {mine.length > 0 && (
-        <Block tone={mine.some((i) => i.severity === 'error') ? 'bad' : 'warn'} title={mine.length === 1 ? 'A problem' : `${mine.length} problems`}>
+        <details key={part.id} className={`dt-block dt-checks ${hasError ? 'bad' : 'warn'}`} open={hasError}>
+          <summary><TriangleAlert size={14} />{mine.length === 1 ? '1 design check' : `${mine.length} design checks`} <ChevronRight size={14} /></summary>
           {mine.slice(0, 3).map((issue, i) => (
             <p key={i} className="dt-issue">
               <TriangleAlert size={13} />
               <span>{issue.message}</span>
             </p>
           ))}
-          {mine.length > 3 && <p className="dt-note">and {mine.length - 3} more — the pill in the top bar lists them all.</p>}
-        </Block>
+          {mine.length > 3 && <button type="button" className="btn sm" onClick={() => useApp.getState().setDrawer('problems')}>View all project checks <ChevronRight size={12} /></button>}
+        </details>
       )}
 
       {def.description && !def.board && <p className="dt-lead">{def.description}</p>}
@@ -93,7 +95,7 @@ export function PartOverview({ part, def, go, schematic = false }: { part: PartI
           <ProcessIcon size={18} />
         </span>
         <span className="grow">
-          <b>{made ? `Made here · ${PROCESS_LABEL[made.process]}` : `Bought · ${wire ? (def.subcategory ?? CATEGORY_LABEL[def.category]) : CATEGORY_LABEL[def.category]}`}</b>
+          <b>{made ? `Made here · ${PROCESS_LABEL[made.process]}` : projectPart ? 'Project part' : `Bought · ${wire ? (def.subcategory ?? CATEGORY_LABEL[def.category]) : CATEGORY_LABEL[def.category]}`}</b>
           <i>{source}</i>
         </span>
         <ChevronRight size={15} />

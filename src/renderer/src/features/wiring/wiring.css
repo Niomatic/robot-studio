@@ -9,7 +9,10 @@
 .schematic-crumb { display:flex; align-items:center; gap:12px; min-width:0; }
 .schematic-breadcrumb strong { color:var(--text); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .schematic-command-actions { display:flex; gap:6px; flex:none; }
-.schematic-stage { position:relative; flex:1; min-height:0; overflow:hidden; }
+.schematic-stage { flex:1; min-height:0; overflow:hidden; --sch-dock-nav:250px; }
+body:has(.schematic-workspace > .schematic-sheet-tabs) { --schematic-tabs-height:34px; }
+.schematic-workspace > .details { bottom:calc(var(--gap) + var(--schematic-tabs-height, 0px)); }
+body:has(.schematic-workspace > .schematic-sheet-tabs) .bg-work.float { bottom:calc(var(--workspace-dock-clearance) + var(--schematic-tabs-height)); }
 .schematic-stage .sheet { position:absolute; inset:0; }
 .schematic-caption { display:block; color:var(--text-3); font-size:10px; text-transform:uppercase; letter-spacing:.09em; font-weight:600; }
 .schematic-nav { position:absolute; top:18px; left:16px; width:220px; max-height:calc(100% - 90px); overflow:auto; z-index:3; background:var(--float); border:1px solid var(--line-strong); box-shadow:var(--shadow); border-radius:6px; padding:5px; }
@@ -52,9 +55,8 @@
 .schematic-system-link.selected path { stroke-width:2.6; }
 .schematic-system-link .schematic-system-link-hit { stroke:transparent; stroke-width:10; }
 .schematic-overview-note { display:flex; align-items:center; gap:7px; position:absolute; left:275px; bottom:18px; color:var(--text-3); font-size:10px; pointer-events:none; }
-.schematic-sheet-dock { display:flex; gap:4px; align-items:center; position:absolute; bottom:34px; left:calc(50% + 80px); transform:translateX(-50%); padding:5px; border:1px solid var(--line-strong); border-radius:6px; background:var(--float); box-shadow:var(--shadow); z-index:2; white-space:nowrap; }
-.schematic-sheet-dock .active,.schematic-command-actions .active { background:var(--accent-soft); color:var(--accent); }
-.schematic-sheet-hint { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; color:var(--text-3); font-size:10px; pointer-events:none; white-space:nowrap; }
+.schematic-command-actions .active { background:var(--accent-soft); color:var(--accent); }
+.schematic-sheet-hint { position:absolute; left:calc(50% + var(--sch-dock-nav) / 2); transform:translateX(-50%); bottom:68px; max-width:calc(100% - var(--sch-dock-nav) - 16px); overflow:hidden; text-overflow:ellipsis; color:var(--text-3); font-size:10px; pointer-events:none; white-space:nowrap; }
 .schematic-sheet-hint.connecting { color:var(--accent); }
 .schematic-empty { position:absolute; left:calc(50% + 35px); top:42%; transform:translate(-50%,-50%); text-align:center; width:340px; color:var(--text-3); }
 .schematic-empty>svg { color:var(--accent); margin-bottom:12px; }
@@ -110,6 +112,8 @@
 .schematic-workspace .net-list .tree-item.selected { background:var(--accent-soft); color:var(--accent); }
 .schematic-workspace .net-list .tree-item:focus-visible { outline:1px solid var(--accent); outline-offset:-1px; }
 @media(max-width:1200px) { .schematic-properties { width:245px; right:12px; } .schematic-nav { width:205px; left:12px; } .schematic-overview-title { left:250px; } .schematic-workspace .net-list { width:245px; left:230px; } }
-@media(max-width:1000px) { .schematic-properties { display:none; } .schematic-nav { width:195px; } .schematic-overview-title { left:235px; } .schematic-sheet-dock { left:calc(50% + 90px); } .schematic-overview-note { display:none; } .schematic-command-bar { padding:0 12px; } .schematic-command-actions .btn { padding-left:8px; padding-right:8px; } }
-@media(max-width:760px) { .schematic-breadcrumb>button span { display:none; } .schematic-command-bar { gap:8px; } .schematic-breadcrumb { gap:5px; } .schematic-nav { top:10px; left:10px; width:170px; } .schematic-nav-row { padding:8px 6px; } .schematic-overview-title { left:205px; top:20px; } .schematic-overview-title h1 { font-size:17px; } .schematic-sheet-dock { left:50%; bottom:30px; gap:0; } .schematic-sheet-dock .btn { padding:6px; font-size:10px; } .schematic-palette,.schematic-connect { left:190px; width:calc(100% - 205px); } .schematic-empty { width:260px; left:calc(50% + 65px); } .schematic-sheet-hint { font-size:9px; } }
+@media(max-width:1000px) { .schematic-properties { display:none; } .schematic-nav { width:195px; } .schematic-overview-title { left:235px; } .schematic-overview-note { display:none; } .schematic-command-bar { padding:0 12px; } .schematic-command-actions .btn { padding-left:8px; padding-right:8px; } }
+@media(max-width:900px) { .schematic-stage { --sch-dock-nav:225px; } }
+@media(max-width:760px) { .schematic-breadcrumb>button span { display:none; } .schematic-command-bar { gap:8px; } .schematic-breadcrumb { gap:5px; } .schematic-nav { top:10px; left:10px; width:170px; } .schematic-nav-row { padding:8px 6px; } .schematic-overview-title { left:205px; top:20px; } .schematic-overview-title h1 { font-size:17px; } .schematic-palette,.schematic-connect { left:190px; width:calc(100% - 205px); } .schematic-empty { width:260px; left:calc(50% + 65px); } .schematic-sheet-hint { font-size:9px; } }
+@media(max-width:650px) { .schematic-stage { --sch-dock-nav:0px; } }
 

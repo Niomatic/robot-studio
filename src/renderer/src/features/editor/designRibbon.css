@@ -1,0 +1,101 @@
+.cad-editor .cad-toolbar {
+  grid-template: auto auto / minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0;
+  background: var(--bg-1);
+}
+.cad-toolbar .cad-tabs {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  gap: 2px;
+  border: 0;
+  padding-left: 8px;
+}
+.cad-toolbar .cad-save-actions { grid-area: 1 / 2; padding: 4px 12px; }
+.cad-toolbar .cad-tab { align-self: stretch; padding: 9px 12px 8px; }
+.cad-toolbar .cad-tab:disabled { cursor: default; opacity: .5; }
+.cad-toolbar .cad-tab:disabled[aria-pressed=true] { opacity: 1; }
+.cad-toolbar .cad-tab:disabled:hover { background: none; color: var(--text-2); }
+.cad-ribbon {
+  grid-area: 2 / 1 / 3 / -1;
+  display: flex;
+  min-width: 0;
+  min-height: 86px;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  border-top: 1px solid var(--line);
+  padding: 4px 5px;
+  background: linear-gradient(180deg, var(--bg-1) 35%, color-mix(in srgb, var(--bg-2) 55%, var(--bg-1)));
+}
+.cad-ribbon-group { flex: none; display: grid; grid-template-rows: 1fr auto; padding: 0 7px; }
+.cad-ribbon-group + .cad-ribbon-group { border-left: 1px solid var(--line-strong); }
+.cad-ribbon-commands { display: flex; align-items: stretch; }
+.cad-ribbon-group-name {
+  display: block;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 16px;
+}
+.cad-ribbon-command {
+  display: inline-flex;
+  flex: none;
+  min-width: 52px;
+  padding: 1px 7px 3px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font: 550 12px/1.2 var(--font);
+  white-space: nowrap;
+  color: var(--text);
+  cursor: pointer;
+}
+.cad-ribbon-command:not(:disabled):hover { background: var(--bg-3); border-color: var(--line); }
+.cad-ribbon-command:focus-visible, .cad-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cad-ribbon-command[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); font-weight: 650; }
+.cad-ribbon-command:disabled { cursor: default; color: var(--text-3); }
+.cad-ribbon-command:disabled .cad-tool-icon { opacity: .57; filter: saturate(.55); }
+.cad-ribbon-command:disabled[aria-pressed=true] { color: var(--accent); }
+.cad-ribbon-command:disabled[aria-pressed=true] .cad-tool-icon { opacity: 1; filter: none; }
+.cad-ribbon-group[data-compact] .cad-ribbon-commands {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(27px, 1fr));
+  grid-auto-flow: column;
+  column-gap: 4px;
+}
+.cad-ribbon-group[data-compact] .cad-ribbon-command {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 0 5px;
+}
+.cad-ribbon-group[data-compact] .cad-tool-icon { width: 26px; height: 26px; }
+.cad-ribbon-route { display: flex; align-items: center; gap: 10px; padding: 3px 13px; color: var(--make); }
+.cad-ribbon-route svg { width: 64px; max-height: 52px; }
+.cad-ribbon-route > div { display: grid; gap: 4px; color: var(--text-2); font-size: 11px; }
+.cad-ribbon-route strong { color: var(--text); font-size: 13px; font-weight: 600; }
+@media (max-width: 1080px) {
+  .cad-ribbon-group { padding: 0 4px; }
+  .cad-ribbon-command { min-width: 46px; padding-inline: 5px; }
+}
+@media (max-width: 760px) {
+  .cad-toolbar .cad-save-actions { padding-inline: 4px; }
+  .cad-toolbar .cad-tab { padding-inline: 7px; }
+  .cad-toolbar .cad-tabs { padding-left: 2px; }
+  .cad-ribbon { flex-wrap: wrap; row-gap: 4px; }
+  .cad-ribbon-group { min-height: 71px; }
+}
+@media (max-width: 580px) {
+  .cad-editor .cad-toolbar { grid-template: auto auto auto / minmax(0, 1fr); }
+  .cad-toolbar .cad-tabs { grid-area: 2 / 1; }
+  .cad-toolbar .cad-save-actions { grid-area: 1 / 1; justify-self: end; }
+  .cad-toolbar .cad-ribbon { grid-area: 3 / 1; }
+}

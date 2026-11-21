@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { printerLinkSpec, type PrinterLink, type PrinterLinkSpec, type SendResult } from '@core/printerLink';
 import type { SliceResult } from '@core/slicing';
 import { machineFor, type Machine } from '@core/workshop';
@@ -8,6 +8,10 @@ import type { Jobs } from '../jobs/Jobs';
 import type { WorkshopService } from '../workshop/WorkshopService';
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
+
+function requireFolder(folder: string): void {
+  if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`The folder ${folder} is not there: put the card or the stick in, or name another folder in Workshop.`);
+}
 
 /** What a printer said when it refused, short enough to show. */
 async function refusal(res: Response): Promise<string> {
@@ -102,6 +106,16 @@ export class PrinterService {
     return { ...plan, label: spec.label, ...(says ? { says: String(says).slice(0, 600) } : {}) };
   }
 
+  /** Only the printer's configured folder may be opened, while it still matches the completed copy. */
+  folderToReveal(ref: string, expected: string): string {
+    const machine = this.workshop.machine(ref);
+    if (machine.kind !== 'printer' || machine.link?.kind !== 'folder') throw new Error(`${machine.name} is not set up to receive G-code in a folder.`);
+    const folder = resolve(machine.link.address);
+    if (!isAbsolute(expected) || resolve(expected) !== folder) throw new Error(`${machine.name}'s destination folder no longer matches the folder the G-code was copied to.`);
+    requireFolder(folder);
+    return folder;
+  }
+
   /** Sends the current slice of a part to its printer. `start` also tells the printer to print it. */
   async send(moduleId: string, opts: { machine?: string; start?: boolean } = {}): Promise<SendResult> {
     const { machine, link, slice } = this.plan(moduleId, opts.machine);
@@ -116,10 +130,11 @@ export class PrinterService {
       job.progress(null, `${megabytes(size)}${start ? ', then printing' : ''}`);
       const done = (file: string, note?: string): SendResult => ({ moduleId, machine: machine.id, file, started: start, at: new Date().toISOString(), ...(note ? { note } : {}) });
       if (link.kind === 'folder') {
-        if (!existsSync(link.address) || !statSync(link.address).isDirectory()) throw new Error(`The folder ${link.address} is not there: put the card or the stick in, or name another folder in Workshop.`);
-        const target = join(link.address, name);
+        const folder = resolve(link.address);
+        requireFolder(folder);
+        const target = join(folder, name);
         copyFileSync(slice.path, target);
-        return done(target);
+        return { ...done(target), folder };
       }
       const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180_000)]);
       const headers: Record<string, string> = key ? { 'X-Api-Key': key } : {};

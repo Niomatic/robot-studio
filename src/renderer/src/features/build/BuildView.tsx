@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { BuildStepId } from '@core/build';
 import { AppsSheet } from './AppsSheet';
 import { AssembleSheet } from './AssembleSheet';
+import { BuildDock } from './BuildDock';
 import { BuildPanel } from './BuildPanel';
 import { BuySheet } from './BuySheet';
 import { MakeSheet } from './MakeSheet';
@@ -34,10 +35,13 @@ export function BuildView() {
   const Sheet = SHEETS[sheet];
   return (
     <div className="bd-place">
-      <BuildPanel plan={plan} status={status} sheet={sheet} onSheet={show} folder={folder} />
-      <section className="float bd-sheet">
-        <Sheet plan={plan} status={status[sheet]} folder={folder} show={show} />
-      </section>
+      <div className="bd-layout workspace-dock-scroll">
+        <BuildPanel plan={plan} status={status} sheet={sheet} onSheet={show} folder={folder} />
+        <section className="float bd-sheet">
+          <Sheet plan={plan} status={status[sheet]} folder={folder} show={show} />
+        </section>
+      </div>
+      <BuildDock folder={folder} />
       <WorkshopDialog />
     </div>
   );

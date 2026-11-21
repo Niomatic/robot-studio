@@ -36,7 +36,7 @@ export interface HoleGroup {
   limits: Limits | null;
   basis: string | null;
   /** Its thread, when it has one: the pitch and the hole a tap is run into. */
-  thread?: { name: string; pitch: number; tap_drill: number; depth?: number };
+  thread?: { name: string; pitch: number; tap_drill?: number; depth?: number };
   /** The step of the part's route that works on it (counted from 1), when one names it; otherwise it is made with the part's shape. */
   made_by?: { step: number; op: MakingOp };
   places: HolePlace[];
@@ -53,8 +53,7 @@ const letter = (i: number): string => (i < 26 ? '' : letter(Math.floor(i / 26) -
  * Groups the bores by the view that shows each one as a circle (`views` in the order they
  * are preferred). `oblique` are those no view looks along: they are on no table.
  */
-export function holeGroups(bores: Bore[], views: Pick<ViewRequest, 'id' | 'out' | 'right'>[], bounds: Bounds, made: Manufacturing | undefined): { groups: HoleGroup[]; oblique: Bore[] } {
-  const tolerances = made?.tolerances ?? [];
+export function holeGroups(bores: Bore[], views: Pick<ViewRequest, 'id' | 'out' | 'right'>[], bounds: Bounds, made: Manufacturing | undefined, tolerances = made?.tolerances ?? []): { groups: HoleGroup[]; oblique: Bore[] } {
   const steps = made?.steps ?? [];
   const found = new Map<string, HoleGroup>();
   const oblique: Bore[] = [];
@@ -70,7 +69,8 @@ export function holeGroups(bores: Bore[], views: Pick<ViewRequest, 'id' | 'out' 
     const depth = bore.through ? 0 : bore.length;
     const step = stepOn(bore, steps);
     // Sorted by this key the groups come out view by view, holes before bosses, small before large.
-    const key = [viewAt, bore.kind === 'hole' ? 0 : 1, String(Math.round(bore.diameter * 1000)).padStart(9, '0'), depth, tolerance ? tolerances.indexOf(tolerance) : -1, step].join('|');
+    // Position belongs to each place. Equal callouts on separate wizard positions share one row.
+    const key = [viewAt, bore.kind === 'hole' ? 0 : 1, String(Math.round(bore.diameter * 1000)).padStart(9, '0'), depth, tolerance ? JSON.stringify({ ...tolerance, near: undefined }) : '', step].join('|');
     let group = found.get(key);
     if (!group) {
       const own = tolerance ? featureLimits(tolerance) : null;
@@ -104,7 +104,7 @@ export function holeGroups(bores: Bore[], views: Pick<ViewRequest, 'id' | 'out' 
 
 const threadOf = (t: FeatureTolerance): NonNullable<HoleGroup['thread']> => {
   const { name, pitch, tap_drill } = parseThread(t.thread!);
-  return { name, pitch, tap_drill, ...(t.thread_depth ? { depth: t.thread_depth } : {}) };
+  return { name, pitch, ...(t.feature === 'hole' ? { tap_drill } : {}), ...(t.thread_depth ? { depth: t.thread_depth } : {}) };
 };
 
 /** A group in the words of a call-out: "24× Ø3.4 through", "Ø8 H7 (+0.015 / 0) × 4.5 deep · ream · Ra 1.6", "4× M3 through · tap drill Ø2.5". */
@@ -113,7 +113,7 @@ export function describeGroup(g: HoleGroup): string {
   // A thread is its own size and its own exactness: the nominal diameter is in its name.
   const size = g.thread ? g.thread.name : `Ø${g.diameter}${t?.fit ? ` ${t.fit}` : ''}${t && g.limits ? ` (${formatLimits(g.limits)})` : ''}`;
   const run = g.kind === 'shaft' ? ` boss × ${g.length} long` : g.through ? ' through' : ` × ${g.length} deep`;
-  const thread = g.thread ? `${g.thread.depth ? `, thread ${g.thread.depth} deep` : ''}${g.kind === 'hole' ? ` · tap drill Ø${g.thread.tap_drill}` : ''}` : '';
+  const thread = g.thread ? g.kind === 'shaft' ? ` · external thread${g.thread.depth ? ` ${g.thread.depth} long` : ''}` : `${g.thread.depth ? `, thread ${g.thread.depth} deep` : ''} · tap drill Ø${g.thread.tap_drill}` : '';
   // The step that cuts a thread is said by the thread itself.
   const by = g.made_by && !(g.thread && g.made_by.op === 'thread') ? ` · ${MAKING_OP[g.made_by.op].label.toLowerCase()}` : '';
   return `${g.places.length > 1 ? `${g.places.length}× ` : ''}${size}${run}${thread}${by}${t?.ra_um ? ` · Ra ${t.ra_um}` : ''}${t?.note ? ` · ${t.note}` : ''}`;
@@ -130,7 +130,7 @@ export function calloutText(g: HoleGroup): string {
   const first = `${g.tag} · ${g.places.length > 1 ? `${g.places.length}× ` : ''}${size}${run}`;
   const more = [
     !g.thread && t && g.limits ? `(${formatLimits(g.limits)})` : '',
-    g.thread ? `${g.thread.depth ? `thread ${g.thread.depth} deep · ` : ''}${g.kind === 'hole' ? `tap drill Ø${g.thread.tap_drill}` : ''}` : '',
+    g.thread ? g.kind === 'shaft' ? `external thread${g.thread.depth ? ` ${g.thread.depth} long` : ''}` : `${g.thread.depth ? `thread ${g.thread.depth} deep · ` : ''}tap drill Ø${g.thread.tap_drill}` : '',
     g.made_by && !(g.thread && g.made_by.op === 'thread') ? MAKING_OP[g.made_by.op].label.toLowerCase() : '',
     t?.ra_um ? `Ra ${t.ra_um}` : '',
     t?.note ?? '',

@@ -13,7 +13,7 @@ import { boardPhases, buildPlan, stepStatus, unfitted } from '@core/build';
 import { processIssues } from '@core/processChecks';
 import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
-import { groupCounts } from '@core/groups';
+import { groupCounts, groupOf } from '@core/groups';
 import { joints, poseAt } from '@core/joints';
 import { makingIssues } from '@core/making';
 import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '@core/motion';
@@ -32,6 +32,7 @@ import { COXA, FEMUR, GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/d
 import { channelOf } from '@core/samples/hexapod/electronics';
 import { PART } from '@core/samples/hexapod/parts';
 import type { Issue, ModuleLookup, Project } from '@core/types';
+import { assemblyKey, groupKey, treeRows } from '@/features/outline/treeModel';
 import { WireService } from '../wires/WireService';
 import { localCompute, type ComputeApi } from '../compute/ComputeApi';
 import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
@@ -109,6 +110,29 @@ describe('sample: Hexapod H1', () => {
         expect(lookup(project.parts.find((p) => p.id === joint.actuator)!.moduleId)!.id).toBe('motor.servo.ds3218');
       }
     }
+  });
+
+  it('shows the board, battery and camera directly under Electronics in the robot outline', () => {
+    const body = project.assemblies.find((assembly) => assembly.name === 'Body')!;
+    const electronics = project.assemblies.find((assembly) => assembly.parentId === body.id && assembly.name === 'Electronics')!;
+    const open = new Set([groupKey('structure'), assemblyKey('structure', body.id), groupKey('electronics')]);
+    const rows = treeRows(project, open, {
+      groupOf: (part) => groupOf(part, lookup(part.moduleId)),
+      isFastener: (part) => lookup(part.moduleId)?.category === 'fastener',
+      isBoard: (part) => !!lookup(part.moduleId)?.board,
+    });
+    expect(rows).toContainEqual(expect.objectContaining({ kind: 'assembly', assembly: body, open: true }));
+    expect(rows).not.toContainEqual(expect.objectContaining({ kind: 'assembly', assembly: electronics }));
+
+    const groupIndex = rows.findIndex((row) => row.kind === 'group' && row.group === 'electronics');
+    const wiringIndex = rows.findIndex((row) => row.kind === 'group' && row.group === 'wiring');
+    const devices = rows.slice(groupIndex + 1, wiringIndex).filter((row) => row.kind === 'part');
+    for (const name of ['Controller board', 'Battery', 'Camera']) {
+      const matches = devices.filter((row) => row.part.name === name);
+      expect(matches).toHaveLength(1);
+      expect(matches[0]).toMatchObject({ depth: 1, part: { assemblyId: electronics.id } });
+    }
+    expect(devices.find((row) => row.part.name === 'Controller board')).toMatchObject({ board: true });
   });
 
   it('stands on the ground with every foot the same distance from its hip', () => {

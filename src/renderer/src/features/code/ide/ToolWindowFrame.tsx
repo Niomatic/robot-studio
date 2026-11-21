@@ -36,7 +36,7 @@ export function ToolWindowFrame({ id, head, children }: { id: ToolId; head?: Rea
           <Minus size={14} />
         </button>
       </header>
-      <div className="ide-tw-body">{children}</div>
+      <div className="ide-tw-body workspace-dock-scroll">{children}</div>
       <div className={`ide-resize ${t.side}`} onPointerDown={startResize} />
     </section>
   );

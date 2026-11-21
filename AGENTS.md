@@ -2535,6 +2535,34 @@ Sim with its licence); a second machine for long runs; Isaac Lab as an add-on or
 window (proposed: policies beside motions in Motion, a task's files and its Train action in Code, the trainer in Settings — no
 new place, brief 78); which robot is made first.
 
+Added by the owner on 2026-11-20 (version control for a robot project):
+
+218. **Version the whole robot with Git.** Audit the existing project package, design
+     and start its versioning workflow. It must support local history and be able to
+     publish to GitHub, GitLab and other Git hosts. The plan, agent boundaries and
+     acceptance gates are in `docs/project-versioning-plan.md`.
+
+On the same brief, the owner clarified the workflow. **Source Control belongs to the robot
+project the person opens in Robot Studio.** Use the familiar IDE flow (PHPStorm and VS Code):
+enable Git, review changes and diffs, and commit the solid models, assembly, schematic, PCB,
+firmware and the rest of the project together. The person creates a hosted repository, links
+its URL in the studio and pushes the robot from the same interface. History, branch and remote
+operations are available in that workspace and through MCP.
+
+The owner's next clarification is **design each Git screen in a mock-up before implementing
+it**. Project Source Control should guide the person through Initialize Git, the first commit,
+and a Connect remote dialog with recognisable provider icons. The same flow supports GitHub,
+GitLab and other Git hosts, offers real authentication and publishes only when the person
+chooses to send the commit. Use a polished, modern visual design in both themes. The
+interactive prototype is `docs/project-source-control-mockup.html`.
+
+For the Project place, the owner asks for **separate Explorer and Git tabs**. Explorer
+shows the project tree and file preview. Git has its own Commit, History and Remote
+views. The file and folder context menus offer the associated Robot Studio workspace
+where one exists. On Windows, revealing a file selects it in Explorer and opening a
+folder enters that folder. The mock-up comes first and is kept at
+`docs/project-explorer-git-mockup.html`.
+
 Added by the owner on 2026-11-20 (while the first packages of brief 217 ran in sessions of their own; numbered 219: 218 is the
 project-versioning brief written the same day in the main checkout):
 
@@ -2657,6 +2685,196 @@ iterations with 64 environments and exported in 4 min 30 s, the policy in the AI
 robot by the names the URDF gave them, and played once by `simulate_policy` (it did not walk, and was not meant to). No gait, reward or
 terrain was designed; datasets — AI5's second half — are not built.
 
+Added by the owner on 2026-11-20 (Git in the Code place):
+
+221. **Code has a Git tool window for the robot project's existing repository.** The left
+     stripe opens Changes and History, with selectable files and commits that show their
+     diffs beside the source editor. Use PyCharm's tool-window structure as a reference.
+     Code offers a commit workflow in the same repository as Project Source Control, with
+     the complete robot change set available for review before committing (brief 218).
+     The mock-up is `docs/code-source-control-mockup.html`.
+
+Added by the owner on 2026-11-20 (editing and organising designs in Parts):
+
+222. **Parts opens a design in its own CAD window and shows where it is used.**
+     - **Double-click a design to edit it.** Open a separate 3D editing window with
+       a professional CAD toolset. The design is shared by every instance in the robot.
+     - **Place in robot follows the pointer.** Open Robot with a preview of the part
+       that follows the pointer. Place it where the person clicks.
+     - **Show in robot finds every instance.** Select and visibly highlight all uses
+       of that design in green, including across sub-assemblies.
+     - **Assembly is a category of its own in Parts.** Put it alongside 3D print, CNC,
+       laser cut and sheet metal. An assembly groups project parts, motors, boards and
+       other assemblies so they can be browsed and edited together.
+
+Added by the owner on 2026-11-20 (on the Body outline of the Hexapod H1 sample):
+
+223. **Electronics appear only in the Electronics group of the robot's 3D outline.**
+     Each designed PCB appears once as its 3D board, alongside the battery, camera and
+     other electronic devices. Structure is for mechanical parts and sub-assemblies.
+     In H1, the board and camera mounts and their fasteners belong to the Body structure.
+
+Added by the owner on 2026-11-20 (unifying the part design workflow):
+
+224. **New Part and Edit use one professional CAD editor.** Open the same editor in its
+     own window from both actions and preserve the existing Starting shape, material,
+     fabrication and dimensions workflow. Starting shapes are a searchable, categorised,
+     extensible catalog, and a part can also start from a blank sketch. Use SOLIDWORKS
+     as a reference for clear tool groupings and support sketching, extrusion, different
+     types of holes, tapping, and other solid features. Group related operations such as
+     drilling, threading and milling without disturbing the model's rebuild order.
+     Show tools relevant to the part's manufacturing, including single-plane sheet work
+     for laser cutting. One part can use several ordered processes, such as cutting a
+     blank with a laser and bending it as sheet metal, and appears in the relevant
+     categories. Plan before building (`docs/part-design-plan.md`). Assembly design and
+     creation receive their own workflow later.
+
+Added by the owner on 2026-11-20 (visual CAD tools and a working sketch canvas):
+
+225. **Make sketching the main drawing surface of the shared part editor.** New sketch
+     enters a visibly different planar drawing mode with its tools in reach. Use
+     illustrated, labelled commands that depict their operations, grouped into Sketch,
+     solid Features and drilling tools as in a professional CAD application. Make the
+     path from drawing a profile to extruding it visible and usable. Verify drawing,
+     feature creation and editing through the visible controls.
+
+Added by the owner on 2026-11-20 (standard hole and threading tools):
+
+226. **Use familiar, standards-driven tools for robot parts.** Study actual SOLIDWORKS
+     screenshots and its help, then simplify the workflow in Robot Studio's visual
+     language. Provide a Hole Wizard, internal tapping and external die threading.
+     Offer the common ISO metric sizes and applicable DIN screw-seat profiles used
+     in robotics. Keep the catalog small, trace dimensions to their sources, and
+     use the same specifications for editing, agent commands and manufacturing.
+
+227. **Review part design from the designer's seat.** Walk through real part creation
+     and edits and improve the visual cues, tool illustrations and command organization
+     for both simple and complex robot parts. The Robot assembly's part information
+     must expose an immediately visible Edit part action beside or above the fabrication
+     information, opening the existing shared part designer for the selected design.
+
+Added by the owner on 2026-11-20 (on the Assembly category in Parts):
+
+228. **Parts shows assemblies as a visual tree.** Present the robot's assemblies and
+     nested sub-assemblies as a timeline-like tree with connected branches, so the parent
+     of each item and the hierarchy of the whole robot are clear at a glance.
+
+Added by the owner on 2026-11-20 (on the Project Git setup screen):
+
+229. **Show Git setup as a visual workflow.** Use the studio's modern design language
+     to show completed steps, the current action and setup progress. Use curved flow
+     connections where they make the sequence easier to understand. Design and inspect
+     an interactive mock-up before implementation, then check the running result for
+     clarity. Remote is for connecting and managing the current robot's repository.
+     Clone project belongs beside Open project in the top project menu. The mock-up is
+     `docs/project-git-setup-mockup.html`.
+
+230. **Link the part editor's model tree to its 3D geometry in both directions.**
+     Selecting a feature identifies its own surfaces and boundaries on the part,
+     including bores and nested bodies. Picking the geometry reveals its operation
+     in the tree and opens its properties. Orbiting the model preserves the selection.
+
+Added by the owner on 2026-11-20 (on thumbnails in the Parts assembly tree):
+
+231. **Recognise assemblies and their contents from thumbnails in the tree.** Show
+     each assembly's model and a row of small rounded square thumbnails of its contents.
+     Fit the thumbnails to the available row width, with a compact limit and an
+     indication of remaining items. Hovering shows the item's name and quantity.
+
+232. **Keep annotations in a reserved footer and preview part operations before accepting.**
+     Model tools show where the proposed body or cut will go. The designer can place and
+     dimension it, inspect the 3D preview and accept or cancel before it enters the tree.
+     Sketches support editable splines for extrusion and other solid features. Compare
+     the workflow with SOLIDWORKS and verify it by actually drawing and editing a part.
+
+Added by the owner on 2026-11-20 (3D printer actions in Build):
+
+233. **Keep the 3D printer workflow visible on a printed part in Build.** In the
+     expanded part panel, group Slice, Preview, Simulate and Send inside an outlined
+     box whose border carries the 3D printer label. Show the steps in order. Keep
+     unavailable actions visible and explain what unlocks them on hover and keyboard
+     focus, including how to add a 3D printer. When several printers are available,
+     ask which printer to use for the part and keep its slice, toolpath and send
+     destination tied to that choice.
+
+The owner refined the same brief. Let the panel background show through the printer box.
+Use a coordinated gray for its outline, label and icon.
+When the workshop has no printer, use an inline Add a 3D printer link in a short sentence
+that explains that adding it enables slicing and sending from the part panel.
+
+Keep the Make sheet header compact. Put Simulate a G-code file and Export make files
+in one three-dot menu, and keep the main part actions with each part.
+
+After Send copies G-code to a folder, open that folder in the desktop app and explain in
+a dialog what was saved and how to start the print manually. An upload without a start
+request explains how to start from the printer. Report an explicit start as a request
+to the printer, and keep a failed folder open separate from a successful file copy.
+
+234. **Place and edit machining features directly on the part.** Hole Wizard and ISO
+     tapping start with a face pick and show the proposed location, bore and thread depths
+     before Accept. A designer can pull a box face perpendicular to itself, leaving its
+     opposite face fixed, and drag sketch and extrusion dimensions on the model. A live
+     ruler shows the value and snaps in millimetres, with view-scale and fixed increments
+     including 0.1 mm. Try the workflow on an actual part before delivering it.
+
+Added by the owner on 2026-11-20 (on the placement of AI Annotate):
+
+235. **Place AI Annotate in each workspace's own tools or float it in a corner.** At the
+     end of the Robot assembly dock after Controls and at the end of the Schematic
+     sheet dock after View, it is part of the floating toolbar. In PCB it floats at
+     the bottom right above the status bar. In Code it sits before Search in the top
+     toolbar, clear of the editor. In Edit Parts the button floats at the bottom
+     centre of the CAD model viewport. The dock can hold more view tools when needed.
+     This supersedes the annotation footer of brief 232.
+
+The owner refined Edit Parts on 2026-11-20. Keep AI Annotate in the same bottom-centre
+position in 3D and Sketch, just above the sketch dimension readout. Put sketch drawing
+instructions at the top of the canvas so the bottom tools remain clear.
+
+Added by the owner on 2026-11-21 (the Build workspace look):
+
+236. **Design Build to feel like the Robot workspace.** Use the Robot tab as the visual
+     reference. Show a concise mock-up of the proposed Build layout before changing
+     the app. The owner reviews and approves the draft before implementation.
+     The mock-up is `docs/build-workspace-mockup.html`.
+
+The owner refined the draft. Preserve the existing Build step tree with its numbers,
+connecting lines, part pictures and Steps/Files switch. Keep part details open inline,
+raise the expanded row slightly and let the summary and details reflow at narrower
+widths. Use the Robot-style bottom dock with the standard AI Annotate control and a
+small set of meaningful workspace actions. In Build, use Machines in that dock in place
+of the Workshop count in the outline footer. The draft also places Export all there.
+The shared bottom dock is the design direction for other workspaces as well.
+
+The owner approved the revised Build layout. Implement the inline part details and
+responsive raised row, keep the left step tree, and put Machines, Export all and
+AI Annotate in the bottom dock. Run the changes in the live Windows development app.
+
+Added by the owner on 2026-11-21 (the bottom dock across the studio):
+
+237. **Use the Robot and Build bottom dock throughout the studio.** Put AI Annotate
+     in the shared bottom dock in every project tab. Put only a few frequently used
+     actions from the current tab alongside it, so the dock stays quiet and compact.
+
+The owner refined the placement. The dock floats at a shared height above the bottom
+edge by default. Raise it where a workspace's own bottom controls need clearance.
+It takes no layout space from the workspace. For lists and other scrollable content,
+use shared trailing scroll clearance so the last item can scroll above the dock.
+Center the entire dock horizontally, with AI Annotate at the right end of the
+centered group alongside the current tab's actions.
+In PCB, keep the selectable layers and board status together in a continuous
+strip at the bottom edge. Float the centered dock just above this strip so all
+layer controls stay visible and reachable by scrolling at narrow widths.
+In Schematic, show open document tabs in a scrollable strip at the bottom edge.
+Float the centered dock just above that strip while documents are open.
+In Code, keep the editor status in one continuous strip at the bottom edge and
+float the centered dock above it.
+In Motion, keep the timeline at the bottom and float the centered dock above it
+so the motion steps remain directly accessible.
+Use the shared dock placement rule for any tab with a native bottom bar. The dock
+follows the bottom edge of the content area as the bar opens, closes, or resizes,
+without a workspace-specific dock offset.
+
 Added by the owner on 2026-11-21 (shared runtimes for robot projects):
 
 238. **Set up an environment once and let several projects use it.** Define named environments in Settings.
@@ -2676,6 +2894,15 @@ Added by the owner on 2026-11-21 (guided AI workflows):
 
 The owner approved the design and chose the order: build the Add Model wizard and a real offline
 status-light classifier first, then build Train and test both flows inside Robot Studio.
+
+Added by the owner on 2026-11-21 (animated manufacturing guides):
+
+240. **Show how standard workshop operations are done in Build.** Provide reusable,
+     detailed SVG animations for common manufacturing and bench operations, including
+     pressing in hardware, drilling and tapping. A step with a guide has a playable
+     thumbnail alongside its part-specific instructions. Agents discover the standard
+     guides through MCP and assign one to the relevant making step, or provide a
+     custom illustrated guide through the same route.
 
 ### 1.2 Original wording (Persian, verbatim)
 
@@ -4081,6 +4308,16 @@ On building any robot, AI training on NVIDIA's stack, and a plan for agents (202
 > پرامپت به اون سیستم وصل بشه و کار بکنه، عالیه. میتونی این رو هم در نظر بگیری. میخوام یه طرح درست بکنی، ثبتش بکنی که بعد بر اساسش ما
 > یه سری ایجنت بسازیم که هر کدوم رو شروع بکنه به اجرا و تکمیل کردن.
 
+On Git versioning of robot projects (2026-11-20, brief 218):
+
+> می‌خوام دقیق بررسی بکنی ببینی که بر اساس ساختار پروژکتی که روبات استادیوم می‌سازه و اینها، اگر بخوای قابلیت گیت رو بهش اضافه بکنی، چه شکلی باید باشه، چطوری باشه که یه ورژنینگ داشته باشه. حالا می‌تونه لوکال باشه یا این‌که روی در حقیقت مثلا گیتهاب و گیتلب و حالا گیت‌های دیگه هم بتونه پوش بکنه. این رو می‌خوام ارزیابی و چک دقیق بکنی و بعد هم که براش یه پلن خوب طراحی کنی و شروع به اجرایش بکنی.
+
+> ببین، دقت کن منظور من گیت برای پروژه روباتیه که کاربر داره داخل نرم‌افزار روبات استودیو می‌سازه، حالا مثلاً فرض کن ما چه فرزی با PHPStorm مثلاً یه پروژه می‌سازیم، بعد گیت براش add می‌کنیم و مثلاً چنجاش رو می‌بینیم و نسخه‌هاش رو ثبت می‌کنیم و اینا. منظورم همچون چیزیه. پیادهش بکن، حالا VS Code به صورت داخلی چیزایی داره فکر می‌کنم برای گیت open source. یه چیزی من می‌خوام که همه اینا کنار هم باشه، یعنی بخش سالید و طراحی برد و شمایتیک و PCB و هر چیزی که مربوط پروژه هست کامل بتونه تو گیت ثبت بشه. یعنی همچین چیزی رو می‌خوام. گیت دیگه یه پروژهی طرف توی گیت‌هاب درست می‌کنه، بعد لینکش می‌کنه و push می‌کنه و تمام این داستانا. فانکشنالیتیش کامل باشه.
+
+> ازت می‌خوام که بخش گیت رو کامل بکنی، گیت ورژن رو و UI/UXش رو خیلی بهتر بکنی. یعنی مثلا initialize gitش رو که می‌زنه، خب git initialize می‌شه، بعد مثلا first commit داشته باشه، بعد بحث مثلا connect یک گیت remote رو داشته باشه، بزنه دیالوگ باز شه، نشون بده مثلا می‌تونه با GitHub، GitLab یا هر چیزی مثلا authenticate بکنه، بهش بفرسته، همه این گیت‌ها رو باید ساپورت بکنه، آیکونشون رو می‌تونی براشون بذاری. یک UI/UX خیلی خوب می‌خوام داشته باشه این بخش گیت و پروژه Robot Studio و اول برای هر بخشی که می‌خوای پیاده کنی یک موکاپ طراحی کن، دیزاین مدرن، خیلی حرفه‌ای، ویژوال و بعد اجراش کن.
+
+> ببین بخش گیت یه مقدار چیز شده، توهم‌شده. بخش گیت با اکسپلورر رو دو تا تب جدا بذار، به نظرم. مثلا می‌تونی الهام بگیری از IntelliJ، یعنی همین مثلا PHPStorm و این‌ها، که مثلا پروژه، بعد مثلا زیرش بحث کامیت و این‌ها باشه، بعد چیزایی که حالا مربوط به این کاره دیگه، مربوط به این قسمت پروژه، که هیستوری باشه، مثلا هیستوری داشته باشه. اینا رو این‌شکلی بذاری خیلی بهتر و ترتیب. بعلاوه این‌که توی اکسپلور وقتی که روی یه دونه آیتم راست‌کلیک می‌شه، یک کانتکست منویی داشته باشه، مثلا برای این‌که بره ببینتش توی بخش مربوطه، توی همین روبات استودیو. یا این‌که open explorer داشته باشه، جایی که این فایل‌ها هستش یا فولدرها هست، حالا بستگی به این‌که چی باشه، اونجا رو نشون بده. یه همچین چیزی رو می‌خوام برای من با دقت طراحی کنی و پیاده کنی برای بخش پروژه اپمون.
+
 On what else to do while the agents run, and the app run live (2026-11-20, brief 219):
 
 > ببین الان اونا داره که اجرا میشه کاری که گفتی. میخوام بررسی کنی چه کار دیگه ای هست که الان باید انجام بدی و انجامش بده. مهم اینه که
@@ -4222,6 +4459,7 @@ the version pinned exactly.
 | Learning (training on NVIDIA's stack, brief 217) | **Isaac Lab 3.0.0** (BSD-3) kit-less on **Newton 1.6.1** (MuJoCo Warp 3.12.0), PyTorch 2.11.0+cu130, RSL-RL 5.5.1, driven from the command line through **uv 0.13.9** (`uv run isaaclab train … physics=newton_mjwarp`); policies exported with **LEAPP 0.7.2** as ONNX + YAML + safetensors and run with **onnxruntime-node 1.31.1**. Nothing of it is in the app yet (packages L4–L6) | **Spike passed**, 2026-11-20 (`spikes/learning/README.md`; scratch install `D:\RS-L0`, not in the repo): installed (≈ 4.4 GB, 11 min), Cartpole trained and exported, Hexapod H1 as URDF with STL converted and a walk trained 72 min with 4096 robots on the RTX 4090, its ONNX run in Electron's main process (≈ 0.09 ms a step) and a worker (≈ 0.05 ms). Pitfalls written down there: Isaac Lab's `only-managed` Python, `uv run` dropping extras, a generated project with no lock, nested links, video without Kit. **Not run**: Isaac Sim / PhysX (the owner left it out, 6.34 GiB and its own licence), the policy in our own MuJoCo, hardware |
 | Firmware toolchain | `arduino-cli` 1.6.0 | In use, verified |
 | Agent protocol | `@modelcontextprotocol/sdk` | In use |
+| Robot project versioning (brief 218) | Installed native **Git** through shell-free commands in the local server, the approach used by VS Code's Git extension. One opt-in bare repository per project. Git for Windows supplies Credential Manager for HTTPS, and OpenSSH handles SSH. | Changes, diffs, commits, history, branches, recovery copies and remote actions through Project and MCP. See `docs/project-versioning-plan.md`. |
 | Code editor | **Monaco** 0.57.0, the editor of VS Code (`monaco-editor`, MIT, version pinned), behind `features/code/monaco.ts`; native **clangd** 23.1.0 over Microsoft's `vscode-jsonrpc` 8.2.1, behind `src/server/language`; the place around it is JetBrains' structure and default keymap, written by us (brief 116, `docs/code-ide-plan.md`) | **In use**: clangd's protocol — completion, definition, type definition, implementation, references, hover, highlights, signature help, formatting (clang-format), code actions, inlay hints, semantic tokens, folding, prepare-rename and rename across a controller's files — each tested against clangd 23.1.0 (2026-11-15) and looked at in an isolated web sandbox. Rejected for now: `@codingame/monaco-vscode-api` and code-server — both bring VS Code's own layout, settings and extension host, not JetBrains' structure, outside the command layer and the two themes; worth looking at again only if running VS Code extensions becomes a goal. Real installed-board context remains a separate gate. |
 | Serial monitor | **arduino-cli**'s own `monitor` (the pinned toolchain), behind `src/server/serial/SerialMonitor.ts` — no serial library | **Built**, tested with a stand-in process; **not yet run against a real board** (none connected here). |
 | Code colouring (brief 126) | Monaco's own Monarch grammars for C/C++ and Python, extended in `features/code/editor/languages.ts` (functions where declared and called, types, constants, builtins, `self`, decorators, docstrings); clangd's semantic tokens over C++ | **In use**, looked at in a sandbox. VS Code's TextMate grammars (`vscode-textmate` + `vscode-oniguruma`, MIT) would be exact but must be downloaded: not added without the owner's yes. |
@@ -5656,13 +5894,19 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   level with an **Edit** button (the thing's own is the primary one; a click on a level's name shows that level's details; a
   sub-assembly also lists the sub-assemblies right under it). A window that edits a thing says "Open here" at its own level. A new kind of thing that can be edited by itself is a
   new `WindowView` and a level `editorOf` answers for — never a second menu.
-- **The tools of a place are a dock: one row under the work, and no line of text**
+- **The tools of a place are a dock: one centered, floating row at the bottom of the window, and no line of text**
   (brief 81). In Robot: Pose (every joint's slider, on request), Pick faces, Fit — Move /
   Rotate / Snap only while the gizmo moves the selection, Details and Delete while
   something is selected — and, behind a line of its own, Controls. A face picked with
   Pick faces says what it is in a small card right above the dock. In control mode: Controls (to leave) and the Physics switch (on by default; it
   is nowhere else) — and, while Physics is on, behind a line, Grab and Stand up (brief 198) — and nothing more (brief 139): no line
-  of what the drive is doing, no numbers.
+  of what the drive is doing, no numbers. Every project tab, including Robot in control mode, puts AI Annotate on the right
+  of the shared bottom dock, beside the few tools it uses most (brief 237). Put any
+  trailing clearance on the actual scrolling element using `workspace-dock-scroll`,
+  so the last item can scroll above the dock without reducing the workspace height.
+  Put `WorkspaceDock` inside the full-width `workspace-dock-area` and keep native
+  bottom bars in layout below that area. The same inset then applies with or without
+  a bottom bar.
 - **A motion is its actions on lanes over time** (brief 197). Under the robot in Motion: one row to pick, play and record it — a
   round Play, the time, the speed — and under it the sequencer: what starts the motion on the left, what ends it on the right, a
   lane for each part of the robot that acts, its actions as blocks in the lane's colour (named as the code names them, the file
@@ -5720,9 +5964,10 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   presets (and a picture of the step), on / off, a folder. A page with settings a project may set has All projects / This
   project: the person's own, or what the open project sets for itself (saved with it); a setting that is the person's alone
   is greyed there. A value takes effect at once — no Save. Escape, the gear or a place tab leave it.
-- **Notes for the agent are written on what they are about** (briefs 204, 209). Every place has the purple **AI Annotate** button, the same look
-  everywhere with its count of notes waiting — in the place's own bar (the Robot dock, behind a line; the Schematic's and the PCB's
-  headers; the Code toolbar) or, where a place has none, floating in the bottom-right corner (not in control mode). On, a click in
+- **Notes for the agent are written on what they are about** (briefs 204, 209, 235). Every place has the purple **AI Annotate** button, the same look
+  everywhere with its count of notes waiting. It ends the Robot and Schematic sheet docks, floats above the PCB status bar, and
+  sits before Search in the Code toolbar. In the part editor it sits at the bottom centre in both 3D and Sketch, above the sketch readout. Views without a
+  host use the bottom-right corner (not in control mode). On, a click in
   the place picks as it always does, and a small note opens beside it about what was picked — a part, a connection, a track, a
   line of code, a page, else the place —; Enter queues it, the microphone speaks it, Escape puts it away, Escape again ends the
   mode. The queue is closed until it is asked for (brief 210): behind a line on the button, the count of notes waiting and an arrow,
@@ -5814,6 +6059,9 @@ it. What is built, and what has to stay true:
 - **A made part's drawing is a window too** (brief 212): "drawing:<moduleId>", opened from the part or by an agent (`open_window
   {"drawing": …}`). It is no place: it takes nothing out of the main window, and its changes are kept in the drawing's own history
   (`edit:drawing:<moduleId>`). Closed, nothing changes in the main window.
+- **A part design opens from Parts** (brief 222): "design:<moduleId>", opened by double-click, Edit design or
+  `open_window {"design": …}`. The window edits the shared definition, even before an instance is placed.
+  Saving rebuilds the solid and updates every instance. Its history is `edit:design:<moduleId>`.
 - **So is a circuit board as it is made** (brief 214): "board:<boardId>", opened from Make or by an agent (`open_window {"board": …}`),
   to keep beside the bench. It is no place either; "Back into the main window" shows Build.
 - **Closing puts it back; the layout is remembered.** A window of its own that is closed
@@ -6136,7 +6384,10 @@ it, brief 165: net names written on pads, vias and tracks once they can be read;
 | Guided AI workspace | **The AI place starts at a capability** (brief 239, `docs/ai-workspace-mockup.html`, `features/ai`). Overview has illustrated cards, Models has the project's model library, Training has tasks and runs. Add Model offers suggestions, hub search or a local source, then a review before copying or downloading. The bundled Status light classifier adds a real 353-byte ONNX graph and tests two supplied images on the CPU. Models have Test, Use on robot and Details. Train guides task or script setup, review, progress, metrics, stop, logs and opening the output model. In private Windows browser workspaces both sample classes were verified, and a script fitted and exported ONNX. Isaac Lab 3.0.0 was checked from task generation through Review. Hub and native picker flows used local stand-ins. The verification and remaining runtime scopes are in `docs/ai-place-plan.md` §8. |
 | Shared Python environments | **Create a venv once in Settings → Environments and select it for several projects** (brief 238, `server/python/EnvironmentService.ts`). A profile can also link to an existing Python that its owner manages. The app keeps the registry and managed environments in its data folder. Each project's package holds `code.environment` as an ID and uses System Python when it is unset. Local Python Run, Python extension actions and bare Python in the script trainer use the selected profile. An unavailable selection prompts the person to choose another. Isaac Lab manages its runtime in its add-on. `list_python_environments` and five management tools use the same registry as the window. An approved package install uses wheels from PyPI in a managed venv. Proved with real Windows Python and two projects using one environment, with its selection reopened through MCP and an actual Run from Code. Both themes inspected. Install targeting and denial were tested offline. |
 | Desktop shell | Electron window on Windows; `npm run dev` gives hot reload for the UI and auto-restart for the main process / server. The same UI also runs at `http://localhost:5173` in a browser. |
-| Project core | One project, command-based edits, undo/redo, autosave, new / open / export. On disk it is a **package** — see the next two rows and section 6d. |
+| Project core | One project, command-based edits, undo/redo, autosave, new / open / export. On disk it is a **package** — see section 6d. |
+| Project versioning | **Project → Git** (brief 218): Commit, History and Remote are in their own tab. Initialize Git, review added, modified and deleted files, open text diffs, commit the whole package, compare versions, and open a revision as another robot. Create and switch local branches. Link a repository by HTTPS or SSH, Push a reviewed commit, Fetch, fast-forward Pull and Clone. Live edits are preserved when branches have diverged. MCP uses the same service and asks for approval before publishing. One managed repository at `.robotstudio/versions.git` in each project. |
+| Project Explorer | **Project → Explorer** (briefs 93, 109, 218) keeps the package tree and preview. Right-click or Shift+F10 opens the item menu, with a matching studio workspace where available. On desktop a file is selected in Windows Explorer and a folder opens at its own location. The server resolves only entries of the current project package. Explorer keeps its selection, expanded folders and preview while Git is in front. Mock-up: `docs/project-explorer-git-mockup.html`. |
+| Guided Git setup | **Initialize Git → Create first commit** shows local progress, with **Connect remote** as an optional step (briefs 218, 229). The flow uses curved connectors and respects reduced motion. **Clone project…** is beside **Open project…** in the top project menu. Both dialogs recognise GitHub, GitLab, Bitbucket, Azure Repos and standard HTTPS or SSH hosts. **Test connection** reads branch information, and **Check push access** performs a dry run in the publication review. The user reviews the exact commit and branch before publishing. Both themes follow `docs/project-git-setup-mockup.html`. |
 | Project package | **A project is a folder in a standard layout with one manifest — the project's file, `project.rsproj` — that names every file** (briefs 90, 91, 157; `docs/project-format.md`, `src/core/package`, `src/server/package`): `mechanical/` (assembly, mates, wires, one file per motion), `electrical/schematic/` (netlist, sheet), `electrical/pcb/` (the board), `code/<controller>/` (the real source files), `controls/`, `custom/` (one file per part designed here), `library/<category>/` (a copy of every standard part the robot uses) and `assets/models/` (imported STEP files — they now travel with the project); the schematic's wires drawn by hand are `electrical/schematic/wires.json`, and every picture of a part, a board or a group is a file of its own in `electrical/schematic/pictures/` (`part-U1.webp`; the JSON names it by `image`, the manifest lists it as `holds: "image"`, a reader puts it back as the data the project keeps — brief 114). The project in memory is still one document: the package is that document told in files, and reading it back gives the same project (asserted on a project with something in every corner, and on the whole hexapod). Autosave writes only the files that changed, each whole (temporary file, then rename), the manifest last; it removes the text files the project no longer has and never touches a file it did not list. **Export project** writes the package as one `<name>.robotstudio` file — a plain zip inside (the hexapod is 52 files, 72 KB); **Open project** is one way in for both (the dialog shows `.rsproj` and `.robotstudio` together): a folder's `project.rsproj` (or the folder), or a `.robotstudio` file, unpacked into a new folder of the projects folder and opened from there — told apart by what the file holds, not its name (brief 157). What was written before opens too: a folder whose manifest is still `project.robotstudio` (renamed `project.rsproj` by its next save; the recent list, its picture and the project opened last follow), a `.robotstudio.zip` export (a second choice of the dialog), and a single-file project from before packages (converted into a folder beside it; the old file is left). A package that cannot be read is refused whole — a missing file, a path that leaves the folder, a newer format — and is never overwritten by an empty project. A part of somebody else's library comes with the package and is used from it. Agents: `list_project_files`, `read_project_file`, `export_project`, `open_project`. |
 | Project place | The seventh place (brief 93): on the left the project folder as it is saved — the standard folders, every file with its name and size, the library folded; **every folder has an icon of its own** (brief 110, `FolderIcon`): a folder in the colour of its side of the robot with that side's sign cut out of its front — a gear for Mechanical, play for Motions, a bolt for Electrical, connections for Schematic, a board for PCB, brackets for Code, a chip for a controller's folder, a gamepad for Controls, a wrench for Custom parts, a package for the Library and the category's own sign for each of its folders — drawn in SVG from the tokens, so both themes hold (the same icons head the folder tiles of the manifest's page); on the right the file that is picked, **as what it means** (brief 109, `features/project/views`): the manifest as the robot with its numbers and one tile per standard folder; the **assembly** as its parts by standard group, its sub-assemblies (a click opens one in Robot) and every kind of part with how many, made or bought; the **mates** as the joints of each sub-assembly with their travel and what drives them; the **wires** as a cut list and every wire from end to end; a **motion** as its time line, its flow steps with the code behind each, the joints it moves and the keys that play it; the **netlist** as supplies, ground and signals with their pins (by the kind of pin on them); the boards and drawing pages; the **board** as its copper with size, layers, tracks and what is still to route; the build targets; a **source file** as what its opening comment says it is for, what it does (its functions with the comment above each — a click shows the code at that line), its settings and types, what it brings in and what uses it (another file, a motion step, a control); the **controls** as cards — the keys on caps, what each does and what then happens, what it arrives by; the **connections** as the path a command takes — who sends it, how, to which board — with what each carries; a **part** (custom or standard) in 3D to turn, beside its sheet: how it is made (process, material, fill, tolerances, STL / STEP / drawing), where the robot has it, its specifications, mounting points and pins. **Source** shows any file in VS Code's editor (Monaco, now also with JSON): a controller's source file is edited there and saved as it is typed, with the compiler's messages; every other file is read only. Links in a view lead to the other files of the package; "Open in …" leads to the place that works on it; Open…, Export… and the folder are at the bottom. It is built from the manifest alone, so a file the standard gains appears by itself (as its source until it has a view). Looked at in an isolated web sandbox on the hexapod, both themes, wide and narrow. |
 | Module catalog | 284 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block — since brief 148 the popular sizes of the standard library, made from its rows under the ids they always had; every other bearing is found by its designation), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 129 fasteners (117 of them the popular sizes of the standard library — screws, set screws, nuts, lock nuts, washers, retaining rings and pins, made from its tables; the 29 screws, nuts and washers that were written by hand are among them under the ids they always had — and twelve M3 standoffs, which no standard's table holds: seven of them male–female, M3 × 10 … 40, a stud below, a tapped hole above), extrusions, rods, rails, pulleys, couplings, lead screws, wheels, 16 kinds of wire, 8 passives and connectors. |
@@ -6457,8 +6708,7 @@ Evidence: `docs/verification/2026-11-15-pcb-netclasses.md`.
   `node_modules` by junction has to link or install `runtimes/onnx/node_modules` too — without it the block says the runtime is not
   installed and its tests are skipped; that a packaged app carries `runtimes/` is wired and not proved (no installer); not tried on Linux
   or macOS. The real policy was tried by hand in a sandbox, not in a test (it is not in the repository). Looked at in an offscreen viewer
-  and over MCP, not in the owner's window. Seen on the way and not this step's: in a place without a bar of its own the corner's
-  background-work chip lies over the floating AI Annotate button while a job runs.
+  and over MCP, not in the owner's window.
 - Code from the model (brief 219, package C4): **tables, not functions** — the files hold the joints, the tree, the limbs and the
   motions; no forward or inverse kinematics is generated (H1's firmware keeps its own leg IK and reads the model's numbers), no
   interpolation of a motion's table, no bus set-up beyond the list of devices, and of the controls only those a board handles as

@@ -25,6 +25,7 @@
 .window-title.file .name { font: 500 12.5px var(--mono); }
 .window-project { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); }
 @media (max-width: 899px) { .window-bar .window-project, .window-bar .brand-slash { display: none; } }
+@media (max-width: 800px) { .window-bar:has(.window-title.file) .status .pill { gap: 0; padding-inline: 8px; font-size: 0; } }
 
 /* A source file in a window of its own: the editor, edge to edge. */
 .file-window { position: absolute; inset: 0; }

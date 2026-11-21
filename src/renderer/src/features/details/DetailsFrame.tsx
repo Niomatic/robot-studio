@@ -5,7 +5,7 @@ import { Tabs, type TabInfo } from '@/ui/Tabs';
 import { TextField } from '@/ui/TextField';
 
 /** The head of the Details panel: what the thing is — its picture in its colour, its name (typed over to rename it), where it is — and the way out (none when the panel is `pinned`: part of its window). */
-export function DetailsHead({ icon, tint, name, onRename, sub, pinned }: { icon: ReactNode; tint: string; name: string; onRename?(name: string): void; sub: ReactNode; pinned?: boolean }) {
+export function DetailsHead({ icon, tint, name, onRename, sub, action, pinned }: { icon: ReactNode; tint: string; name: string; onRename?(name: string): void; sub: ReactNode; action?: ReactNode; pinned?: boolean }) {
   const setDetails = useApp((s) => s.setDetails);
   return (
     <header className="dt-head">
@@ -16,6 +16,7 @@ export function DetailsHead({ icon, tint, name, onRename, sub, pinned }: { icon:
         {onRename ? <TextField className="dt-name" value={name} onCommit={onRename} /> : <div className="dt-name">{name}</div>}
         <div className="dt-sub">{sub}</div>
       </div>
+      {action}
       {!pinned && (
         <button className="icon-btn" title="Close (Esc)" onClick={() => setDetails(false)}>
           <X size={15} />
@@ -37,7 +38,7 @@ export function DetailsBody({ of, children }: { of: string; children: ReactNode 
     ref.current?.scrollTo(0, 0);
   }, [of]);
   return (
-    <div ref={ref} className="dt-body" role="tabpanel">
+    <div ref={ref} className="dt-body workspace-dock-scroll" role="tabpanel">
       {children}
     </div>
   );

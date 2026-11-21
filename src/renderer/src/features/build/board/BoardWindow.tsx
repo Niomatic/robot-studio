@@ -2,7 +2,6 @@ import { CircuitBoard, Cpu } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BOARD_FORMATS, BOARD_PHASES, PHASE_LABEL, PHASE_WHAT, boardPhases, type BoardPhase } from '@core/build';
 import { useAnnotatePlace } from '@/features/annotate/targets';
-import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 import { useApp, useIssues } from '@/state/store';
 import { Tabs } from '@/ui/Tabs';
 import { ExportMenu } from '../make/ExportMenu';
@@ -49,7 +48,6 @@ export function BoardWindow({ boardId }: { boardId: string }) {
           </p>
         </div>
         <div className="bw-head-actions">
-          <AnnotateButton />
           <button className="btn" onClick={() => openPcb(board.id)}>
             <CircuitBoard size={14} /> Open in PCB
           </button>
@@ -57,7 +55,7 @@ export function BoardWindow({ boardId }: { boardId: string }) {
         </div>
       </header>
       {!b ? (
-        <div className="bw-body">
+        <div className="bw-body workspace-dock-scroll">
           <p className="bd-none">Nothing is placed on this board yet. In PCB, place the parts that belong on it and route it: how it is ordered, soldered and checked appears here.</p>
         </div>
       ) : (
@@ -69,7 +67,7 @@ export function BoardWindow({ boardId }: { boardId: string }) {
             onPick={setPhase}
             tabs={BOARD_PHASES.map((p, i) => ({ id: p, label: PHASE_LABEL[p], title: `${PHASE_WHAT[p]} — ${phases[p].verdict}`, icon: <span className={`bd-phase-n ${phases[p].state}`}>{i + 1}</span> }))}
           />
-          <div className="bw-body">
+          <div className="bw-body workspace-dock-scroll">
             <div className={`bd-verdict bd-phase-verdict ${phases[phase].state}`}>
               <span className="dot" />
               <b>{PHASE_WHAT[phase]}.</b> {phases[phase].verdict}

@@ -4,7 +4,7 @@ import { refKey } from '../editor/sources';
 import { useCode } from './codeStore';
 import { FileIcon } from './FileIcon';
 
-/** Where the caret is, at the foot of the editor as JetBrains shows it: file › namespace › function. A click goes there. */
+/** Where the caret is: file › namespace › function. A click goes there. */
 export function Breadcrumbs() {
   const active = useCode((s) => s.active);
   const line = useCode((s) => s.caret.line);

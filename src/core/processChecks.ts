@@ -1,7 +1,9 @@
+import { designTolerances } from './drawing/featureThreads';
 import { describeRef } from './making';
+import { manufacturingProcesses } from './makingProcesses';
 import { insertHole } from './processGuides';
 import { shopOf } from './shops';
-import type { FeatureRef, FeatureTolerance, Issue, MakingStep, ModuleLookup, Project } from './types';
+import type { FeatureRef, Issue, MakingStep, ModuleLookup, Project } from './types';
 
 /**
  * What a made part asks of its shop that the shop cannot do (brief 174) — the rules of core/processGuides.ts
@@ -28,12 +30,12 @@ export function processIssues(project: Project, lookup: ModuleLookup): Issue[] {
     if (!def || !made || made.process === 'pcb') continue;
     const shop = shopOf(made);
     const steps = made.steps ?? [];
-    const tolerances: FeatureTolerance[] = made.tolerances ?? [];
+    const tolerances = designTolerances(def);
     const say = (code: string, message: string) => issues.push({ severity: 'warning', code, message: `${def.name}: ${message}`, parts });
 
     if (shop === '3d-print') {
       // A thread in the plastic itself: no insert is named for that hole.
-      const tapped = tolerances.filter((t) => t.thread && !stepsOn(steps, ['insert'], t).some((s) => s.on));
+      const tapped = tolerances.filter((t) => t.feature === 'hole' && t.thread && !stepsOn(steps, ['insert'], t).some((s) => s.on));
       const small = tapped.filter((t) => Number(/^M(\d+(?:\.\d+)?)/i.exec(t.thread!)?.[1]) < 6);
       if (small.length) {
         const names = [...new Set(small.map((t) => t.thread!))];
@@ -50,7 +52,7 @@ export function processIssues(project: Project, lookup: ModuleLookup): Issue[] {
       if (left.length) say('make.fit_step', `${left.map((t) => `${t.fit} on ${describeRef(t)}`).join(', ')} ${left.length === 1 ? 'is a fit' : 'are fits'} no step of its route makes: ${how}, a hole is not that exact. Add a "ream" or "bore" step that names ${left.length === 1 ? 'it' : 'them'} (set_making) and model the hole to be finished to size — or ask for no more than the shop holds.`);
     }
 
-    if (shop === 'laser-cut' && made.stock?.form === 'sheet') {
+    if (manufacturingProcesses(made).includes('laser-cut') && made.stock?.form === 'sheet') {
       const thick = made.stock.size[0];
       const named: FeatureRef[] = [...tolerances, ...steps.flatMap((s) => (s.op === 'drill' ? [] : (s.on ?? [])))];
       const drilled = (r: FeatureRef) => stepsOn(steps, ['drill', 'ream', 'bore'], r).some((s) => s.on);

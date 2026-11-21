@@ -38,6 +38,16 @@ describe('Parts inventory', () => {
     expect(filterParts(entries, '', 'unassigned').map((e) => e.module)).toEqual([imported]);
     expect(filterParts(entries, '', 'all')).toHaveLength(2);
   });
+
+  it('finds the same definition through laser and sheet metal without inferring CNC from bench work', () => {
+    const module = plate('Cover', 'acrylic');
+    module.manufacturing = { process: 'laser-cut', material: 'Aluminium 5052', steps: [{ op: 'laser' }, { op: 'bend' }, { op: 'thread' }] };
+    const entries = [{ module, quantity: 3 }];
+    expect(filterParts(entries, '', 'laser-cut')).toEqual(entries);
+    expect(filterParts(entries, 'sheet metal', 'sheet-metal')).toEqual(entries);
+    expect(filterParts(entries, '', 'cnc')).toEqual([]);
+    expect(filterParts(entries, '', 'all')).toEqual(entries);
+  });
 });
 
 describe('Part dimensions', () => {

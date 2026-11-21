@@ -3,7 +3,8 @@ import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardFiles, boardPh
 import { MAX_ASSEMBLY_STEPS } from '@core/commands/assemblySteps';
 import { extensionSummary } from '@core/commands/extensions';
 import { PLATFORM_INFO } from '@core/extensions';
-import { MAKING_OP } from '@core/making';
+import { MAKING_OP, MAKING_OPS } from '@core/making';
+import { STANDARD_MAKING_GUIDES } from '@core/makingGuides';
 import { GUIDED_SHOPS, processGuide } from '@core/processGuides';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
 import { materialSettingText } from '@core/materialSettings';
@@ -50,9 +51,9 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             machine: SHOP_INFO[g.shop].machine,
             pieces: g.pieces,
             mass_g: g.mass_g,
-            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, print: i.print, route: i.steps.map((s) => stepLine(s)), files: i.formats.map((f) => `${i.file}.${f}`) })),
+            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, print: i.print, route: i.steps.map((s) => stepLine(s)), steps: i.steps, files: i.formats.map((f) => `${i.file}.${f}`) })),
           })),
-          bench: plan.bench.map((b) => ({ work: MAKING_OP[b.op].label, part: b.part, quantity: b.quantity, what: b.what, tool: b.tool })),
+          bench: plan.bench.map((b) => ({ work: MAKING_OP[b.op].label, part: b.part, quantity: b.quantity, what: b.what, tool: b.tool, guide: b.guide })),
           tools: benchTools(plan.bench),
           // What a workshop would have to ask: complete each with set_making / set_tolerances until none is left.
           unsaid: makeIssues(issues).map((i) => ({ code: i.code, message: i.message })),
@@ -67,7 +68,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             // How the machine works the materials of these parts (set_machine_material): what is set on it, or what its slicer is told.
             materialSettings: s.settings.map((m) => materialSettingText(s.machine!.kind, m)),
           })),
-          guides: 'get_process_guide gives the design rules of each shop: read the one a part is made in before designing it.',
+          guides: 'Read the shop rules with get_process_guide and discover illustrated steps with list_making_guides. Assignments are in each part’s steps and in bench.',
           // The circuit boards are made here too (brief 214): ordered, soldered, checked before they go into the robot.
           boards: plan.boards.map((b, i) => {
             const phases = boardPhases(b, issues, i === 0);
@@ -107,6 +108,15 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
         files: plannedFiles(plan).map((f) => f.path),
       };
     },
+  );
+
+  tool(
+    'list_making_guides',
+    {
+      description: 'Discover standard illustrated manufacturing guides, their compatible operations and their phases. Filter by op to choose a guide for a route step, then assign its id using set_making steps[].guide.',
+      input: { op: z.enum(MAKING_OPS).optional().describe('One manufacturing operation, such as insert or drill') },
+    },
+    (a) => ({ guides: a.op ? STANDARD_MAKING_GUIDES.filter((guide) => guide.operations.some((op) => op === a.op)) : STANDARD_MAKING_GUIDES }),
   );
 
   tool(

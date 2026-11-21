@@ -33,6 +33,7 @@ function EditableSource({ partId, path, reveal }: { partId: string; path: string
       </div>
       <Editor
         key={`${projectId}:${partId}:${path}`}
+        dockPadding
         sourceFile={file}
         value={text}
         language={languageOf(path)}
@@ -59,7 +60,7 @@ function ReadOnlySource({ file, listing, place }: { file: PackageFile; listing: 
       {text === null ? (
         <div className="source-wait">Reading…</div>
       ) : (
-        <Editor key={file.path} value={text} language={languageOf(file.path)} readOnly diagnostics={NO_DIAGNOSTICS} reveal={null} onEdit={() => undefined} isPending={() => false} lastSent={() => null} />
+        <Editor key={file.path} value={text} language={languageOf(file.path)} readOnly dockPadding diagnostics={NO_DIAGNOSTICS} reveal={null} onEdit={() => undefined} isPending={() => false} lastSent={() => null} />
       )}
     </>
   );

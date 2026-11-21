@@ -1,5 +1,7 @@
 import { circlePoints, extrude, rectPoints, tube, cyl } from './catalog/helpers';
 import type { Feature } from './solid';
+import { bentFlange } from './templateBent';
+import { slottedPlate, stockBlock } from './templateStock';
 import { PROCESS_LABEL, type Category, type Geometry, type ManufacturingProcess, type MechPort, type ModuleDef, type SpecValue, type Vec2, type Vec3 } from './types';
 
 /**
@@ -29,11 +31,24 @@ export interface TemplateResult {
   features?: Feature[];
 }
 
+export const TEMPLATE_FAMILY_LABEL = {
+  stock: 'Stock',
+  profiles: 'Plates & profiles',
+  sheet: 'Sheet metal',
+  mounts: 'Mounts',
+  round: 'Round parts',
+  drive: 'Drive',
+} as const;
+
+export type TemplateFamily = keyof typeof TEMPLATE_FAMILY_LABEL;
+
 export interface PartTemplate {
   id: string;
   name: string;
   description: string;
   category: Category;
+  family: TemplateFamily;
+  recommendedProcess?: ManufacturingProcess;
   params: TemplateParam[];
   build(p: Record<string, number>, color: string): TemplateResult;
 }
@@ -95,6 +110,7 @@ const plate: PartTemplate = {
   name: 'Plate with holes',
   description: 'Flat rectangular plate with rounded corners and a grid of through-holes. Lies in XY, bottom face on z = 0.',
   category: 'structure',
+  family: 'profiles',
   params: [
     { key: 'width', label: 'Width (X)', unit: 'mm', default: 120, min: 5, max: 2000 },
     { key: 'depth', label: 'Depth (Y)', unit: 'mm', default: 80, min: 5, max: 2000 },
@@ -136,6 +152,7 @@ const lBracket: PartTemplate = {
   name: 'L-bracket',
   description: 'Right-angle bracket: a base leg along +X on z = 0 and an upright leg along +Z, both with a row of holes.',
   category: 'structure',
+  family: 'mounts',
   params: [
     { key: 'width', label: 'Width (Y)', unit: 'mm', default: 40, min: 5, max: 1000 },
     { key: 'base_length', label: 'Base leg length', unit: 'mm', default: 40, min: 5, max: 1000 },
@@ -189,6 +206,7 @@ const nema17Mount: PartTemplate = {
   name: 'NEMA 17 motor mount',
   description: 'L-bracket with the NEMA 17 pattern (Ø22.5 pilot, 4× M3 on 31 mm) in the upright leg. The motor sits over the base on the −X side; its shaft passes through toward +X.',
   category: 'structure',
+  family: 'mounts',
   params: [
     { key: 'width', label: 'Width (Y)', unit: 'mm', default: 50, min: 44, max: 200 },
     { key: 'base_length', label: 'Base leg length', unit: 'mm', default: 50, min: 15, max: 300 },
@@ -244,6 +262,7 @@ const shaft: PartTemplate = {
   name: 'Shaft / axle',
   description: 'Plain round shaft along Z, centred on the origin.',
   category: 'linear',
+  family: 'round',
   params: [
     { key: 'diameter', label: 'Diameter', unit: 'mm', default: 8, min: 0.5, max: 200, step: 0.5 },
     { key: 'length', label: 'Length', unit: 'mm', default: 100, min: 1, max: 3000 },
@@ -273,6 +292,7 @@ const spacer: PartTemplate = {
   name: 'Spacer / bushing',
   description: 'Round tube along Z, bottom face on z = 0. Use it as a spacer, sleeve or plain bushing.',
   category: 'fastener',
+  family: 'round',
   params: [
     { key: 'outer_diameter', label: 'Outer diameter', unit: 'mm', default: 8, min: 1, max: 500, step: 0.5 },
     { key: 'inner_diameter', label: 'Inner diameter', unit: 'mm', default: 3.2, min: 0.5, max: 499, step: 0.1 },
@@ -302,6 +322,7 @@ const spurGear: PartTemplate = {
   name: 'Spur gear',
   description: 'Metric spur gear along Z. Pitch diameter = module × teeth; two gears mesh when their centres are (d1 + d2) / 2 apart. Tooth shape is simplified (trapezoidal), fine for layout — not for manufacturing.',
   category: 'transmission',
+  family: 'drive',
   params: [
     { key: 'module', label: 'Module', unit: 'mm', default: 1, min: 0.2, max: 20, step: 0.1 },
     { key: 'teeth', label: 'Teeth', default: 24, min: 6, max: 400, integer: true },
@@ -342,6 +363,7 @@ const wheelTemplate: PartTemplate = {
   name: 'Wheel',
   description: 'Simple wheel along Z: rubber tyre on a hub with a bore.',
   category: 'wheel',
+  family: 'drive',
   params: [
     { key: 'diameter', label: 'Diameter', unit: 'mm', default: 80, min: 10, max: 1000 },
     { key: 'width', label: 'Width', unit: 'mm', default: 25, min: 2, max: 500 },
@@ -373,6 +395,7 @@ const disc: PartTemplate = {
   name: 'Disc / flange',
   description: 'Round plate along Z with a centre bore and a bolt circle. Bottom face on z = 0.',
   category: 'structure',
+  family: 'profiles',
   params: [
     { key: 'diameter', label: 'Diameter', unit: 'mm', default: 60, min: 4, max: 2000 },
     { key: 'thickness', label: 'Thickness', unit: 'mm', default: 4, min: 0.5, max: 200, step: 0.5 },
@@ -407,7 +430,7 @@ const disc: PartTemplate = {
   },
 };
 
-export const TEMPLATES: PartTemplate[] = [plate, lBracket, nema17Mount, disc, shaft, spacer, spurGear, wheelTemplate];
+export const TEMPLATES: PartTemplate[] = [plate, lBracket, nema17Mount, disc, shaft, spacer, spurGear, wheelTemplate, stockBlock, slottedPlate, bentFlange];
 
 export function getTemplate(id: string): PartTemplate {
   const t = TEMPLATES.find((x) => x.id === id);
@@ -436,7 +459,7 @@ export interface TemplateRequest {
   template: string;
   params?: Record<string, number>;
   material?: string;
-  /** How the part will be made; defaults to the usual process for the material. */
+  /** How the part will be made; defaults to the template's recommendation or material's usual process. */
   process?: ManufacturingProcess;
   name?: string;
   /** Module id; generated when omitted. */
@@ -469,7 +492,7 @@ export function buildTemplateModule(req: TemplateRequest): ModuleDef {
     ports: built.ports,
     refPrefix: 'P',
     source: 'project',
-    manufacturing: { process: req.process ?? material.process, material: material.name },
+    manufacturing: { process: req.process ?? template.recommendedProcess ?? material.process, material: material.name },
     ...(built.features ? { solid: { features: built.features, color: material.color } } : {}),
     parametric: { template: template.id, params, material: material.id },
   };

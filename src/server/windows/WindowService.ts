@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
-import type { ServerPush } from '@core/protocol';
+import type { RobotPartsAction, ServerPush } from '@core/protocol';
 import type { Workspace } from '@core/types';
-import { MAIN_WINDOW, MAX_WINDOWS, fallbackPlace, heldPlaces, parseView, placeOf, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
+import { MAIN_WINDOW, MAX_WINDOWS, fallbackPlace, heldPlaces, isDesign, parseView, placeOf, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import type { ProjectStore } from '../store';
 
 /** A window that is connected: what it shows (null = a main window) and the way to tell it something. */
@@ -66,7 +66,7 @@ export class WindowService extends EventEmitter {
   /** Takes a view out into a window of its own; one that is out already comes forward. */
   open(key: unknown, atCursor = false): StudioWindow {
     const view = parseView(key);
-    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1"), a made part\'s drawing ("drawing:custom.arm") or a circuit board as it is made ("board:PCB1").');
+    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1"), a part design ("design:custom.arm"), a manufacturing drawing ("drawing:custom.arm") or a circuit board as it is made ("board:PCB1").');
     const id = viewKey(view);
     if (!this.list.some((w) => w.id === id)) {
       if ('place' in view && !fallbackPlace([...heldPlaces(this.list), view.place])) throw new Error('One place has to stay in the main window.');
@@ -78,6 +78,10 @@ export class WindowService extends EventEmitter {
         if (part.route) throw new Error(`${view.part} is a wire: it has no shape of its own to edit — its details say what it is.`);
         const board = this.store.project.customModules.find((def) => def.id === part.moduleId)?.board;
         if (board) throw new Error(`${view.part} is board ${board.id} as its PCB makes it: it is edited in the PCB place (set_ui_state workspace "pcb", boardId "${board.id}").`);
+      }
+      if ('design' in view) {
+        const def = this.store.project.customModules.find((m) => m.id === view.design);
+        if (!def || def.board) throw new Error(`There is no editable part design "${view.design}" in this project.`);
       }
       if ('drawing' in view) {
         const def = this.store.project.customModules.find((m) => m.id === view.drawing);
@@ -107,15 +111,15 @@ export class WindowService extends EventEmitter {
    * Shows a place where it lives: in its own window when it has one, in the main window
    * otherwise. `focus` also brings that window forward — for a person who asked, never for an agent.
    */
-  show(workspace: Workspace, opts: { origin: string; focus?: boolean; code?: CodeTarget }): void {
+  show(workspace: Workspace, opts: { origin: string; focus?: boolean; code?: CodeTarget; robot?: RobotPartsAction }): void {
     const place = placeOf(workspace);
-    const goto: ServerPush = { type: 'goto', workspace, ...(opts.code ? { code: opts.code } : {}) };
+    const goto: ServerPush = { type: 'goto', workspace, ...(opts.code ? { code: opts.code } : {}), ...(opts.robot ? { robot: opts.robot } : {}) };
     const own = [...this.clients].filter((c) => c.view && 'place' in c.view && c.view.place === place);
     if (own.length) for (const c of own) c.send(goto);
     else {
       this.store.setUi({ workspace }, opts.origin);
       // The main window follows the store by itself; told directly, it also leaves its Home page and takes the line of code.
-      if (opts.focus || opts.code) for (const c of this.clients) if (!c.view) c.send(goto);
+      if (opts.focus || opts.code || opts.robot) for (const c of this.clients) if (!c.view) c.send(goto);
     }
     if (opts.focus) this.focus(own.length ? viewKey({ place }) : MAIN_WINDOW);
   }
@@ -135,6 +139,7 @@ export class WindowService extends EventEmitter {
       this.store.setUi({ workspace: view.place }, 'window');
       return this.focus(MAIN_WINDOW);
     }
+    if (isDesign(view)) return this.show('mechanical', { origin: 'window', focus: true });
     // A drawing, or a board as it is made, goes back to where it is made.
     if ('drawing' in view || 'board' in view) return this.show('build', { origin: 'window', focus: true });
     // What was edited by itself is shown in the robot again: the sub-assembly opened, or the part selected.

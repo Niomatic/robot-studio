@@ -10,7 +10,7 @@
 .bw-then { display: inline-flex; align-items: center; gap: 5px; margin-left: 12px; color: var(--text-3); }
 .bw-head-actions { display: flex; align-items: center; gap: 8px; }
 .bw-tabs { flex: none; padding: 0 22px; border-bottom: 1px solid var(--line); }
-.bw-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 28px; }
+.bw-body { --workspace-scroll-padding: 28px; flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 28px; }
 .bw-body > .bd-verdict { margin: 12px 0 4px; }
 .bw-body > .bd-verdict b { color: var(--text); font-weight: 650; }
 

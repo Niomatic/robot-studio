@@ -1,7 +1,8 @@
 import { MAKING_OP, stepNote, stockText } from '../making';
 import { PROCESS_LABEL, type Bounds, type MakingOp, type ModuleDef, type Projection, type Vec2, type Vec3 } from '../types';
 import { annotate, type AutoAnnotation } from './annotate';
-import { boresOf, describeTolerance, unmatched, type Bore } from './bores';
+import { describeTolerance, unmatched, type Bore } from './bores';
+import { designTolerances, drawingBores } from './featureThreads';
 import { arrow, centreCross, TEXT } from './dimension';
 import { hatchLines, loopOf } from './hatch';
 import { describeGroup, holeGroups, type HoleGroup } from './holes';
@@ -24,7 +25,7 @@ import { extent, type Frame, type ViewId } from './views';
  */
 
 export interface DrawingInput {
-  def: Pick<ModuleDef, 'id' | 'name' | 'mass_g' | 'manufacturing'>;
+  def: Pick<ModuleDef, 'id' | 'name' | 'mass_g' | 'manufacturing' | 'solid'>;
   bounds: Bounds;
   frame: Frame;
   projection: Projection;
@@ -207,8 +208,9 @@ export function composeDrawing(input: DrawingInput & { setup?: DrawingSetup }): 
   const plan = off.has('plan') ? undefined : flat('plan');
   const side = off.has('side') ? undefined : flat('side');
   const section = off.has('section') ? undefined : flat('section');
-  const bores = boresOf(geometry.cylinders);
-  const { groups, oblique } = holeGroups(bores, [main, flat('plan'), flat('side')].map((v) => v.request), bounds, made);
+  const bores = drawingBores(geometry.cylinders, def.solid?.features);
+  const tolerances = designTolerances(def);
+  const { groups, oblique } = holeGroups(bores, [main, flat('plan'), flat('side')].map((v) => v.request), bounds, made, tolerances);
   const holesOnViews = setup?.holes ? setup.holes === 'dimensioned' : fewHoles(groups);
   const marks: Mark[] = sheetFrame(paper).map((m) => ({ ...m, owner: 'sheet' }));
   const warnings: string[] = [];
@@ -272,7 +274,7 @@ export function composeDrawing(input: DrawingInput & { setup?: DrawingSetup }): 
   }
 
   for (const view of [main, plan, side, off.has('iso') ? undefined : { lines: answer('iso') }]) if (view?.lines.error) warnings.push(`A view is not drawn: ${view.lines.error}.`);
-  const stray = unmatched(bores, made?.tolerances ?? []);
+  const stray = unmatched(bores, tolerances);
   for (const t of stray) warnings.push(`A tolerance applies to nothing: no ${describeTolerance(t)} was found on the part.`);
   if (oblique.length) warnings.push(`${oblique.length} round ${oblique.length === 1 ? 'face is' : 'faces are'} square to no view and not dimensioned: ${oblique.map((b) => `${b.kind} Ø${b.diameter}`).join(', ')}. Add a view or a dimension by hand.`);
   // What the drawing's own dimensions leave to the solid: faces at an angle. Not a fault — said, so that whoever draws it can add an angle.
@@ -305,7 +307,8 @@ export function composeDrawing(input: DrawingInput & { setup?: DrawingSetup }): 
     made?.tolerance ? `Sizes without a tolerance of their own: ISO 2768-${made.tolerance} (${TOLERANCE_CLASS_LABEL[made.tolerance]}).` : 'No general tolerance is set: sizes without a tolerance of their own are not controlled.',
     ...(made?.ra_um || made?.finish ? [`Surfaces${made.ra_um ? ` Ra ${made.ra_um} µm` : ''}${made.finish ? `${made.ra_um ? ',' : ''} ${made.finish}` : ''}, unless stated at the feature.`] : []),
     ...(made?.stock ? [`Cut from ${stockText(made.stock)}.`] : []),
-    ...(groups.some((g) => g.thread) ? ['Threaded holes are modelled at their nominal diameter: drill the tap drill given in the table, then cut the thread.'] : []),
+    ...(groups.some((g) => g.thread && g.kind === 'hole') ? ['Internal threads: drill the tap diameter shown in the table, then tap to the specified depth.'] : []),
+    ...(groups.some((g) => g.thread && g.kind === 'shaft') ? ['External threads: cut to the designated size and length on the shaft.'] : []),
     ...(made?.note ? [made.note] : []),
     'Positions are measured from corner 0 of each view. Any size not shown is taken from the 3D model (STEP), which governs.',
     ...warnings,

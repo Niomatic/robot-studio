@@ -4,7 +4,7 @@ import { applyCommand, type Command } from '../commands';
 import { packProject, readManifest, toJson, unpackProject } from '../package';
 import { processGuide, insertHole, GUIDED_SHOPS } from '../processGuides';
 import { processIssues } from '../processChecks';
-import { createProject, makeLookup } from '../project';
+import { createProject, makeLookup, normalizeProject } from '../project';
 import { shopOf } from '../shops';
 import type { ModuleLookup, Project } from '../types';
 import { assemblyText, benchText, benchTools, boardGuideHtml, boardMap, boardMapSvg, boardPhases, bringUp, buildPlan, mapSides, plannedFiles, stepNow, stepStatus, unfitted } from '.';
@@ -60,6 +60,24 @@ describe('make: every part goes to the shop its shape comes from', () => {
     ]);
     expect(benchTools(plan.bench)).toEqual(['reamer Ø8 H7', 'M3 tap · tap drill Ø2.5']);
     expect(benchText('Stage Bot', plan.bench)).toMatch(/Press in\n +2 × Bracket — hole Ø4 — M3 × 5\.7 heat-set insert/);
+  });
+
+  it('reopens a grouped metric tap and shaft thread from a project package with the correct bench tools', () => {
+    const part = { ...made('t.stem', 'Stem', { process: 'cnc', steps: [{ op: 'turn' }, { op: 'thread' }] }).module,
+      solid: { features: [
+        { op: 'box', size: [24, 16, 6] },
+        { op: 'cylinder', radius: 3, height: 5, base: [0, 0, 3] },
+        { op: 'hole', at: [6, 0, 3], positions: [{ at: [-6, 0, 3] }], diameter: 3, preset: { kind: 'tapped', size: 'M3' },
+          profile: { type: 'tapped', thread: 'M3', representation: 'tap-drill' } },
+        { op: 'externalThread', thread: 'M6', at: [0, 0, 8], axis: [0, 0, -1], length: 3, representation: 'modeled' },
+      ] },
+    };
+    const fixture = build({ type: 'module.define', module: part }, { type: 'part.add', moduleId: 't.stem' });
+    const written = packProject({ project: fixture.project, library: [], generator: 'test' });
+    const reopened = normalizeProject(unpackProject(readManifest(toJson(written.manifest)), path => written.texts[path]).project);
+    const lookup = makeLookup(reopened, catalog);
+    expect(lookup('t.stem')?.solid?.features).toEqual(part.solid.features);
+    expect(benchTools(buildPlan(reopened, lookup).bench)).toEqual(['M3 tap · tap drill Ø2.5', 'M6 die']);
   });
 
   it('is not ready while a workshop would have to ask', () => {

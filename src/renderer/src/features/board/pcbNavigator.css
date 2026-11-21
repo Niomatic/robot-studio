@@ -1,4 +1,4 @@
-.pcb-navigator .pcb-nav-scroll { padding: 13px 10px; }
+.pcb-navigator .pcb-nav-scroll { padding-block-start: 13px; }
 .pcb-navigator .pcb-nav-heading { padding-bottom: 8px; }
 .pcb-navigator .pcb-board-link { padding: 8px 7px; border-radius: 4px; }
 .pcb-navigator .pcb-board-link.active { border-left: 2px solid var(--accent); }

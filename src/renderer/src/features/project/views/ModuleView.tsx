@@ -68,7 +68,7 @@ export function ModuleView({ def }: { def: ModuleDef }) {
           <MousePointer2 size={12} /> Drag to turn · wheel to zoom
         </div>
       </div>
-      <aside className="pv-sheet">
+      <aside className="pv-sheet workspace-dock-scroll">
         <div className="section">
           <div className="facts" style={{ marginTop: 0 }}>
             <span className="fact" title={`${GROUP_INFO[group].what} — ${GROUP_INFO[group].holds}.`}>

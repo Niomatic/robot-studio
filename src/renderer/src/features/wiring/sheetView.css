@@ -8,10 +8,6 @@
 .schematic-component-index>button:hover,.schematic-component-index>button.active { background:var(--accent-soft); color:var(--accent); }
 .schematic-component-index code { min-width:32px; font:11px var(--mono); }
 .schematic-component-index span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
-.schematic-workspace .schematic-sheet-dock { bottom:72px; }
-.schematic-workspace .schematic-sheet-hint { bottom:50px; }
 .schematic-workspace .schematic-device-view .sym .sym-drag { cursor:pointer; }
-.schematic-workspace .schematic-sheet-tabs { scrollbar-width:none; }
-.schematic-workspace .schematic-sheet-tabs::-webkit-scrollbar { display:none; }
 @media(max-width:1200px) { .schematic-sheet-title { left:240px; } }
 @media(max-width:760px) { .schematic-sheet-title { left:200px; gap:5px; } .schematic-sheet-title span { display:none; } }

@@ -1,4 +1,4 @@
-import { Clapperboard, ClipboardList, Layers } from 'lucide-react';
+import { ClipboardList, Layers } from 'lucide-react';
 import { boardPhases, madeBoards, makeIssues, shopMachines } from '@core/build';
 import { SHOPS } from '@core/shops';
 import { coreOf, slicerName } from '@core/slicing';
@@ -6,15 +6,15 @@ import type { Issue } from '@core/types';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { BenchSection } from './make/BenchSection';
 import { BoardsSection } from './make/BoardsSection';
+import { MakeActions } from './make/MakeActions';
 import { MakeNext } from './make/MakeNext';
 import { makeProgress, type MakeAction } from './make/makeProgress';
 import { ShopSection } from './make/ShopSection';
 import './make/make.css';
-import { ExportButton, SheetHead, scrollToBlock, type SheetProps } from './SheetHead';
+import { SheetHead, scrollToBlock, type SheetProps } from './SheetHead';
 import { sliceCounts, sliceParts, useSlicing } from './workshop/SliceBar';
 import { useSlicer } from './workshop/useSlicer';
 import { useWorkshop } from './workshop/useWorkshop';
-import { simulateFile } from '@/features/toolpath/openToolpath';
 
 /**
  * Step 2 (briefs 174, 203, 214): what is made for this robot. At the top the one thing to do next and the path of the
@@ -28,7 +28,6 @@ export function MakeSheet({ plan, status, folder }: SheetProps) {
   const slicer = useSlicer();
   const busy = useSlicing();
   const openWorkshop = useApp((s) => s.setWorkshopDialog);
-  const desktop = useApp((s) => s.info?.desktop);
   // A board's substrate is told as its board, below the shops.
   const shops = SHOPS.filter((s) => s !== 'pcb' && plan.make.some((g) => g.shop === s));
   const boards = madeBoards(plan);
@@ -64,16 +63,10 @@ export function MakeSheet({ plan, status, folder }: SheetProps) {
 
   return (
     <>
-      <SheetHead step="make" icon={Layers} title="Make the parts and the boards" lead="Every part made for this robot, by the machine it comes off, with its files and the work at the bench afterwards — and every circuit board: ordered, soldered, checked." status={status}>
-        {desktop && (
-          <button className="btn" title="Plays a G-code program of your own as its machine will run it: a 3D printer's, a mill's, a router's or a laser's" onClick={() => void simulateFile()}>
-            <Clapperboard size={14} />
-            Simulate a G-code file…
-          </button>
-        )}
-        {plan.make.length > 0 && <ExportButton folder={folder} steps={['make']} label="Export make files" />}
+      <SheetHead step="make" icon={Layers} title="Make the parts and the boards" lead="Manufacture the custom parts and prepare the circuit boards." status={status}>
+        <MakeActions canExport={plan.make.length > 0} folder={folder} />
       </SheetHead>
-      <div className="bd-body">
+      <div className="bd-body workspace-dock-scroll">
         {!plan.make.length && !boards.length && <p className="bd-none">Every part of this robot is bought, and nothing is placed on a circuit board. A part made for it — in Parts, or by an agent — and a board designed in PCB appear here with their files.</p>}
         {(plan.make.length > 0 || boards.length > 0) && <MakeNext checks={checks} act={act} busy={working} />}
         {unsaid.length > 0 && <Unsaid issues={unsaid} />}

@@ -39,11 +39,11 @@ export function SheetHead({ step, icon: Icon, title, lead, status, children }: {
 }
 
 /** Writes some steps into the build folder. */
-export function ExportButton({ folder, steps, label, primary }: { folder: BuildFolder; steps: BuildStepId[]; label: string; primary?: boolean }) {
+export function ExportButton({ folder, steps, label, className = 'btn' }: { folder: BuildFolder; steps: BuildStepId[]; label: string; className?: string }) {
   const busy = folder.busy !== null;
   const mine = busy && steps.every((s) => folder.busy!.includes(s));
   return (
-    <button className={`btn ${primary ? 'primary' : ''}`} disabled={busy} title={folder.state ? `Writes into ${folder.state.folder}` : undefined} onClick={() => void folder.write(steps)}>
+    <button type="button" className={className} disabled={busy} title={folder.state ? `Writes into ${folder.state.folder}` : undefined} onClick={() => void folder.write(steps)}>
       {mine ? <Loader size={14} className="spin" /> : <Download size={14} />}
       {mine ? 'Writing…' : label}
     </button>

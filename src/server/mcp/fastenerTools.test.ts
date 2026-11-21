@@ -19,6 +19,17 @@ function fixture() {
 }
 
 describe('fastener library MCP tools (brief 148, roadmap item 20)', () => {
+  it('lists the same hole and die choices as the editor and provides feature parameters without editing the project', () => {
+    const { call, store } = fixture();
+    const { families } = call('list_hole_presets');
+    expect(families.map((family: { kind: string }) => family.kind)).toEqual(['clearance', 'counterbore', 'countersink', 'tapped', 'externalThread']);
+    expect(call('list_hole_presets', { kind: 'clearance', size: 'M12' }).parameters).toEqual({ op: 'hole', diameter: 13.5, preset: { kind: 'clearance', size: 'M12', fit: 'medium' } });
+    expect(call('list_hole_presets', { kind: 'tapped', size: 'M10x1.25' })).toMatchObject({ tapDrill: 8.8, parameters: { diameter: 10, profile: { type: 'tapped', thread: 'M10x1.25', representation: 'tap-drill' } } });
+    expect(call('list_hole_presets', { kind: 'externalThread', size: 'M3' })).toMatchObject({ pitch: 0.5, representations: ['cosmetic', 'modeled'], parameters: { op: 'externalThread', thread: 'M3', representation: 'cosmetic' } });
+    expect(() => call('list_hole_presets', { kind: 'tapped', size: 'M3', fit: 'coarse' })).toThrow('clearance');
+    expect(store.project.parts).toHaveLength(0);
+  });
+
   it('tells an agent which families there are, their sizes and their lengths', () => {
     const { call } = fixture();
     const all = call('list_standard_fasteners');

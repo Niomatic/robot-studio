@@ -1,0 +1,12 @@
+.cad-preview-views { display: flex; gap: 2px; padding: 2px; margin: 12px 12px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); }
+.cad-preview-views button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-height: 29px; border: 1px solid transparent; background: transparent; border-radius: 4px; color: var(--text-2); font: 500 11px var(--font); cursor: pointer; }
+.cad-preview-views button[aria-pressed=true] { border-color: var(--line); background: var(--bg-1); color: var(--text); }
+.cad-preview-views i { width: 9px; height: 9px; border: 1px solid #08786d; border-radius: 2px; background: #38c7b3; }
+.cad-preview-views i[data-cut] { border-color: #b64c15; background: #ed8842; }
+.cad-position-tool { margin: 6px 12px; }
+.cad-extrude-start { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 8px; }
+.cad-position-tool[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
+.cad-preview-feedback { padding: 7px 13px; color: var(--text-2); font: 11px var(--font); }
+.cad-preview-feedback[data-error] { color: var(--err); }
+.cad-preview-inspector .cad-finish-actions { flex-wrap: wrap; }
+.cad-depth-label { display: block; margin: -12px 0 0 13px; width: max-content; padding: 3px 6px; border: 1px solid #298493; border-radius: 4px; background: var(--float); color: var(--text); font: 600 11px var(--mono); }

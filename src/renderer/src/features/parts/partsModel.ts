@@ -1,4 +1,5 @@
 import { boundsSize, geometryBounds } from '@core/geometry';
+import { manufacturingProcesses } from '@core/makingProcesses';
 import { CATEGORY_LABEL, PROCESS_LABEL, type Bounds, type ManufacturingProcess, type ModuleDef, type Project } from '@core/types';
 
 export interface PartEntry {
@@ -19,8 +20,9 @@ export function filterParts(entries: PartEntry[], query: string, process: Proces
   const needle = query.trim().toLowerCase();
   return entries.filter(({ module }) => {
     const made = module.manufacturing;
-    if (process === 'unassigned' ? !!made : process !== 'all' && made?.process !== process) return false;
-    const words = [module.name, module.id, made?.material, made && PROCESS_LABEL[made.process], CATEGORY_LABEL[module.category]].filter(Boolean).join(' ').toLowerCase();
+    const processes = manufacturingProcesses(made);
+    if (process === 'unassigned' ? !!made : process !== 'all' && !processes.includes(process)) return false;
+    const words = [module.name, module.id, made?.material, ...processes.map((method) => PROCESS_LABEL[method]), CATEGORY_LABEL[module.category]].filter(Boolean).join(' ').toLowerCase();
     return words.includes(needle);
   });
 }

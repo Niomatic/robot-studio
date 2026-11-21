@@ -45,19 +45,21 @@
 .mk-group-head b { color: var(--text); font-size: 13px; font-weight: 650; }
 .mk-swatch { flex: none; width: 11px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent); }
 .mk-recipe { margin-left: auto; padding: 2px 9px; border-radius: 10px; background: var(--bg-3); color: var(--text-2); font-size: 11.5px; white-space: nowrap; }
-.mk-list { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.mk-list { container: make-parts / inline-size; }
 
 /* ── a part: one row that opens ── */
-.mk-row + .mk-row { border-top: 1px solid var(--line); }
-.mk-row-main { display: grid; grid-template-columns: 46px minmax(170px, 1.35fr) minmax(0, 1.4fr) 62px 128px auto 16px; align-items: center; gap: 14px; padding: 9px 12px 9px 10px; cursor: pointer; }
+.mk-row { position: relative; border: 1px solid transparent; border-bottom-color: var(--line); }
+.mk-row.open { z-index: 1; margin: 6px 0 9px; border-color: var(--line-strong); border-radius: var(--radius); background: var(--bg-1); box-shadow: var(--shadow); }
+.mk-row-main { display: grid; grid-template-columns: minmax(188px, 1.3fr) minmax(0, 1fr) max-content; align-items: center; gap: 10px; min-height: 53px; padding: 6px 9px; border-radius: var(--radius-sm); cursor: pointer; }
 .mk-row-main:hover { background: var(--bg-2); }
-.mk-row-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.mk-row.open > .mk-row-main { background: var(--bg-2); }
+.mk-row.open > .mk-row-main { border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; background: var(--bg-2); }
+.mk-identity { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; text-align: start; cursor: pointer; }
+.mk-identity:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .mk-name { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mk-name-top { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
 .mk-name-top b { font-size: 13.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk-qty { flex: none; padding: 0 6px; border-radius: 8px; background: var(--bg-3); color: var(--text-2); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.mk-sub { display: flex; gap: 8px; min-width: 0; color: var(--text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+.mk-sub { display: flex; gap: 8px; min-width: 0; color: var(--text-2); font-size: 11.5px; white-space: nowrap; overflow: hidden; }
 .mk-sub .mono { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 .mk-sub > span + span::before { content: '·'; margin-right: 8px; }
 .mk-route { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-width: 0; }
@@ -67,9 +69,11 @@
 /* The step that gives the part its shape. */
 .mk-op.shape { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
 .mk-route-none { display: inline-flex; align-items: center; gap: 5px; color: var(--warn); font-size: 12px; }
-.mk-mass { display: flex; flex-direction: column; align-items: flex-end; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-row-meta { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+.mk-mass { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mk-mass i { font-style: normal; font-weight: 400; color: var(--text-3); font-size: 11px; }
 .mk-status { display: flex; justify-content: flex-start; min-width: 0; }
+.mk-status:empty { display: none; }
 .mk-chip { display: inline-flex; align-items: center; gap: 5px; height: 23px; max-width: 100%; padding: 0 9px; border-radius: 12px; background: var(--bg-3); color: var(--text-3); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-chip svg { flex: none; }
 .mk-chip.ok { background: var(--ok-soft); color: var(--ok); }
@@ -77,17 +81,16 @@
 .mk-chip.bad { background: var(--err-soft); color: var(--err); }
 .mk-chip.busy { background: var(--accent-soft); color: var(--accent); }
 .mk-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.mk-sim { width: 26px; height: 26px; flex: none; }
 .mk-export { gap: 5px; }
 .mk-export-chev { margin-left: 1px; opacity: 0.7; }
 .mk-nofile { color: var(--warn); font-size: 12px; white-space: nowrap; }
-.mk-chev { color: var(--text-3); transition: transform 0.15s; }
+.mk-chev { flex: none; color: var(--text-3); transition: transform 0.15s; }
 .mk-row.open .mk-chev { transform: rotate(180deg); color: var(--text); }
 
 /* what a part opens onto */
-.mk-spec { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; padding: 14px 16px 16px 68px; border-top: 1px dashed var(--line); background: var(--bg-2); }
+.mk-spec { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.9fr) minmax(230px, 1.05fr); align-items: start; gap: 16px; padding: 12px 12px 10px; border-top: 1px solid var(--line); }
 .mk-spec-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.mk-spec-col h4 { margin: 0; font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+.mk-spec-col h4 { margin: 0; font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
 .mk-from { margin: 0; color: var(--text-2); font-size: 12.5px; }
 .mk-from b { color: var(--text); font-weight: 600; }
 .mk-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
@@ -95,14 +98,14 @@
 .mk-steps li:not(:last-child)::before { content: ''; position: absolute; left: 12px; top: 27px; bottom: -8px; width: 1.5px; background: var(--line-strong); }
 .mk-step-icon { flex: none; width: 25px; height: 25px; border-radius: 7px; display: grid; place-items: center; background: var(--bg-1); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .mk-step-icon.shape { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
-.mk-step-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-top: 3px; }
+.mk-step-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-top: 3px; overflow-wrap: anywhere; }
 .mk-step-text b { font-size: 12.5px; font-weight: 650; }
 .mk-step-text em { font-style: normal; font-weight: 500; color: var(--text-2); }
 .mk-facts { color: var(--accent); font-size: 12px; font-weight: 500; }
 .mk-step-text i { font-style: normal; color: var(--text-2); font-size: 12px; line-height: 1.45; }
 .mk-said { margin: 2px 0 0; padding-left: 10px; border-left: 2px solid var(--line-strong); color: var(--text-2); font-size: 12px; line-height: 1.45; }
-.mk-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 12.5px; }
-.mk-dl dt { color: var(--text-3); white-space: nowrap; }
+.mk-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 9px; margin: 0; font-size: 12.5px; }
+.mk-dl dt { color: var(--text-2); white-space: nowrap; }
 .mk-dl dd { margin: 0; min-width: 0; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
 .mk-dl .mono { font-size: 11.5px; font-weight: 400; color: var(--text-2); }
 .mk-warn { color: var(--warn); }
@@ -112,17 +115,14 @@
 .mk-fit.yes svg { color: var(--ok); }
 .mk-fit.upright { color: var(--warn); }
 .mk-fit.no { color: var(--err); }
-.mk-slice { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.mk-slice .wk-slice { margin-top: 0; }
-.mk-slice.none { color: var(--text-3); font-size: 12px; }
-.mk-spec-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.mk-spec-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
 
 /* ── after the machines ── */
 .mk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
 .mk-tools-k { margin-right: 4px; color: var(--text-3); font-size: 12px; }
 .mk-tool { display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); color: var(--text); font: 500 11.5px var(--mono); white-space: nowrap; }
 .mk-tool svg { color: var(--text-3); }
-.mk-bench-op { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.mk-bench-op { container-type: inline-size; margin-top: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
 .mk-bench-head { display: flex; align-items: center; gap: 9px; padding: 8px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
 .mk-bench-head b { font-size: 13px; font-weight: 650; }
 .mk-bench-head > span:last-child { min-width: 0; color: var(--text-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -131,15 +131,27 @@
 .mk-job-part { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
 .mk-job-part b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk-job-what { color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
-
-/* A narrow sheet: the route folds under the name, the spec into one column. */
-@media (max-width: 1250px) {
-  .mk-row-main { grid-template-columns: 46px minmax(0, 1fr) 62px 118px auto 16px; }
-  .mk-route { grid-column: 2 / -1; grid-row: 2; }
-  .mk-spec { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-left: 16px; }
-  .mk-spec-col:last-child { grid-column: 1 / -1; }
+.mk-job-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px; }
+@container (max-width: 540px) {
+  .mk-job { grid-template-columns: 30px minmax(0, 1fr); gap: 5px 10px; }
+  .mk-job-what, .mk-job-actions { grid-column: 2; }
+  .mk-job-actions { justify-content: flex-start; }
 }
-.mk-slice .wk-slice > span:first-of-type { flex: 1 1 0; min-width: 150px; }
+
+@container make-parts (max-width: 790px) {
+  .mk-row-main { grid-template-columns: minmax(0, 1fr) max-content; gap: 4px 8px; }
+  .mk-route { grid-column: 1 / -1; grid-row: 2; padding-inline-start: 40px; }
+  .mk-row-meta { grid-column: 2; grid-row: 1; }
+  .mk-spec { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+  .mk-spec-machine { grid-column: 1 / -1; }
+}
+
+@container make-parts (max-width: 489px) {
+  .mk-row-main, .mk-spec { grid-template-columns: minmax(0, 1fr); }
+  .mk-route, .mk-row-meta { grid-column: 1; grid-row: auto; }
+  .mk-row-meta { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+  .mk-actions { margin-inline-start: auto; }
+}
 
 /* How the machine works the part's material (brief 207). */
 .mk-setting { display: flex; align-items: flex-start; gap: 7px; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }

@@ -11,7 +11,7 @@ import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
 import { DEFAULT_ROBOT_VIEW, robotView } from '@core/robotView';
 import type { Settings } from '@core/settings';
-import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
+import { checkPath, MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
 import { libraryModule } from '@core/library';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
@@ -19,8 +19,10 @@ import { shared } from '@core/share';
 import { applyChanges, changesBetween, HistoryConflict, scopeName, scopeOfCommand, type HistoryScope } from '@core/history';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
 import { zip } from './package/archive';
+import { packageEntryOnDisk, type PackageEntryKind } from './package/entryPath';
 import { PackageFolder } from './package/PackageFolder';
 import { locateProject, newFolder, projectFile, stamp } from './package/locate';
+import { capturePackageSnapshot, readSavedPackage } from './package/snapshot';
 
 const HISTORY_LIMIT = 200;
 
@@ -74,6 +76,7 @@ export class ProjectStore extends EventEmitter {
   private recoveryPending = false;
   private folder: PackageFolder;
   private packed: { rev: number; pkg: Package } | null = null;
+  private keepVersionBytes = false;
   private libraryMap = new Map<string, ModuleDef>();
   private activitySeq = 0;
   private libraryTimer: NodeJS.Timeout | null = null;
@@ -107,6 +110,7 @@ export class ProjectStore extends EventEmitter {
     this.folder = opened?.folder ?? new PackageFolder(join(this.projectsDir, candidate ? `recovered-${stamp()}` : 'untitled-robot'));
     this.filePath = this.folder.manifestPath;
     this.project = opened?.project ?? createProject();
+    this.keepVersionBytes = !!opened && !opened.converted && this.hasVersionRepository(this.folder.dir);
     this.carry(opened?.carried ?? []);
     this.ui.pcbView = pcbViewState(this.project);
     // A project that could not be read: the folder its stand-in is saved in is not remembered until something is saved there.
@@ -329,6 +333,7 @@ export class ProjectStore extends EventEmitter {
   }
 
   private commit(project: Project, origin: string): void {
+    this.keepVersionBytes = false;
     // Told with the objects of the project before wherever nothing changed (core/share.ts): what compares by identity —
     // an analysis that keeps its answer while its inputs are the same objects — then sees only what really changed.
     this.project = shared(this.project, project);
@@ -405,7 +410,7 @@ export class ProjectStore extends EventEmitter {
   }
 
   /** Writes the project to disk now: the files of its package that changed. */
-  flush(): void {
+  flush(throwOnError = false): void {
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = null;
     if (!this.dirty) return;
@@ -417,6 +422,7 @@ export class ProjectStore extends EventEmitter {
         this.writeState();
       }
     } catch (e) {
+      if (throwOnError) throw e;
       console.error('[robot-studio] autosave failed:', (e as Error).message);
     }
   }
@@ -461,6 +467,24 @@ export class ProjectStore extends EventEmitter {
     };
   }
 
+  /** The saved path for an Explorer row in the current package. */
+  revealEntryPath(value: unknown, kind: PackageEntryKind): string {
+    const path = kind === 'folder' && value === '' ? '' : checkPath(value);
+    const { files } = this.pack().manifest;
+    const owned = kind === 'file'
+      ? path === MANIFEST_NAME || files.some((file) => file.path === path)
+      : path === '' || files.some((file) => file.path.startsWith(`${path}/`));
+    if (!owned) throw new Error('This item is no longer in the current project.');
+
+    const saved = packageEntryOnDisk(this.folder.dir, path, kind);
+    if (saved) return saved;
+    this.ensureVersionFolder();
+    this.flush(true);
+    const updated = packageEntryOnDisk(this.folder.dir, path, kind);
+    if (!updated) throw new Error('This project item is missing on disk.');
+    return updated;
+  }
+
   /** The text of one file of the package, as it would be saved now; null for a file that is not text. */
   fileText(path: string): string | null {
     const { manifest, texts } = this.pack();
@@ -471,6 +495,24 @@ export class ProjectStore extends EventEmitter {
     // A file of an extension is on disk as it is: read when it is text of a size worth reading.
     const file = this.folder.filePath(path);
     return isTextFile(path) && existsSync(file) && statSync(file).size <= MAX_TEXT_BYTES ? readFileSync(file, 'utf8') : null;
+  }
+
+  /** Captures the package at the current revision, including edits waiting for autosave. */
+  versionSnapshot(directory?: string): ReadonlyMap<string, Uint8Array> {
+    if (this.keepVersionBytes) return readSavedPackage(this.folder.dir, directory);
+    return capturePackageSnapshot(this.pack(), this.folder.dir, join(this.dataDir, 'assets'), directory);
+  }
+
+  private hasVersionRepository(folder: string): boolean {
+    return existsSync(join(folder, '.robotstudio', 'versions.git', 'HEAD'));
+  }
+
+  /** Explicitly enabling version history also saves a project that has never been written. */
+  ensureVersionFolder(): void {
+    if (existsSync(this.filePath)) return;
+    this.dirty = true;
+    this.flush(true);
+    if (!existsSync(this.filePath)) throw new Error('The project manifest could not be saved.');
   }
 
   /** Writes the whole project as one file (a .robotstudio file, a plain zip inside): the package, with its assets. */
@@ -490,21 +532,31 @@ export class ProjectStore extends EventEmitter {
     return { path, bytes: data.length, files: Object.keys(files).length, missing };
   }
 
-  private replaceProject(project: Project, folder: PackageFolder, carried: ModuleDef[], origin: string): void {
+  private replaceProject(project: Project, folder: PackageFolder, carried: ModuleDef[], origin: string, preserve = false): void {
     this.flush();
     this.folder = folder;
     this.filePath = folder.manifestPath;
     this.undoStacks.clear();
     this.redoStacks.clear();
     this.coalesce = null;
-    this.ui = { ...this.ui, selection: [], playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null, schematicList: null };
+    this.ui = { ...this.ui, selection: [], focus: null, playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null, schematicList: null };
     this.recoveryPending = false;
     const had = this.carried.length;
     this.carry(carried);
     if (had || this.carried.length) this.emit('catalog');
     this.writeState();
-    this.commit(project, origin);
-    this.flush();
+    if (preserve) {
+      this.keepVersionBytes = true;
+      this.project = project;
+      this.rev++;
+      this.packed = null;
+      this.ui = { ...this.ui, ...schematicNavigation(project, this.ui) };
+      this.ui.pcbView = pcbViewState(project);
+      this.emit('project', origin);
+    } else {
+      this.commit(project, origin);
+      this.flush();
+    }
     this.emit('ui', this.ui, origin);
   }
 
@@ -530,7 +582,7 @@ export class ProjectStore extends EventEmitter {
   /** Opens a project: its manifest (project.rsproj), its folder, an exported .robotstudio file, or a file from before packages. */
   openFile(path: string, origin: string): string {
     const opened = this.load(path);
-    this.replaceProject(opened.project, opened.folder, opened.carried, origin);
+    this.replaceProject(opened.project, opened.folder, opened.carried, origin, !opened.converted && this.hasVersionRepository(opened.folder.dir));
     return this.filePath;
   }
 

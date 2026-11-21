@@ -1,4 +1,6 @@
 import { Download, PencilRuler, Ruler } from 'lucide-react';
+import { stepText, stockText } from '@core/making';
+import { manufacturingProcesses, outlineUnavailable } from '@core/makingProcesses';
 import { PROCESS_LABEL, type ManufacturingProcess, type ModuleDef } from '@core/types';
 import { request, useApp } from '@/state/store';
 import { ToleranceRows } from './Drawing';
@@ -18,14 +20,16 @@ export function HowMade({ def, onEdit }: { def: ModuleDef; onEdit?: () => void }
   const count = useApp((s) => s.project!.parts.filter((p) => p.moduleId === def.id).length);
   const setWorkspace = useApp((s) => s.setWorkspace);
   const { desktop, needsDesktop, save, saveOutline } = useMadeFiles(def);
-  const sheet = made.process === 'laser-cut' || made.process === 'sheet-metal';
+  const processes = manufacturingProcesses(made);
+  const hasSheet = processes.includes('laser-cut') || processes.includes('sheet-metal');
+  const unavailable = outlineUnavailable(made);
   return (
     <div className="section">
       <div className="section-title">How it is made</div>
-      {TILES.some(([id]) => id === made.process) && (
+      {TILES.some(([id]) => processes.includes(id)) && (
         <div className="proc">
           {TILES.map(([id, label]) => (
-            <div key={id} className={`proc-tile ${id === made.process ? 'on' : ''}`}>
+            <div key={id} className={`proc-tile ${processes.includes(id) ? 'on' : ''}`}>
               {label}
             </div>
           ))}
@@ -65,6 +69,8 @@ export function HowMade({ def, onEdit }: { def: ModuleDef; onEdit?: () => void }
           {made.note}
         </p>
       )}
+      {made.stock && <p className="desc">Stock · {stockText(made.stock)}</p>}
+      {!!made.steps?.length && <ol className="desc">{made.steps.map((step, i) => <li key={i}>{stepText(step)}</li>)}</ol>}
       {made.process === 'pcb' && <button className="btn sm" style={{ marginTop: 10 }} title="Choose the matching control board and review its copper, drills and Manufacture package" onClick={() => setWorkspace('pcb')}><Download size={13} /> Open PCB workspace</button>}
       {def.solid && made.process !== 'pcb' && (
         <div className="row wrap" style={{ marginTop: 10 }}>
@@ -74,8 +80,8 @@ export function HowMade({ def, onEdit }: { def: ModuleDef; onEdit?: () => void }
           <button className="btn sm" disabled={!desktop} title={needsDesktop ?? 'The exact solid, for CNC or another CAD program'} onClick={() => void save('step')}>
             <Download size={13} /> STEP
           </button>
-          {sheet && (
-            <button className="btn sm" disabled={!desktop} title={needsDesktop ?? 'The outline a laser cuts it by, 1 : 1'} onClick={() => void saveOutline()}>
+          {hasSheet && (
+            <button className="btn sm" disabled={!desktop || !!unavailable} title={unavailable ?? needsDesktop ?? 'The outline a laser cuts it by, 1 : 1'} onClick={() => void saveOutline()}>
               <Download size={13} /> DXF
             </button>
           )}

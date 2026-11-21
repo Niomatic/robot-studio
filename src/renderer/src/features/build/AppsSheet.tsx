@@ -23,7 +23,7 @@ export function AppsSheet({ plan, status }: SheetProps) {
   return (
     <>
       <SheetHead step="apps" icon={LayoutGrid} title="Apps & tools" lead="What was made to go with this robot — a program on this computer, a site or service on a server, an app for a phone — to open, build or deploy from here." status={status} />
-      <div className="bd-body">
+      <div className="bd-body workspace-dock-scroll">
         {plan.apps.map((group) => {
           const Icon = PLATFORM_ICON[group.platform];
           return (

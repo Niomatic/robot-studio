@@ -4,13 +4,13 @@ import { projectBoards } from '@core/boards';
 import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
 import { dispatch, useApp } from '@/state/store';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
+import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { navigatorMenu, type NavActions } from '@/features/wiring/navigatorMenu';
 import { SchematicFind } from '@/features/wiring/SchematicFind';
 import { SchematicErcPanel } from '@/features/wiring/SchematicErcPanel';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { SchematicDialogs, type SchematicAddOptions, type SchematicDialog } from '@/features/wiring/SchematicDialogs';
 import { SchematicListPage } from '@/features/wiring/SchematicListPage';
-import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 import { SchematicMoreMenu } from '@/features/wiring/SchematicMoreMenu';
 import { SchematicOverview } from '@/features/wiring/SchematicOverview';
 import { SchematicSheet } from '@/features/wiring/SchematicSheet';
@@ -117,15 +117,18 @@ export function WiringView() {
   return <div className="view schematic-workspace">
     <div className="schematic-command-bar">
       <div className="schematic-breadcrumb"><button onClick={() => { select([]); navigate({ section: 'overview' }); }} title="Show the electrical system"><Layers size={15} /><span>System overview</span></button>{crumbs.map((crumb, i) => <span key={i} className="schematic-crumb"><ChevronRight size={13} />{crumb.open ? <button onClick={crumb.open} title={`Show everything in ${crumb.label}`}>{crumb.label}</button> : <strong>{crumb.label}</strong>}</span>)}</div>
-      <div className="schematic-command-actions"><AnnotateButton />{section === 'modules' && <span className="schematic-context-readonly"><LockKeyhole size={12} />Predefined pinouts</span>}{!listing && <button className={`btn sm ${connections ? 'active' : ''}`} onClick={() => setConnections(!connections)}><List size={14} />Connections</button>}<button className="btn sm" onClick={() => setDialog({ kind: 'connect' })}><Cable size={14} />Connect</button>{document && <button className="btn sm" title={manageTarget ? 'Manage this item' : 'Select a device to manage'} disabled={!manageTarget} onClick={() => manageTarget && manage(manageTarget)}><MoreHorizontal size={14} />Manage</button>}<button className="btn sm primary" onClick={() => add()}><Plus size={14} />Add</button><SchematicMoreMenu check={() => window.dispatchEvent(new CustomEvent('rs:schematic-erc'))} exportSchematic={() => setDialog({ kind: 'export', boardId: document?.section === 'boards' ? document.boardId : listing?.kind === 'sheets' ? listing.boardId : undefined })} /></div>
+      <div className="schematic-command-actions">{section === 'modules' && <span className="schematic-context-readonly"><LockKeyhole size={12} />Predefined pinouts</span>}{!listing && <button className={`btn sm ${connections ? 'active' : ''}`} onClick={() => setConnections(!connections)}><List size={14} />Connections</button>}<button className="btn sm" onClick={() => setDialog({ kind: 'connect' })}><Cable size={14} />Connect</button>{document && <button className="btn sm" title={manageTarget ? 'Manage this item' : 'Select a device to manage'} disabled={!manageTarget} onClick={() => manageTarget && manage(manageTarget)}><MoreHorizontal size={14} />Manage</button>}<button className="btn sm primary" onClick={() => add()}><Plus size={14} />Add</button><SchematicMoreMenu check={() => window.dispatchEvent(new CustomEvent('rs:schematic-erc'))} exportSchematic={() => setDialog({ kind: 'export', boardId: document?.section === 'boards' ? document.boardId : listing?.kind === 'sheets' ? listing.boardId : undefined })} /></div>
     </div>
-    <div className="schematic-stage" onContextMenu={stageMenu}>
+    <div className="schematic-stage workspace-dock-area" onContextMenu={stageMenu}>
       <SheetNavigator key={`tree:${project.id}`} add={add} manage={manage} organize={() => setDialog({ kind: 'organize' })} />
-      {listing ? <SchematicListPage key={`list:${project.id}`} target={listing} add={add} manage={manage} />
+      {listing ? <>
+        <SchematicListPage key={`list:${project.id}`} target={listing} add={add} manage={manage} />
+        <WorkspaceDock label="Schematic tools" />
+      </>
         : scope && document ? <SchematicSheet key={`sheet:${project.id}:${scopeKey(scope)}`} scope={scope} name={document.name} connections={connections} place={() => add(document.section === 'boards' ? 'component' : document.section === 'actuators' ? 'actuator' : document.section === 'batteries' ? 'battery' : 'module')} customize={(target) => setDialog({ kind: 'appearance', target })} manage={manage} open={setDialog} />
-          : <SchematicOverview key={`overview:${project.id}`} connect={() => setDialog({ kind: 'connect' })} connections={connections} organize={() => setDialog({ kind: 'organize' })} customize={(target) => setDialog({ kind: 'appearance', target })} />}
-      <SheetTabs key={`tabs:${project.id}`} current={document} addSheet={() => add('sheet')} menu={navActions} />
+          : <SchematicOverview key={`overview:${project.id}`} connections={connections} organize={() => setDialog({ kind: 'organize' })} customize={(target) => setDialog({ kind: 'appearance', target })} />}
     </div>
+    <SheetTabs key={`tabs:${project.id}`} current={document} addSheet={() => add('sheet')} menu={navActions} />
     {/* What is selected, told when it is asked for (brief 129): over the right of the sheet, which stays where it is. */}
     <DetailsPanel schematic />
     <SchematicDialogs key={`dialogs:${project.id}`} dialog={dialog} change={setDialog} close={() => setDialog(null)} />

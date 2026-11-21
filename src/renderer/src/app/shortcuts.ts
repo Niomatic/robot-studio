@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { isDesign } from '@core/windows';
 import { client } from '@/state/api';
 import { dispatch, redo, syncBoards, undo, useApp } from '@/state/store';
 import { runRobotKey } from '@/features/robot/keys/robotKeys';
+import { runEditorHistory } from '@/features/editor/profileHistory';
 import { WORKSPACE_LIST } from './workspaces';
 
 // The code editor does not always type into an <input>, so anything inside it counts as typing too.
@@ -48,10 +50,24 @@ export function useShortcuts(): void {
         else if (!e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key) && WORKSPACE_LIST[Number(e.key) - 1]) s.setWorkspace(WORKSPACE_LIST[Number(e.key) - 1].id);
         return;
       }
-      // The 3D view's own keys, SolidWorks' among them (brief 144), come first where the robot is shown in 3D.
-      if (runRobotKey(e)) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
+      if (isDesign(client.view) && mod && !e.altKey && (key === 'z' || key === 'y')) {
+        e.preventDefault();
+        const action = key === 'y' || e.shiftKey ? 'redo' : 'undo';
+        runEditorHistory(action, action === 'undo' ? undo : redo);
+        return;
+      }
+      // The 3D view's own keys, SolidWorks' among them (brief 144), come first where the robot is shown in 3D.
+      if (runRobotKey(e)) return;
+      if (isDesign(client.view)) {
+        if (key === 'escape' || mod && key === 's') {
+          e.preventDefault();
+          window.dispatchEvent(new Event(key === 's' ? 'rs:design-save' : 'rs:escape'));
+          return;
+        }
+        if (mod && key === 'd') return;
+      }
       // The schematic's editing keys (Altium's): the sheet that is shown acts on its own selection.
       // Highlighted text (in the Details panel, say) is copied as text, as anywhere.
       const textChosen = mod && key === 'c' && !!window.getSelection()?.toString();

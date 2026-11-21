@@ -1,11 +1,12 @@
-import { Bookmark, FileSearch, Folder, Hammer, ListTree, Play, Sparkles, TriangleAlert, Unplug, Bot, type LucideIcon } from 'lucide-react';
+import { Bookmark, FileSearch, Folder, GitBranch, Hammer, ListTree, Play, Sparkles, TriangleAlert, Unplug, Bot, type LucideIcon } from 'lucide-react';
+import type { CodeTool } from '@core/types';
 
 /**
  * The tool windows of the Code place, as JetBrains has them (brief 116): each docks on one side,
  * opens and closes with its key or its stripe button, and one per side is open at a time.
  */
 
-export type ToolId = 'project' | 'structure' | 'bookmarks' | 'problems' | 'find' | 'build' | 'run' | 'serial' | 'robot' | 'agent';
+export type ToolId = CodeTool;
 export type Side = 'left' | 'bottom' | 'right';
 
 export interface ToolWindow {
@@ -21,6 +22,7 @@ export interface ToolWindow {
 
 export const TOOL_WINDOWS: ToolWindow[] = [
   { id: 'project', name: 'Project', icon: Folder, side: 'left', keys: 'Alt+1', about: 'The controllers and their source files' },
+  { id: 'git', name: 'Git', icon: GitBranch, side: 'left', about: 'Code changes and commit history in the robot project repository' },
   { id: 'structure', name: 'Structure', icon: ListTree, side: 'left', keys: 'Alt+7', about: 'What the open file holds' },
   { id: 'bookmarks', name: 'Bookmarks', icon: Bookmark, side: 'left', keys: 'Alt+2', about: 'The lines you marked with F11' },
   { id: 'problems', name: 'Problems', icon: TriangleAlert, side: 'bottom', keys: 'Alt+6', about: "clangd's and the compiler's messages" },

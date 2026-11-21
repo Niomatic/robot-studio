@@ -18,7 +18,7 @@ const KEEP = 4;
 type Item = Exclude<MenuItem, 'separator'>;
 
 /** One list of items: the menu itself, or a submenu beside its item (`beside`). Its keys stay its own. */
-function MenuList({ items, title, header, at: pointer, beside, close, back }: { items: MenuItem[]; title?: string; header?: ReactNode; at?: { x: number; y: number }; beside?: DOMRect; close(): void; back?(): void }) {
+function MenuList({ items, title, header, at: pointer, beside, alignEnd, close, back }: { items: MenuItem[]; title?: string; header?: ReactNode; at?: { x: number; y: number }; beside?: DOMRect; alignEnd?: boolean; close(): void; back?(): void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [open, setOpen] = useState<{ index: number; rect: DOMRect; button: HTMLElement } | null>(null);
@@ -29,9 +29,13 @@ function MenuList({ items, title, header, at: pointer, beside, close, back }: { 
       // A submenu stands beside its item, on the left when there is no room on the right.
       const right = beside.right - 2, left = beside.left - box.width + 2;
       setAt({ x: right + box.width + KEEP <= innerWidth ? right : Math.max(KEEP, left), y: Math.max(KEEP, Math.min(beside.top - 6, innerHeight - box.height - KEEP)) });
-    } else setAt({ x: Math.max(KEEP, Math.min(pointer!.x, innerWidth - box.width - KEEP)), y: Math.max(KEEP, Math.min(pointer!.y, innerHeight - box.height - KEEP)) });
-    ref.current!.querySelector<HTMLButtonElement>(':scope > button:not(:disabled)')?.focus();
-  }, [pointer?.x, pointer?.y, beside]);
+    } else {
+      const x = pointer!.x - (alignEnd ? box.width : 0);
+      setAt({ x: Math.max(KEEP, Math.min(x, innerWidth - box.width - KEEP)), y: Math.max(KEEP, Math.min(pointer!.y, innerHeight - box.height - KEEP)) });
+    }
+    const menu = ref.current!;
+    (menu.querySelector<HTMLButtonElement>(':scope > button:not(:disabled)') ?? menu).focus();
+  }, [pointer?.x, pointer?.y, beside, alignEnd]);
   const own = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>(':scope > button') ?? [])];
   const show = (index: number, button: HTMLElement) => setOpen((now) => now?.index === index ? now : { index, rect: button.getBoundingClientRect(), button });
   const keys = (e: React.KeyboardEvent) => {
@@ -49,7 +53,7 @@ function MenuList({ items, title, header, at: pointer, beside, close, back }: { 
   };
   const sub = open && (items[open.index] as Item).items;
   return <>
-    <div ref={ref} className="menu context-menu" role="menu" aria-label={title} style={{ left: at?.x ?? -9999, top: at?.y ?? -9999 }} onKeyDown={keys} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={ref} className="menu context-menu" role="menu" tabIndex={-1} aria-label={title} style={{ left: at?.x ?? -9999, top: at?.y ?? -9999 }} onKeyDown={keys} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="context-menu-title">{title}</div>}
       {header && <div className="context-menu-header">{header}</div>}
       {items.map((item, i) => item === 'separator' ? <hr key={i} /> : (
@@ -67,20 +71,25 @@ function MenuList({ items, title, header, at: pointer, beside, close, back }: { 
 }
 
 /**
- * The menu a right-click opens (brief 123): the actions of what is under the pointer that need not be at hand
- * in a toolbar. One look with the app's other menus; it stays inside the window, takes the arrow keys, Enter and
+ * Actions that need not be at hand in a toolbar (brief 123), opened at the pointer or below an anchor button.
+ * One look with the app's other menus; it stays inside the window, takes the arrow keys, Enter and
  * Escape, and closes on a click elsewhere, a scroll elsewhere or when the window loses focus. An item may open a submenu beside it.
  * `header` is drawn above the items, under the title: something to use rather than choose, such as the view cube (brief 186).
  */
-export function ContextMenu({ x, y, title, header, items, close }: { x: number; y: number; title?: string; header?: ReactNode; items: MenuItem[]; close(): void }) {
+export function ContextMenu({ x, y, anchor, title, header, items, close }: ({ x: number; y: number; anchor?: never } | { anchor: HTMLElement; x?: never; y?: never }) & { title?: string; header?: ReactNode; items: MenuItem[]; close(): void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const away = (e: Event) => {
+      const target = e.target as Node;
+      if (ref.current?.contains(target) || (e.type === 'pointerdown' && anchor?.contains(target))) return;
+      close();
+    };
     const blur = () => close();
     window.addEventListener('pointerdown', away, true);
     window.addEventListener('wheel', away, true);
     window.addEventListener('blur', blur);
     return () => { window.removeEventListener('pointerdown', away, true); window.removeEventListener('wheel', away, true); window.removeEventListener('blur', blur); };
-  }, [close]);
-  return createPortal(<div ref={ref} className="context-menu-layer"><MenuList items={items} title={title} header={header} at={{ x, y }} close={close} /></div>, document.body);
+  }, [anchor, close]);
+  const rect = anchor?.getBoundingClientRect();
+  return createPortal(<div ref={ref} className="context-menu-layer"><MenuList items={items} title={title} header={header} at={rect ? { x: rect.right, y: rect.bottom + KEEP } : { x: x!, y: y! }} alignEnd={!!rect} close={close} /></div>, document.body);
 }

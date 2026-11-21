@@ -13,9 +13,11 @@ import { TopBar } from '@/shell/TopBar';
 import { WindowBar } from '@/shell/WindowBar';
 import { FileWindow } from '@/features/code/FileWindow';
 import { EditorWindow } from '@/features/editor/EditorWindow';
+import { DesignWindow } from '@/features/editor/DesignWindow';
 import { DrawingWindow } from '@/features/drawing/DrawingWindow';
 import { BoardWindow } from '@/features/build/board/BoardWindow';
-import { isBoardMaking, isDrawing, isEditor } from '@core/windows';
+import { PrintHandoffDialog } from '@/features/build/workshop/PrintHandoffDialog';
+import { isBoardMaking, isDesign, isDrawing, isEditor } from '@core/windows';
 import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
@@ -48,6 +50,7 @@ export function App() {
   const own = client.view;
   const file = own && 'file' in own ? own.file : null;
   const editor = isEditor(own) ? own : null;
+  const design = isDesign(own) ? own : null;
   const drawing = isDrawing(own) ? own.drawing : null;
   const making = isBoardMaking(own) ? own.board : null;
   return (
@@ -57,7 +60,7 @@ export function App() {
       <main className="stage">
         <div className="workspace">
           <ErrorBoundary name={home ? 'Home' : settings ? 'Settings' : 'This place'} resetKey={home ? 'home' : settings ? 'settings' : workspace}>
-            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : drawing ? <DrawingWindow moduleId={drawing} /> : making ? <BoardWindow boardId={making} /> : <View />}
+            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : design ? <DesignWindow moduleId={'design' in design ? design.design : undefined} /> : drawing ? <DrawingWindow moduleId={drawing} /> : making ? <BoardWindow boardId={making} /> : <View />}
           </ErrorBoundary>
         </div>
       </main>
@@ -80,10 +83,10 @@ export function App() {
       <ErrorBoundary name="The simulation">
         <ToolpathDialog />
       </ErrorBoundary>
+      <PrintHandoffDialog />
       <ApprovalDialog />
       <Toasts />
-      {/* The server's background work, in the corner where the place has no bar of its own at its foot (brief 154). */}
-      <BackgroundWork floating />
+      {!design && <BackgroundWork floating />}
       {/* Notes for the agent (brief 204): what a click writes while Annotate is on, the note being written, the full list. */}
       <ErrorBoundary name="Notes for the agent">
         <AnnotateLayer />

@@ -24,9 +24,9 @@ import { setAddedLibraries } from '@core/library/packages';
 import type { SettingSection, SettingValues } from '@core/settings';
 import type { PythonEnvironmentState } from '@core/pythonEnvironment';
 import { shared } from '@core/share';
-import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
+import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RobotPartsAction, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Vec3, Workspace } from '@core/types';
-import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
+import { isDesign, isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import type { SlicerState } from '@core/slicing';
 import type { ToolpathSource } from '@core/gcode';
 import type { MachineKind, Workshop } from '@core/workshop';
@@ -83,6 +83,7 @@ interface AppState {
   erc: SchematicErcResult | null;
 
   workspace: Workspace;
+  projectTab: 'explorer' | 'git';
   /** The places and source files that are in a window of their own (brief 115); the server keeps the list. */
   windows: StudioWindow[];
   pcbView: PcbViewSettings;
@@ -111,6 +112,7 @@ interface AppState {
   pcbReveal: string | null;
   /** A part to show in the robot, framed and called out: set by "See it in the robot", taken by the 3D view. */
   robotReveal: string | null;
+  robotFromParts: RobotPartsAction | null;
   /** How each standard group is drawn in 3D; a group not named here is shown. The server keeps it, so an agent can set it too. */
   groupView: Partial<Record<PartGroup, GroupView>>;
   /** How the robot is drawn in 3D: projection and display style (brief 135). The server keeps it, like the theme. */
@@ -267,7 +269,8 @@ export const useApp = create<AppState>((set, get) => ({
   erc: null,
 
   // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place, an editor's of the Robot place.
-  workspace: client.view ? ('place' in client.view ? client.view.place : isEditor(client.view) ? 'assembly' : 'drawing' in client.view || 'board' in client.view ? 'build' : 'code') : 'assembly',
+  workspace: client.view ? ('place' in client.view ? client.view.place : isEditor(client.view) ? 'assembly' : isDesign(client.view) ? 'mechanical' : 'drawing' in client.view || 'board' in client.view ? 'build' : 'code') : 'assembly',
+  projectTab: 'explorer',
   windows: [],
   pcbView: { ...DEFAULT_PCB_VIEW, hiddenLayers: [] },
   boardId: null,
@@ -285,6 +288,7 @@ export const useApp = create<AppState>((set, get) => ({
   schematicReveal: null,
   pcbReveal: null,
   robotReveal: null,
+  robotFromParts: null,
   groupView: {},
   robotView: DEFAULT_ROBOT_VIEW,
   selection: [],
@@ -551,6 +555,11 @@ useApp.subscribe((s) => {
 });
 document.documentElement.dataset.theme = useApp.getState().theme;
 
+// Placement belongs to the active Robot view and is never restored after leaving it.
+useApp.subscribe((s) => {
+  if (s.robotFromParts && (s.workspace !== 'assembly' || s.home || s.settingsPage || !s.connected)) useApp.setState({ robotFromParts: null });
+});
+
 // The Details panel closes with the selection, wherever that was cleared: the next click opens nothing (brief 129).
 // Looked at a moment later: going from a part to a sub-assembly or a connection clears the one before it sets the other.
 const nothingPicked = (s: AppState) => !s.selection.length && !s.selectedAssembly && !s.selectedNet;
@@ -591,6 +600,7 @@ client.onPush((msg) => {
         history: msg.history ?? {},
         filePath: msg.filePath,
         projectOrigin: 'load',
+        robotFromParts: null,
         catalog: msg.catalog,
         libraryErrors: msg.libraryErrors,
         activity: msg.activity,
@@ -637,6 +647,7 @@ client.onPush((msg) => {
         history: msg.history ?? {},
         filePath: msg.filePath,
         projectOrigin: msg.origin,
+        ...(s.filePath !== msg.filePath || s.project?.id !== project.id ? { robotFromParts: null } : {}),
         selection,
         ...navigation,
         pcbView: pcbViewState(project, s.pcbView, undefined, navigation.boardId ?? undefined),
@@ -694,10 +705,13 @@ client.onPush((msg) => {
     case 'windows':
       useApp.setState({ windows: msg.windows });
       break;
-    case 'goto':
+    case 'goto': {
       // Somebody asks for something that lives in this window: a place (or a mode of it), a line of code.
-      if (showsPlace(client.view, s.windows, msg.workspace)) useApp.setState({ workspace: msg.workspace, home: false, settingsPage: null, ...(msg.code ? { codeTarget: msg.code } : {}) });
+      if (!showsPlace(client.view, s.windows, msg.workspace)) break;
+      const robot = msg.robot?.filePath === s.filePath ? msg.robot : null;
+      useApp.setState({ workspace: msg.workspace, home: false, settingsPage: null, ...(msg.code ? { codeTarget: msg.code } : {}), ...(robot ? { robotReveal: null } : {}), robotFromParts: robot });
       break;
+    }
     case 'close':
       window.close();
       break;
@@ -767,9 +781,9 @@ client.onPush((msg) => {
 // ───────────── actions that talk to the server ─────────────
 
 /** Sends a command; shows the server's message as a toast when it is rejected. */
-export async function dispatch<T = Record<string, unknown>>(cmd: Command): Promise<T | null> {
+export async function dispatch<T = Record<string, unknown>>(cmd: Command, filePath?: string): Promise<T | null> {
   try {
-    return await client.call<T>('dispatch', { cmd, scope: historyScope() });
+    return await client.call<T>('dispatch', { cmd, scope: historyScope(), filePath });
   } catch (e) {
     useApp.getState().toast('error', (e as Error).message);
     return null;
@@ -795,6 +809,7 @@ function historyScopeOf(workspace: Workspace): HistoryScope {
   const view = client.view;
   if (view && 'assembly' in view) return `edit:assembly:${view.assembly}`;
   if (view && 'part' in view) return `edit:part:${view.part}`;
+  if (view && 'design' in view) return `edit:design:${view.design}`;
   if (view && 'drawing' in view) return `edit:drawing:${view.drawing}`;
   if (view && 'file' in view) return 'code';
   return placeScope(view && 'place' in view ? view.place : workspace);

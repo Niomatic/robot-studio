@@ -76,7 +76,7 @@ export function buildAssemblySteps(run: Run, look: () => { project: Project; loo
     {
       title: 'Mount the electronics on the top plate',
       text: 'Test the controller board on the bench first (Build → Make → its board → Test). Screw the four board standoffs onto the top plate with M3 × 8 screws from below, and the camera mast at the nose with two M3 × 12 screws and nuts; the camera goes onto the mast with four M2 × 10 screws and nuts. Fix the two servo supplies on their seats on the top plate. Lay the board on its standoffs — the cover\'s standoffs will hold it down — with every module seated on its headers.',
-      assembly: 'Electronics',
+      assembly: 'Body',
       parts: [...named(/^Board standoff /), ...fit((p) => groupOf(p, def(p)) === 'electronics' && !/antenna/i.test(p.name)), ...named(/^Camera mast$/)],
       tools: [...hex, '1.5 mm hex key'],
     },

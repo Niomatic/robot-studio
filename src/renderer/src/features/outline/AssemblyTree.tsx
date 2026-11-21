@@ -106,7 +106,7 @@ export function AssemblyTree({ root }: { root?: string }) {
           </button>
         )}
       </div>
-      <div className="panel-body">
+      <div className="panel-body workspace-dock-scroll">
         {rows.map((row) => {
           if (row.kind === 'group') return <GroupRow key={row.group} group={row.group} count={row.count} open={row.open} over={drop.isOver({ group: row.group })} drop={drop.act} rowKey={groupKey(row.group)} onToggle={toggle} />;
           if (row.kind === 'assembly') return <AssemblyRow key={row.key} assembly={row.assembly} depth={row.depth} partCount={row.partCount} open={row.open} over={drop.isOver({ assembly: row.assembly.id })} drop={drop.act} rowKey={row.key} onToggle={toggle} />;

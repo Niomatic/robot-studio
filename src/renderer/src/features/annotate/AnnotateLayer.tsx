@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { Annotation } from '@core/annotations';
 import { useApp } from '@/state/store';
-import { AnnotateButton } from './AnnotateButton';
+import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { AnnotationComposer } from './AnnotationComposer';
 import { AnnotationsDialog } from './AnnotationsDialog';
 import { AnnotateHalo2D } from './AnnotateHalo2D';
@@ -11,7 +11,7 @@ import { sameTarget, targetNow } from './targets';
 /** A click on a control (a button, a field, a tab) is the control's — it opens a note only when it also picked something. */
 const CONTROL = 'button, a, input, select, textarea, label, [role="button"], [role="tab"], [role="menuitem"], [contenteditable="true"]';
 /** What a note is never written on: the notes' own pieces, dialogs and menus. */
-const NOT_A_PLACE = '.annotate-ui, [role="dialog"], [role="menu"], .ctx-menu';
+const NOT_A_PLACE = '.annotate-ui, .workspace-dock, [role="dialog"], [role="menu"], .ctx-menu';
 /** A press that moved this far is a drag — turning the view, moving a part — not a click. */
 const CLICK_PX = 5;
 
@@ -23,8 +23,7 @@ function told(note: Annotation): string {
 
 /**
  * The notes for the agent in this window (brief 204). While Annotate is on, a click in the place picks as it always does, and
- * a note opens beside it on what was picked. It draws the note being written and the full list; floats the button in a corner
- * of a place that has no bar of its own for it; and says when the agent takes a note or finishes one.
+ * a note opens beside it on what was picked. Views without tools of their own get an annotation-only dock.
  */
 export function AnnotateLayer() {
   const mode = useAnnotate((s) => s.mode), hosts = useAnnotate((s) => s.hosts);
@@ -94,9 +93,7 @@ export function AnnotateLayer() {
 
   return (
     <>
-      {/* A place with no bar of its own for the button gets it in its corner. */}
-      {/* Control mode shows the robot and little else (brief 139): no corner button there. */}
-      {hosts === 0 && !home && !settings && workspace !== 'controls' && <AnnotateButton floating />}
+      {hosts === 0 && !home && !settings && <WorkspaceDock label="Annotation tools" fallback />}
       {/* What a click would pick in a flat place, lit; and what an open note is about (brief 209). The 3D views light theirs in their scene. */}
       <AnnotateHalo2D />
       <AnnotationComposer />

@@ -68,7 +68,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
       <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} realistic={realistic} callout={callout} onOpen={onOpen} onCode={onCode} onDetails={onDetails} onCloseCallout={onCloseCallout} />
       {realistic && <ViewRender realistic ao={BOARD_AO} />}
     </Canvas>
-    <details style={{ position: 'absolute', bottom: 12, left: 14, right: 14, width: 'fit-content', maxWidth: 'calc(100% - 28px)', font: '11px var(--font)', color: 'var(--text-3)', background: 'var(--bg-1)', borderRadius: 5, padding: '4px 7px' }}>
+    <details className="pcb-model-notes">
       <summary style={{ cursor: 'pointer' }}>
       {scene.layers.length} copper layers · {formatPcbLength(scene.thickness, units)} · {modeled} sourced model assemblies{catalog ? ` · ${catalog} unverified catalog bodies` : ''}{proxies ? ` · ${proxies} connection footprints` : ''}{scene.missingModules.length ? ` · ${scene.missingModules.length} missing modules` : ''}{scene.holes.some((hole) => !hole.cutout) ? ' · Invalid bores: review design rules' : ''}
       {limited ? ` · ${limited} assets have limited detail or nominal dimensions` : ''} · Model notes

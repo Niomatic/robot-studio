@@ -1,0 +1,134 @@
+.project-versions { container-type: inline-size; }
+.project-versions h2 { width: fit-content; max-width: 100%; margin: 0; }
+.project-versions h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.project-versions-body { width: 100%; max-width: 1240px; margin-inline: auto; padding: 20px 22px 28px; }
+.project-versions-body p { color: var(--text-2); }
+.project-versions-body .project-version-error { color: var(--err); overflow-wrap: anywhere; }
+.project-versions button:focus-visible, .version-patch:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.version-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.version-toolbar button:disabled { opacity: 0.5; cursor: default; }
+.version-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.version-toolbar-actions > .btn { display: inline-flex; align-items: center; gap: 5px; }
+.version-branch-controls, .version-branch-form { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.version-branch-controls { color: var(--text-2); }
+.version-branch-controls select.input { width: auto; min-width: 110px; max-width: 156px; }
+.version-branch-form input { width: 140px; }
+.version-branch-controls .input { height: 28px; }
+.version-feedback, .version-empty-state { padding: 10px 12px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-1); }
+.git-feedback-success { display: flex; gap: 8px; align-items: center; }
+.git-feedback-success svg { color: var(--ok); flex: none; }
+.git-commit-card, .git-publish-next {
+  margin-bottom: 13px; padding: 15px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1);
+}
+.git-publish-next, .git-commit-description { display: flex; align-items: center; gap: 10px; }
+.git-publish-next > div:nth-child(2) { flex: 1; min-width: 0; }
+.git-publish-next p, .git-commit-description p { margin: 2px 0 0; font-size: 12px; }
+.git-publish-next .btn { flex: none; }
+.git-clean-copy p { overflow-wrap: anywhere; }
+.git-clean-copy code { color: var(--accent); font: 11px var(--mono); }
+.git-inline-icon.git-clean-mark { background: var(--ok-soft); color: var(--ok); }
+.git-commit-description { margin-bottom: 13px; }
+.git-inline-icon {
+  display: grid; place-items: center; width: 34px; height: 34px; flex: none;
+  border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent);
+}
+.git-commit-card .project-checkpoint-input .btn { min-height: 32px; }
+.git-commit-card .project-checkpoint-input .input { min-height: 32px; }
+.project-checkpoint label { display: block; margin-bottom: 5px; font-weight: 600; }
+.project-checkpoint-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.project-checkpoint-input .input { flex: 1 1 170px; min-width: 0; }
+.project-checkpoint-input .btn { height: 30px; }
+
+.version-changes {
+  display: grid;
+  grid-template-columns: minmax(164px, 30%) minmax(0, 1fr);
+  min-height: 260px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.version-list { min-width: 0; background: var(--bg-1); border-right: 1px solid var(--line); }
+.version-list-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.version-count { margin-left: auto; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.version-list-empty { margin: 10px; font-size: 11.5px; overflow-wrap: anywhere; }
+.version-file-list { margin: 0; padding: 0; list-style: none; max-height: 55vh; overflow-y: auto; }
+.version-file-list li + li { border-top: 1px solid var(--line); }
+.version-file-row, .project-commits button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.version-file-row:hover, .project-commits button:hover { background: var(--bg-2); }
+.version-file-row[aria-pressed="true"], .project-commits button[aria-pressed="true"] { background: var(--accent-soft); }
+.version-file-row > svg, .project-commits button > svg { color: var(--accent); }
+.version-file-name { min-width: 0; }
+.version-file-name strong, .version-file-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.version-file-name strong { font-size: 12px; font-weight: 600; }
+.version-file-name small { font-size: 10.5px; color: var(--text-3); }
+.version-file-mark, .version-diff-status { font-size: 11px; font-weight: 650; }
+.version-file-mark .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.version-file-mark.added, .version-diff-status.added { color: var(--ok); }
+.version-file-mark.deleted, .version-diff-status.deleted { color: var(--err); }
+.version-file-mark.modified, .version-diff-status.modified { color: var(--warn); }
+.version-file-detail { min-width: 0; background: var(--bg-1); }
+.version-diff-path { justify-content: space-between; }
+.version-diff-path code { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 11px var(--mono); }
+.version-patch { margin: 0; padding: 7px 0; max-height: 55vh; overflow: auto; background: var(--bg-0); font: 11.5px/1.68 var(--mono); tab-size: 2; }
+.version-patch span { display: block; width: max-content; min-width: 100%; padding: 0 10px; }
+.version-patch .meta { color: var(--text-3); }
+.version-patch .hunk { color: var(--accent); background: var(--accent-soft); }
+.version-patch .added { background: color-mix(in srgb, var(--ok) 15%, transparent); }
+.version-patch .deleted { background: var(--err-soft); }
+
+.version-history-body { display: grid; grid-template-columns: minmax(172px, 28%) minmax(0, 1fr); gap: 13px; align-items: start; }
+.version-commit-list { min-width: 0; }
+.version-more-history { margin-top: 7px; }
+.project-commits { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-1); overflow: auto; max-height: 64vh; }
+.project-commits li + li { border-top: 1px solid var(--line); }
+.project-commit-copy strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.project-commit-copy small { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; margin-top: 2px; color: var(--text-2); font-size: 11px; }
+.project-commits code, .version-history-actions code { color: var(--text-2); font: 11px var(--mono); }
+.version-history-selection { min-width: 0; }
+.version-history-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+@container (max-width: 700px) {
+  .version-history-body { grid-template-columns: 1fr; }
+  .project-commits { max-height: 35vh; }
+}
+@container (max-width: 560px) {
+  .git-publish-next { flex-wrap: wrap; }
+}
+@container (max-width: 450px) {
+  .version-changes { grid-template-columns: 1fr; }
+  .version-list { border-right: 0; border-bottom: 1px solid var(--line); }
+  .version-file-list { max-height: 30vh; }
+  .version-toolbar .seg { flex-wrap: wrap; }
+  .project-versions-body, .version-toolbar { padding-inline: 10px; }
+}

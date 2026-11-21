@@ -1,6 +1,7 @@
 /* Keep the workspace and its dialog styles in the same feature boundary. */
 
 .pcb-workspace {
+  --pcb-status-height: 34px;
   position: absolute; inset: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-0); color: var(--text); font-size: 12px;
 }
 .pcb-workspace button { flex-shrink: 0; }
@@ -16,7 +17,7 @@
 .pcb-command-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .pcb-workarea { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
 .pcb-navigator { width: 245px; flex: 0 0 245px; min-height: 0; display: flex; flex-direction: column; background: var(--bg-1); border-right: 1px solid var(--line); }
-.pcb-nav-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 14px 10px; }
+.pcb-nav-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-inline: 10px; --workspace-scroll-padding: 13px; }
 .pcb-nav-heading { display: flex; align-items: center; justify-content: space-between; color: var(--text-3); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 0 5px 10px; }
 .pcb-board-entry { display: flex; align-items: center; gap: 1px; margin-bottom: 5px; }
 .pcb-board-link { display: flex; align-items: center; gap: 9px; padding: 9px 7px; min-width: 0; flex: 1; width: 0; background: none; color: var(--text-2); border: 1px solid transparent; border-radius: 6px; text-align: left; cursor: pointer; }
@@ -44,6 +45,9 @@
 .pcb-nav-footer .btn { width: 100%; justify-content: center; font-size: 11px; }
 .pcb-editor { min-width: 0; min-height: 0; flex: 1; position: relative; overflow: hidden; background: var(--pcb-canvas); }
 .pcb-editor.review { background: var(--bg-0); }
+.pcb-workarea .pcbd.float,
+.pcb-editor > :is(.pcb-zone-drawing-bar, .pcb-net-highlight.pcb-measure-hint) { bottom: var(--workspace-dock-clearance); }
+.pcb-model-notes { position: absolute; bottom: var(--workspace-dock-clearance); left: 14px; width: fit-content; max-width: calc(100% - 28px); padding: 4px 7px; border-radius: 5px; background: var(--bg-1); color: var(--text-3); font: 11px var(--font); }
 .pcb-sheet { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
 .pcb-canvas-tools { display: flex; align-items: center; gap: 3px; position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line-strong); background: var(--float); padding: 4px; border-radius: 5px; box-shadow: var(--shadow); }
 .pcb-canvas-tools .btn { border: 0; border-radius: 3px; background: transparent; height: 28px; padding: 5px 8px; font-size: 10px; }
@@ -73,9 +77,8 @@
 .pcb-context .pcb-field { font-size: 10px; }
 /* Properties are asked for (brief 129) — by the toolbar, the canvas tools or a right-click — and lie over the
    canvas, so opening them resizes nothing. The routing and zone panels are tools with a column of their own. */
-.pcb-workarea { position: relative; }
 .pcb-context:not(.pcb-routing-panel):not(.pcb-zones-panel) {
-  position: absolute; z-index: 6; top: 12px; right: 12px; bottom: 12px; width: 300px; flex: none; overflow: hidden;
+  position: absolute; z-index: 6; top: 12px; right: 12px; bottom: var(--workspace-dock-clearance); width: 300px; flex: none; overflow: hidden;
   border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); animation: pcb-context-in 0.16s ease-out;
 }
 @keyframes pcb-context-in { from { opacity: 0; transform: translateX(12px); } }
@@ -93,9 +96,17 @@
 .pcb-component-row span { overflow: hidden; text-overflow: ellipsis; }
 .pcb-component-row small { display: block; color: var(--text-3); font-size: 9px; margin-top: 3px; }
 .pcb-components > .btn { margin: 15px 0 5px; }
-.pcb-statusbar { display: flex; align-items: center; gap: 14px; min-height: 34px; padding: 0 12px; background: var(--bg-1); border-top: 1px solid var(--line); color: var(--text-3); font-size: 10px; flex: none; overflow: hidden; white-space: nowrap; }
+.pcb-statusbar {
+  display: flex; flex: none; gap: 10px; height: var(--pcb-status-height); padding-inline: 12px;
+  border-top: 1px solid var(--line); background: var(--bg-1); color: var(--text-3); font-size: 10px; white-space: nowrap;
+}
+.pcb-statusbar > div { display: flex; min-width: 0; overflow: auto hidden; }
+.pcb-statusbar > div::-webkit-scrollbar { height: 6px; }
+.pcb-status-data { flex: 0 1 auto; max-width: 45%; align-items: center; gap: 10px; padding-inline-start: 10px; border-inline-start: 1px solid var(--line); }
+.pcb-status-data > * { flex: none; }
 .pcb-coordinate { width: 156px; flex: none; font: 9px var(--mono); font-variant-numeric: tabular-nums; }
-.pcb-layer-strip { display: flex; align-items: stretch; align-self: stretch; gap: 4px; margin-right: auto; }
+.pcb-layer-strip { flex: 1 1 auto; align-items: stretch; gap: 4px; }
+.pcb-layer-strip > * { flex: none; }
 .pcb-layer-strip button { display: flex; align-items: center; gap: 6px; font: 10px var(--font); color: var(--text-3); background: none; border: 0; border-top: 2px solid transparent; padding: 4px 8px; cursor: pointer; }
 .pcb-layer-strip button.active { color: var(--text); border-top-color: var(--accent); background: var(--accent-soft); }
 /* All (brief 169): no layer picked out — the last choice of the strip and of the layer list. */
@@ -103,7 +114,7 @@
 .pcb-layer-all { margin: 6px 0 8px; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; padding-top: 7px; }
 .pcb-layer-all .pcb-layer-all-icon { color: var(--accent); flex: none; }
 .pcb-layer-strip i { width: 7px; height: 7px; border-radius: 2px; }
-.pcb-statusbar > button { font: inherit; color: var(--text-2); border: 0; background: none; cursor: pointer; }
+.pcb-status-data > button { font: inherit; color: var(--text-2); border: 0; background: none; cursor: pointer; }
 .pcb-workspace .board-outline { fill: var(--pcb-substrate); stroke: var(--pcb-outline); stroke-width: .22; }
 .pcb-workspace .fp-body { fill: var(--pcb-body); stroke: var(--pcb-courtyard); stroke-width: .16; }
 /* A component's area, under the copper, where it is picked (brief 178): invisible. */
@@ -126,6 +137,6 @@
 .pcb-net-highlight > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: 11px var(--mono); }
 .pcb-net-highlight .icon-btn { width: 22px; height: 22px; }
 .pcb-workspace button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-@media(max-width: 1250px) { .pcb-commandbar { gap: 8px; padding: 7px 10px; } .pcb-document-title { min-width: 100px; max-width: 175px; flex: 1; } .pcb-command-actions .btn { font-size: 10px; padding: 6px 8px; } .pcb-navigator { width: 230px; flex-basis: 230px; } .pcb-context { width: 252px; flex-basis: 252px; } .pcb-mode-switch button { padding: 7px; } .pcb-statusbar > span:last-child { display: none; } }
+@media(max-width: 1250px) { .pcb-commandbar { gap: 8px; padding: 7px 10px; } .pcb-document-title { min-width: 100px; max-width: 175px; flex: 1; } .pcb-command-actions .btn { font-size: 10px; padding: 6px 8px; } .pcb-navigator { width: 230px; flex-basis: 230px; } .pcb-context { width: 252px; flex-basis: 252px; } .pcb-mode-switch button { padding: 7px; } }
 @media(max-width: 1080px) { .pcb-properties-toggle { font-size: 0 !important; gap: 0; } .pcb-properties-toggle svg { width: 15px; } .pcb-coordinate { display: none; } }
-@media(max-width: 850px) { .pcb-commandbar { gap: 5px; } .pcb-document-title { display: none; } .pcb-command-actions { gap: 4px; } .pcb-mode-switch button { font-size: 10px; padding: 6px; } .pcb-navigator { width: 215px; flex-basis: 215px; } .pcb-statusbar > span { display: none; } }
+@media(max-width: 850px) { .pcb-commandbar { gap: 5px; } .pcb-document-title { display: none; } .pcb-command-actions { gap: 4px; } .pcb-mode-switch button { font-size: 10px; padding: 6px; } .pcb-navigator { width: 215px; flex-basis: 215px; } }

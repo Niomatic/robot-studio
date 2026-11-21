@@ -1,0 +1,80 @@
+.parts-assembly-catalog {
+  --branch-indent: 24px;
+  --branch-rail: color-mix(in srgb, var(--group-control) 30%, var(--line-strong));
+  --branch-row: 44px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-1);
+}
+.parts-assembly-root {
+  display: flex; align-items: center; gap: 10px; min-height: var(--branch-row);
+  font-size: 13px;
+}
+.parts-assembly-root > span {
+  display: grid; place-items: center; flex: 0 0 22px; height: 22px; z-index: 1;
+  border-radius: 6px; background: var(--bg-2); color: var(--group-control);
+}
+.parts-assembly-root strong { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.parts-assembly-branches { list-style: none; position: relative; margin: 0; margin-inline-start: var(--branch-indent); padding: 0; }
+.parts-assembly-branches > li { position: relative; }
+
+/* Connect each branch to its parent's marker, ending the rail at the last sibling. */
+.parts-assembly-branches::before,
+.parts-assembly-branches > li::before,
+.parts-assembly-branches > li::after {
+  content: ''; position: absolute; pointer-events: none;
+  inset-inline-start: calc(11px - var(--branch-indent));
+}
+.parts-assembly-branches::before {
+  bottom: 100%; height: calc(var(--branch-row) / 2);
+  border-inline-start: 1px solid var(--branch-rail);
+}
+.parts-assembly-branches > li::before { inset-block: 0; border-inline-start: 1px solid var(--branch-rail); }
+.parts-assembly-branches > li:last-child::before { height: calc(var(--branch-row) / 2); }
+.parts-assembly-branches > li::after {
+  top: calc(var(--branch-row) / 2); width: var(--branch-indent); border-top: 1px solid var(--branch-rail);
+}
+.parts-assembly-node { display: flex; align-items: center; gap: 4px; min-height: var(--branch-row); position: relative; z-index: 1; }
+.parts-assembly-toggle, .parts-assembly-point {
+  display: grid; place-items: center; flex: 0 0 22px; height: 22px; padding: 0;
+  border: 1px solid transparent; border-radius: 50%; background: var(--bg-1);
+}
+.parts-assembly-toggle { border-color: var(--branch-rail); color: var(--text-2); cursor: pointer; }
+.parts-assembly-toggle:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.parts-assembly-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+.parts-assembly-point { background: transparent; }
+.parts-assembly-point::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--branch-rail); }
+.parts-assembly-node[data-selected=true] .parts-assembly-point::after { background: var(--accent); }
+.parts-assembly-row {
+  display: flex; align-items: center; flex: 1; min-width: 0; min-height: 40px; gap: 8px;
+  padding: 4px 8px; border: 1px solid transparent; border-radius: 6px;
+  background: var(--bg-1); color: var(--text); font: inherit; text-align: start; cursor: pointer;
+}
+.parts-assembly-row:hover { background: var(--bg-2); }
+.parts-assembly-row[aria-pressed=true] {
+  background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.parts-assembly-visuals { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; }
+.parts-assembly-row strong { flex: 0 1 clamp(110px, 28%, 184px); min-width: 0; font-size: 12px; font-weight: 550; }
+.parts-assembly-avatars { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; }
+.parts-assembly-thumb {
+  display: grid; place-items: center; flex: none; overflow: hidden;
+  border-radius: 6px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2);
+}
+.parts-assembly-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.parts-assembly-thumb[data-kind='assembly'] { color: var(--group-control); }
+.parts-assembly-overflow { font: 9px var(--mono); }
+.parts-assembly-row[data-context=true]:not([aria-pressed=true]) strong { color: var(--text-2); }
+.parts-assembly-row svg { flex: none; }
+.parts-assembly-child-count, .parts-assembly-id { color: var(--text-2); font-size: 10px; }
+.parts-assembly-child-count { white-space: nowrap; }
+.parts-assembly-id { min-width: 3ch; max-width: 12ch; margin-inline-start: 4px; text-align: end; }
+.parts-assembly-row strong, .parts-assembly-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.parts-assembly-catalog .parts-assembly-row:focus-visible { outline-offset: -2px; }
+
+@media (max-width: 960px) {
+  .parts-assembly-catalog { --branch-indent: 18px; padding: 8px; }
+  .parts-assembly-child-count { display: none; }
+}

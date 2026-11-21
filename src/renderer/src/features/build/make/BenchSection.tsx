@@ -2,6 +2,7 @@ import { Wrench } from 'lucide-react';
 import { benchTools, type BenchLine } from '@core/build';
 import { MAKING_OP } from '@core/making';
 import type { MakingOp } from '@core/types';
+import { GuideButton } from '@/features/build/guides/GuideButton';
 import { useLookup } from '@/state/store';
 import { PartThumb } from '@/ui/PartThumb';
 import { SectionHead } from '@/features/build/SectionFolder';
@@ -49,7 +50,10 @@ export function BenchSection({ bench }: { bench: BenchLine[] }) {
                   <span className="mk-qty">× {b.quantity}</span>
                 </span>
                 <span className="mk-job-what">{b.what || '—'}</span>
-                {b.tool && <span className="mk-tool">{b.tool}</span>}
+                {(b.tool || b.guide) && <div className="mk-job-actions">
+                  {b.tool && <span className="mk-tool">{b.tool}</span>}
+                  {b.guide && <GuideButton guide={b.guide} part={b.part} note={b.what} />}
+                </div>}
               </div>
             ))}
           </div>

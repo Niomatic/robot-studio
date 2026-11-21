@@ -1,6 +1,7 @@
 /* The motion over time (brief 197): gates, lanes of actions, poses, the time cursor. Positions are set in px by Sequencer. */
 .seq { position: relative; flex: none; user-select: none; font-size: 12px; }
 .seq > * { position: absolute; }
+.seq-scroll { min-height: 0; overflow-y: auto; overflow-x: hidden; }
 
 /* Rows */
 .seq-ruler { left: 0; right: 0; top: 0; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--text) 2.5%, transparent)); }
@@ -94,7 +95,12 @@
 .seq-cursor em::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--accent); }
 
 /* The code behind an action, over the robot */
-.seq-card { bottom: calc(100% + 66px); z-index: 30; width: 548px; padding: 12px 12px 10px; }
+.seq-card {
+  --seq-card-offset: calc(var(--workspace-dock-inset) + var(--workspace-dock-height) + 8px);
+  position: absolute; bottom: calc(100% + var(--seq-card-offset)); z-index: 30; width: min(548px, calc(100% - 16px));
+  max-height: calc(100vh - var(--topbar-h) - 100% - var(--seq-card-offset) - var(--gap));
+  padding: 12px 12px 10px; overflow: auto;
+}
 .seq-card-head { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .seq-card-head b { overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; }
 .seq-card-lane { flex: none; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--lane) 18%, transparent); color: var(--lane); font-size: 11px; font-weight: 600; }

@@ -129,10 +129,6 @@
 .wk-slice.stale > svg { color: var(--warn); }
 .wk-slice b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .wk-slice-warn { flex-basis: 100%; color: var(--warn); }
-.wk-side { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: none; color: var(--text-2); font-size: 12.5px; text-align: left; cursor: pointer; }
-.wk-side:hover { border-color: var(--line-strong); color: var(--text); }
-.wk-side span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wk-side b { color: var(--text); font-weight: 600; }
 
 /* ── pictures of the machines (brief 203): flat shapes in the theme's colours, what the machine works with in the accent ── */
 .ma { flex: none; display: block; overflow: visible;
@@ -185,7 +181,6 @@
 .wk-meter { height: 5px; border-radius: 3px; background: var(--bg-3); overflow: hidden; }
 .wk-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.3s; }
 .wk-meter.full > span { background: var(--ok); }
-.wk-side-arts { flex: none; display: flex; gap: 2px; }
 
 /* How a machine works each material (brief 207): the settings as chips, the one picked below. */
 .wk-mat-chips { display: flex; flex-wrap: wrap; gap: 6px; }

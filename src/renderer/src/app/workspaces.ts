@@ -31,7 +31,7 @@ export const WORKSPACE_LIST: WorkspaceInfo[] = [
   { id: 'code', label: 'Code', formal: 'The programs of the robot: firmware, controllers, the software that goes with it', icon: CodeXml, view: FirmwareView },
   { id: 'ai', label: 'AI', formal: 'The robot\'s AI models: brought in, managed, and put on the computer that runs them', icon: BrainCircuit, view: AiView },
   { id: 'mechanical', label: 'Parts', formal: 'Mechanical design', icon: Wrench, view: Mechanical },
-  { id: 'project', label: 'Project', formal: 'Everything the project is made of, as its files', icon: FolderTree, view: ProjectView },
+  { id: 'project', label: 'Project', formal: 'Project files and Git history', icon: FolderTree, view: ProjectView },
   { id: 'build', label: 'Build', formal: 'Everything it takes to build the robot: buy, make, the circuit boards, assemble, the apps that go with it', icon: Factory, view: BuildView },
 ];
 

@@ -1,14 +1,20 @@
 /* The Code place as a JetBrains-style IDE (brief 116). Every colour is a token: both themes hold. */
 
-.ide { position: absolute; inset: 0; display: grid; grid-template-rows: 40px minmax(0, 1fr) 24px; background: var(--ide-chrome); color: var(--text); }
+.ide {
+  --ide-status-height: 24px;
+  position: absolute; inset: 0; display: grid; grid-template-rows: 40px minmax(0, 1fr) auto;
+  background: var(--ide-chrome); color: var(--text);
+}
+.code-file-content { position: relative; flex: 1; }
 .ide kbd, .ide-pop kbd { font: 500 11px var(--font); color: var(--text-2); background: var(--bg-3); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; white-space: nowrap; }
 .ide .link-btn, .ide-pop .link-btn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
 .ide .link-btn:hover { text-decoration: underline; }
 
 /* main toolbar: one row */
 .ide-toolbar { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 6px; border-bottom: 1px solid var(--line); min-width: 0; overflow: hidden; }
-.ide-target { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px 0 8px; border-radius: var(--radius-sm); background: var(--ide-editor); border: 1px solid var(--line); color: var(--text); white-space: nowrap; cursor: pointer; }
+.ide-target { display: flex; align-items: center; gap: 7px; min-width: 0; height: 28px; padding: 0 9px 0 8px; border-radius: var(--radius-sm); background: var(--ide-editor); border: 1px solid var(--line); color: var(--text); white-space: nowrap; cursor: pointer; }
 .ide-target:hover { border-color: var(--line-strong); }
+.ide-target > svg { flex: none; }
 .ide-target > svg:first-child { color: var(--group-electronics); }
 .ide-target .sub { color: var(--text-3); font-weight: 400; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
 .ide-port { display: flex; align-items: center; gap: 6px; margin-left: 6px; color: var(--text-3); font-size: 12px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
@@ -21,10 +27,9 @@
 .ide-tb:disabled { opacity: 0.4; cursor: default; }
 .ide-tb.on { background: var(--accent-soft); color: var(--text); }
 .ide-tb.run svg { color: var(--ok); }
-.ide-tb kbd { margin-left: 2px; }
 
 /* the body: stripes, tool windows, the editor */
-.ide-body { display: flex; min-height: 0; min-width: 0; position: relative; }
+.ide-body { display: flex; min-height: 0; min-width: 0; }
 .ide-stripe { flex: none; width: 54px; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 0; }
 .ide-stripe.left { border-right: 1px solid var(--line); }
 .ide-stripe.right { border-left: 1px solid var(--line); }
@@ -57,7 +62,7 @@
 .ide-resize:hover { background: var(--accent-soft); }
 
 .ide-center { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
-.ide-editor { flex: 1; min-height: 0; display: grid; grid-template-rows: 36px minmax(0, 1fr) 26px; background: var(--ide-editor); }
+.ide-editor { flex: 1; min-height: 0; display: grid; grid-template-rows: 36px 26px minmax(0, 1fr); background: var(--ide-editor); }
 .ide-tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--ide-chrome); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .ide-tab { position: relative; display: flex; align-items: center; gap: 7px; padding: 0 6px 0 12px; border-right: 1px solid var(--line); color: var(--text-2); white-space: nowrap; cursor: pointer; flex: none; }
 .ide-tab:hover { background: var(--bg-3); color: var(--text); }
@@ -77,7 +82,7 @@
 .ide-inspect .err { color: var(--err); }
 .ide-inspect .warn { color: var(--warn); }
 .ide-inspect .ok { color: var(--ok); display: flex; padding: 0 3px; }
-.ide-crumbs { display: flex; align-items: center; gap: 2px; padding: 0 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+.ide-crumbs { display: flex; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: auto hidden; scrollbar-width: none; }
 .ide-crumbs button { display: flex; align-items: center; gap: 5px; height: 20px; padding: 0 6px; border-radius: 4px; background: none; border: 0; color: inherit; cursor: pointer; }
 .ide-crumbs button:hover { background: var(--bg-3); color: var(--text); }
 .ide-crumb { display: flex; align-items: center; }
@@ -95,13 +100,17 @@
 .ide-sk.macro { color: var(--syn-macro); background: color-mix(in srgb, var(--syn-macro) 18%, transparent); border-radius: 4px; }
 .ide-sk.var { color: var(--syn-keyword); background: color-mix(in srgb, var(--syn-keyword) 18%, transparent); }
 
-/* the status line: fixed widths, nothing jumps */
-.ide-status { display: flex; align-items: center; gap: 2px; padding: 0 8px; font-size: 12px; color: var(--text-2); border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
-.ide-status .path { overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
-.ide-status > span, .ide-status > button { display: flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; background: none; border: 0; color: inherit; font: inherit; }
-.ide-status > button { cursor: pointer; }
-.ide-status > button:hover { background: var(--bg-3); color: var(--text); }
-.ide-status .pos { min-width: 58px; justify-content: center; font-variant-numeric: tabular-nums; }
+.ide-status {
+  display: flex; align-items: stretch; gap: 8px; min-width: 0; height: var(--ide-status-height); padding-inline: 8px;
+  font-size: 12px; color: var(--text-2); border-top: 1px solid var(--line); white-space: nowrap;
+}
+.ide-status-group { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+.ide-status-end { flex-grow: 0; justify-content: safe flex-end; }
+.ide-status-group > span, .ide-status-group > button { display: flex; flex: none; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; background: none; border: 0; color: inherit; font: inherit; }
+.ide-status-group .path { display: block; align-content: center; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
+.ide-status-group > button { cursor: pointer; }
+.ide-status-group > button:hover { background: var(--bg-3); color: var(--text); }
+.ide-status .pos { min-width: 44px; justify-content: center; font-variant-numeric: tabular-nums; }
 .ide-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); display: inline-block; }
 .ide-status .dot.on { background: var(--ok); }
 

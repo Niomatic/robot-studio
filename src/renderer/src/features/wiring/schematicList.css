@@ -1,5 +1,5 @@
 /* The list pages of the Schematic place: a group's members or a board's sheets, one row each. */
-.schematic-workspace .schematic-list-page { position: absolute; inset: 0; overflow: auto; padding: 40px 36px 80px 280px; background: var(--bg-0); }
+.schematic-workspace .schematic-list-page { position:absolute; inset:0; overflow:auto; padding-block-start:40px; padding-inline:280px 36px; --workspace-scroll-padding:16px; background:var(--bg-0); }
 .schematic-workspace .schematic-list-inner { max-width: 920px; margin: 0 auto; }
 
 .schematic-workspace .schematic-list-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; }
@@ -57,5 +57,5 @@
   .schematic-workspace .sheet-thumbnail, .schematic-workspace .schematic-list-picture { width: 88px; height: 58px; }
 }
 @media (max-width: 900px) {
-  .schematic-workspace .schematic-list-page { padding: 28px 20px 80px 240px; }
+  .schematic-workspace .schematic-list-page { padding-block-start:28px; padding-inline:240px 20px; }
 }
