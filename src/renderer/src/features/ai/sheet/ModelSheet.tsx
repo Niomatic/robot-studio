@@ -1,5 +1,6 @@
 import { AlertTriangle, Check, CircleAlert, CircleDashed, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { AiDestination } from '@core/ai/destinations';
 import { AI_FORMAT_INFO, AI_TASKS, AI_TASK_INFO, bytesText, modelBytes, originText, parametersText } from '@core/ai/models';
 import { isStatusLightExample } from '@core/ai/statusLight';
 import type { AiModel, AiTask } from '@core/ai/types';
@@ -35,9 +36,12 @@ function Saved({ value, onSave, area = false }: { value: string; onSave(value: s
     : <input className="input" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} dir="auto" />;
 }
 
-export function ModelSheet({ model, findings, tools }: { model: AiModel; findings: ModelFinding[]; tools: Models }) {
+export function ModelSheet({ model, findings, tools, initialDeployment }: {
+  model: AiModel; findings: ModelFinding[]; tools: Models; initialDeployment?: AiDestination['kind'];
+}) {
   const sample = isStatusLightExample(model);
-  const [selected, setTab] = useState<(typeof tabs)[number]['id']>(sample ? 'story' : 'test');
+  const [selected, setTab] = useState<(typeof tabs)[number]['id']>(initialDeployment ? 'lifecycle' : sample ? 'story' : 'test');
+  const [destinationKind, setDestinationKind] = useState(initialDeployment === 'workstation' ? undefined : initialDeployment);
   const tab = selected === 'story' && !sample ? 'test' : selected;
   const project = useApp((s) => s.project)!;
   const lookup = useLookup();
@@ -61,13 +65,13 @@ export function ModelSheet({ model, findings, tools }: { model: AiModel; finding
         </div>
       </header>
       <div className="ai-model-tabs" role="group" aria-label="Model sections">
-        {tabs.filter(({ id }) => id !== 'story' || sample).map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+        {tabs.filter(({ id }) => id !== 'story' || sample).map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setDestinationKind(undefined); setTab(id); }}>{label}</button>)}
       </div>
 
       {findings.map((finding, i) => <p key={i} className={'ai-finding ' + finding.severity}><AlertTriangle size={15} aria-hidden />{finding.message}</p>)}
 
       {tab === 'story' && <StatusLightWalkthrough model={model} tools={tools} onDeployment={() => setTab('lifecycle')} />}
-      {tab === 'lifecycle' && <LifecyclePanel model={model} tools={tools} />}
+      {tab === 'lifecycle' && <LifecyclePanel model={model} tools={tools} initialDestinationKind={destinationKind} />}
 
       <div className="ai-model-panel" hidden={tab !== 'test'}>
         {sample ? <StatusLightTest model={model} tools={tools} onAssign={() => setTab('robot')} /> : (

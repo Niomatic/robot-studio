@@ -1,0 +1,98 @@
+.ai-overview-workspace > .ai-rail {
+  min-height: 0;
+  margin: 12px 0 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.ai-overview-workspace > .ai-workspace-scroll {
+  padding: 12px 12px max(44px, var(--workspace-dock-clearance, 44px));
+}
+.ai-overview-workspace .ai-workspace-page { width: min(1460px, 100%); }
+.ai-overview { container-type: inline-size; }
+.ai-overview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(236px, 24%);
+  grid-template-areas: 'intro inspector' 'capabilities inspector';
+  gap: 12px;
+  align-items: start;
+}
+.ai-overview .ai-panel { border-radius: var(--radius); box-shadow: var(--shadow); }
+.ai-overview-welcome { grid-area: intro; display: grid; gap: 16px; min-width: 0; }
+.ai-overview-target-inspector { grid-area: inspector; }
+.ai-overview-capabilities { grid-area: capabilities; min-width: 0; }
+.ai-overview-welcome-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 11px;
+}
+.ai-overview-mark {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.ai-overview .ai-overview-welcome-head h1 { font-size: clamp(19px, 2.7vw, 30px); }
+.ai-overview .ai-overview-welcome-head p { margin: 0; }
+.ai-overview-welcome-head .btn { align-self: center; }
+.ai-overview-diagram { display: grid; gap: 10px; min-width: 0; }
+.ai-overview-diagram-head,
+.ai-overview-diagram-tools,
+.ai-overview-inputs,
+.ai-overview-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ai-overview-diagram-head { justify-content: space-between; gap: 8px 12px; }
+.ai-overview-diagram-head h2 { font-size: 15px; margin: 0; }
+.ai-overview-inputs {
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ai-raised);
+  gap: 2px;
+}
+.ai-overview-inputs button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 4px 8px;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+}
+.ai-overview-inputs button:hover,
+.ai-overview-inputs button[aria-pressed='true'] { background: var(--ai-panel); }
+.ai-overview-inputs button[aria-pressed='true'] { color: var(--accent); border-color: var(--line-strong); }
+.ai-overview-capabilities > h2 { margin-bottom: 11px; }
+.ai-overview-links { margin-top: 12px; }
+
+@container (max-width: 810px) {
+  .ai-overview-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'inspector' 'capabilities';
+  }
+}
+@container (max-width: 545px) {
+  .ai-overview-welcome { padding: 12px; }
+  .ai-overview-welcome-head { grid-template-columns: auto minmax(0, 1fr); }
+  .ai-overview-welcome-head .btn { grid-column: 2; justify-self: start; }
+  .ai-overview-diagram-head { align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .ai-overview-workspace > .ai-rail { margin: 8px 11px 0; }
+  .ai-overview-workspace > .ai-workspace-scroll { padding-inline: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-overview .ai-capability-card { transition: none; }
+}

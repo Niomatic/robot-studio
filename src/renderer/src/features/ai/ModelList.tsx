@@ -9,16 +9,17 @@ interface ModelListProps {
   models: AiModel[];
   parts: PartInstance[];
   findings: Map<string, ModelFinding[]>;
+  choosingDeployment: boolean;
   onPick(id: string): void;
   onAdd(): void;
   onExample(): void;
 }
 
-export function ModelList({ models, parts, findings, onPick, onAdd, onExample }: ModelListProps) {
+export function ModelList({ models, parts, findings, choosingDeployment, onPick, onAdd, onExample }: ModelListProps) {
   return (
     <section className="ai-model-library">
       <header className="ai-page-heading">
-        <div><h1>Models in this project</h1><p>Test a model, choose a controller, or inspect its files.</p></div>
+        <div><h1>Models in this project</h1><p>{choosingDeployment ? 'Choose a model to configure its deployment.' : 'Test a model, choose a controller, or inspect its files.'}</p></div>
         <button className="btn primary" onClick={onAdd}><Plus size={15} aria-hidden /> Add a model</button>
       </header>
       {models.length ? modelGroups(models).map((group) => (

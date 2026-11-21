@@ -24,12 +24,14 @@ const phases = [
 ] as const;
 type Phase = (typeof phases)[number]['id'];
 
-export function LifecyclePanel({ model, tools }: { model: AiModel; tools: Models }) {
+export function LifecyclePanel({ model, tools, initialDestinationKind }: {
+  model: AiModel; tools: Models; initialDestinationKind?: AiDestination['kind'];
+}) {
   const project = useApp((state) => state.project)!;
   const filePath = useApp((state) => state.filePath);
   const [phase, setPhase] = useState<Phase>('target');
   const [playing, setPlaying] = useState(false);
-  const [creating, setCreating] = useState<AiDestination['kind'] | null>(null);
+  const [creating, setCreating] = useState<AiDestination['kind'] | null>(initialDestinationKind ?? null);
   const [selecting, setSelecting] = useState(false);
   const destinations = listAiDestinations(project);
   const destination = selectedAiDestination(project, model);

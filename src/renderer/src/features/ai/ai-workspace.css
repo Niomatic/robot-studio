@@ -34,22 +34,6 @@
 .ai-status{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:3px 7px;border-radius:6px;background:var(--ai-raised);color:var(--text-2);font-size:11px;font-weight:630}
 .ai-status.ok{background:var(--ok-soft);color:var(--ok)}
 
-.ai-overview{display:grid;gap:22px}
-.ai-welcome{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(244px,.74fr);gap:23px;align-items:center;padding:clamp(18px,2.8vw,32px);border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,var(--ai-panel),color-mix(in srgb,#7769f6 11%,var(--ai-panel)))}
-.ai-welcome-text{max-width:510px}
-.ai-welcome-text h1{max-width:420px;font-size:clamp(26px,3.55vw,41px)}
-.ai-welcome-text p{margin:8px 0 15px;max-width:49ch;font-size:14px}
-.ai-journey{list-style:none;margin:0;padding:4px 0 4px 17px;border-left:1px solid var(--line);display:grid;gap:6px}
-.ai-journey li{display:flex;align-items:center;gap:8px;min-height:35px;padding:6px 9px;background:var(--ai-panel);border:1px solid var(--line);border-radius:8px}
-.ai-journey svg,.ai-handoff>svg{flex:none;color:var(--accent)}
-.ai-journey small{margin-left:auto;text-align:right;color:var(--text-2);font-size:10.5px;line-height:1.28}
-.ai-capabilities>h2{margin-bottom:10px}
-.ai-overview-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ai-handoff{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--ai-panel)}
-.ai-handoff span{display:grid;flex:1;min-width:0;gap:2px}
-.ai-handoff small{color:var(--text-2);font-size:11px}
-.ai-handoff .btn{flex:none;white-space:normal;text-align:center}
-
 .ai-model-library,.ai-model-library-empty{display:grid;gap:12px}
 .ai-model-library .ai-page-heading{margin-bottom:2px}
 .ai-model-library-empty{justify-items:start}
@@ -106,14 +90,9 @@
 @media(max-width:970px){
   .ai-place.ai-workspace{grid-template-columns:153px minmax(0,1fr)}
   .ai-workspace-scroll{padding-inline:18px}
-  .ai-welcome{grid-template-columns:minmax(0,1.15fr) minmax(215px,.85fr)}
-  .ai-journey small{display:none}
-  .ai-overview-links{grid-template-columns:1fr}
 }
 @media(max-width:810px){
   .ai-two-columns{grid-template-columns:1fr}
-  .ai-welcome{grid-template-columns:1fr;gap:13px}
-  .ai-journey{padding:0;border:0}
   .ai-example-image{height:clamp(153px,32vw,235px)}
 }
 @media(max-width:600px){
@@ -122,5 +101,4 @@
   .ai-rail button{min-height:31px}
   .ai-workspace-scroll{padding-inline:11px;padding-block-start:15px}
   .ai-page-heading{flex-wrap:wrap}
-  .ai-overview{gap:17px}
 }

@@ -1,11 +1,14 @@
 import { ArrowLeft, Boxes, ChartNoAxesCombined, House, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useApp, useLookup } from '@/state/store';
+import { listAiDestinations, type AiDestination } from '@core/ai/destinations';
+import { dispatch, useApp, useLookup } from '@/state/store';
 import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { AddModelWizard, type AddModelStart } from './add/AddModelWizard';
 import { AiOverview } from './AiOverview';
 import { modelFindings } from './aiModel';
+import { DestinationDialog } from './lifecycle/DestinationDialog';
 import { ModelList } from './ModelList';
+import { OVERVIEW_ROUTES, type OverviewRouteId } from './overview/overviewRoutes';
 import { ModelSheet } from './sheet/ModelSheet';
 import { NewTaskDialog } from './train/NewTaskDialog';
 import { RunSheet } from './train/RunSheet';
@@ -21,10 +24,14 @@ import './ai-workspace.css';
 import './train/training.css';
 
 type Page =
-  | { kind: 'overview' | 'models' | 'training' }
-  | { kind: 'model' | 'task' | 'run'; id: string }
-  | { kind: 'add'; start: AddModelStart; from: 'overview' | 'models' }
+  | { kind: 'overview' | 'training' }
+  | { kind: 'models'; deployment?: AiDestination['kind'] }
+  | { kind: 'model'; id: string; deployment?: AiDestination['kind'] }
+  | { kind: 'task' | 'run'; id: string }
+  | { kind: 'add'; start: AddModelStart; from: 'overview' | 'models'; deployment?: AiDestination['kind'] }
   | { kind: 'train'; initial?: TrainingStart; task?: string };
+
+const statusLightExample = { task: 'vision', example: 'status-light' } satisfies AddModelStart;
 
 const pages = [
   { kind: 'overview', Icon: House, label: 'Overview' },
@@ -41,18 +48,32 @@ export function AiView() {
 
 function AiWorkspace() {
   const project = useApp((s) => s.project)!;
+  const filePath = useApp((s) => s.filePath);
   const lookup = useLookup();
   const tools = useModels();
   const training = useTraining();
   const tasks = useTasks();
   const [page, setPage] = useState<Page>({ kind: 'overview' });
   const [creatingTask, setCreatingTask] = useState(false);
+  const [creatingDestination, setCreatingDestination] = useState<AiDestination['kind']>();
   const content = useRef<HTMLDivElement>(null);
   const findings = useMemo(() => modelFindings(project, lookup, tools.state?.missing), [project, lookup, tools.state]);
-  const openModel = (id: string) => setPage({ kind: 'model', id });
+  const deployment = 'deployment' in page ? page.deployment : undefined;
+  const openModel = (id: string) => setPage({ kind: 'model', id, deployment });
   const openTask = (id: string) => setPage({ kind: 'task', id });
   const openRun = (id: string) => setPage({ kind: 'run', id });
-  const add = (start: AddModelStart, from: 'overview' | 'models' = 'overview') => setPage({ kind: 'add', start, from });
+  const add = (start: AddModelStart, from: 'overview' | 'models' = 'overview') => setPage({ kind: 'add', start, from, deployment });
+  const openDeployment = (route: OverviewRouteId) => {
+    const target = OVERVIEW_ROUTES[route].kind;
+    if (tools.models.length) setPage({ kind: 'models', deployment: target });
+    else if (route === 'computer') setPage({ kind: 'add', from: 'overview', start: statusLightExample, deployment: target });
+    else setCreatingDestination(target);
+  };
+  const saveDestination = async (destination: AiDestination) => {
+    const current = useApp.getState();
+    if (current.filePath !== filePath || current.project?.id !== project.id) return false;
+    return Boolean(await dispatch({ type: 'ai.destination.set', destination }, filePath));
+  };
   const train = (initial?: TrainingStart, task?: string) => {
     training.refreshTrainers();
     setPage({ kind: 'train', initial, task });
@@ -70,7 +91,7 @@ function AiWorkspace() {
       : page.kind === 'add' ? page.from : 'overview';
 
   return (
-    <div className="ai-place ai-workspace">
+    <div className={'ai-place ai-workspace' + (page.kind === 'overview' ? ' ai-overview-workspace' : '')}>
       <nav className="ai-rail" aria-label="AI workspace">
         {pages.map(({ kind, Icon, label }) => (
           <button key={kind} type="button" aria-current={section === kind ? 'page' : undefined} onClick={() => setPage({ kind })}>
@@ -84,15 +105,18 @@ function AiWorkspace() {
       <div className="ai-workspace-scroll workspace-dock-scroll" ref={content} role="region" aria-label="AI content">
         <div className="ai-workspace-page">
           {page.kind === 'overview' && <AiOverview
+            project={project}
+            runtimes={tools.runtimes}
             onCapability={(task) => add({ task })}
-            onExample={() => add({ task: 'vision', example: 'status-light' })}
+            onExample={() => add(statusLightExample)}
             onImport={() => add({ source: 'local' })}
             onTraining={() => setPage({ kind: 'training' })}
+            onDeployment={openDeployment}
           />}
           {page.kind === 'add' && <AddModelWizard
             tools={tools}
             start={page.start}
-            onClose={() => setPage({ kind: page.from })}
+            onClose={() => setPage(page.from === 'models' ? { kind: 'models', deployment } : { kind: 'overview' })}
             onDone={openModel}
             onTrain={() => setPage({ kind: 'training' })}
           />}
@@ -100,13 +124,14 @@ function AiWorkspace() {
             models={tools.models}
             parts={project.parts}
             findings={findings}
+            choosingDeployment={Boolean(deployment)}
             onPick={openModel}
             onAdd={() => add({}, 'models')}
-            onExample={() => add({ task: 'vision', example: 'status-light' }, 'models')}
+            onExample={() => add(statusLightExample, 'models')}
           />}
           {model && <>
-            <PageBack label="Models" onBack={() => setPage({ kind: 'models' })} />
-            <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} />
+            <PageBack label="Models" onBack={() => setPage({ kind: 'models', deployment })} />
+            <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} initialDeployment={deployment} />
           </>}
           {(page.kind === 'training' || (page.kind === 'run' && !run) || (page.kind === 'task' && !task)) && <TrainingPage
             training={training}
@@ -138,6 +163,8 @@ function AiWorkspace() {
             onClose={() => setCreatingTask(false)}
             onMade={(id) => { setCreatingTask(false); openTask(id); }}
           />}
+          {creatingDestination && <DestinationDialog existing={listAiDestinations(project)} initial={creatingDestination}
+            onSave={saveDestination} onClose={() => setCreatingDestination(undefined)} />}
         </div>
       </div>
       <WorkspaceDock label="AI tools">

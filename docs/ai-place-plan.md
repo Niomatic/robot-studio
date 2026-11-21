@@ -268,3 +268,18 @@ The isolated Windows app check defined and selected a workstation over MCP, stag
 artifact, tested both colours from the model sheet, sampled timings and stopped the deployment. It
 then exercised an agent's deployment approval in the app. Service tests also cover a failed candidate
 leaving a prior release active, project changes, checksum mismatch and receipt recovery after restart.
+
+### AI Overview
+
+The Overview uses the Robot and Build layout with workspace navigation on the left, examples and
+capabilities in the centre, and destination details on the right. Its SVG flow previews a camera frame
+and light classification or a voice clip and transcript. The user chooses where the example inference
+happens and can play or pause the visualisation. The illustrations respect reduced motion.
+
+The destination inspector explains onboard inference, offloading to a personal computer or cloud
+server, and calling a provider-hosted API. It reads local ONNX runtime availability and the project's
+saved destinations. The local shortcut opens a model's deployment tab or reviews the offline example
+in an empty project. Board, cloud and API shortcuts can prefill the destination dialog for a model,
+or save a destination directly in an empty project. The same records remain accessible to MCP agents.
+Actual deployment from the app is supported for the included classifier on this computer. Board and
+remote integration require a deployment runner or a connection to the provider.

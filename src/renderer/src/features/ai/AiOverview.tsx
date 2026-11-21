@@ -1,46 +1,69 @@
-import { ChartNoAxesCombined, File, Link2, Play, Search } from 'lucide-react';
+import { BrainCircuit, Camera, ChartNoAxesCombined, File, Mic, Pause, Play } from 'lucide-react';
+import { useState } from 'react';
 import type { AiTask } from '@core/ai/types';
+import type { RuntimeState } from '@core/ai/trial';
+import type { Project } from '@core/types';
 import { CapabilityCards } from './add/CapabilityCards';
+import { OverviewFlow } from './overview/OverviewFlow';
+import { OverviewTargetInspector, OverviewTargets } from './overview/OverviewTargets';
+import type { OverviewRouteId } from './overview/overviewRoutes';
+import './overview/overview.css';
 
-const route = [
-  { Icon: Search, title: 'Find a model', detail: 'Explore or bring your own' },
-  { Icon: Play, title: 'Try it here', detail: 'See what goes in and out' },
-  { Icon: Link2, title: 'Connect it to the robot', detail: 'Choose a controller later' },
-];
-
-export function AiOverview({ onCapability, onExample, onImport, onTraining }: {
+export function AiOverview({ project, runtimes, onCapability, onExample, onImport, onTraining, onDeployment }: {
+  project: Project;
+  runtimes: RuntimeState[] | null;
   onCapability(task: AiTask): void;
   onExample(): void;
   onImport(): void;
   onTraining(): void;
+  onDeployment(route: OverviewRouteId): void;
 }) {
+  const [route, setRoute] = useState<OverviewRouteId>('computer');
+  const [input, setInput] = useState<'vision' | 'voice'>('vision');
+  const [playing, setPlaying] = useState(false);
+
   return (
     <div className="ai-overview">
-      <section className="ai-welcome">
-        <div className="ai-welcome-text">
-          <h1>Give your robot a new capability</h1>
-          <p>Choose what the robot should do, try a model on this computer, and connect it when you’re ready.</p>
-          <button className="btn primary" onClick={onExample}><Play size={15} aria-hidden /> Try an offline example</button>
-        </div>
-        <ol className="ai-journey" aria-label="How to get started">
-          {route.map(({ Icon, title, detail }) => <li key={title}><Icon size={17} aria-hidden /><b>{title}</b><small>{detail}</small></li>)}
-        </ol>
-      </section>
-      <section className="ai-capabilities" aria-labelledby="ai-capabilities-title">
-        <h2 id="ai-capabilities-title">What should the robot do?</h2>
-        <CapabilityCards onChoose={onCapability} />
-      </section>
-      <div className="ai-overview-links">
-        <div className="ai-handoff">
-          <File size={19} aria-hidden />
-          <span><b>Already have model files?</b><small>Add them to this project.</small></span>
-          <button className="btn" onClick={onImport}>Import files</button>
-        </div>
-        <div className="ai-handoff">
-          <ChartNoAxesCombined size={19} aria-hidden />
-          <span><b>Want to train a model?</b><small>Start from your robot or a script.</small></span>
-          <button className="btn" onClick={onTraining}>Explore training</button>
-        </div>
+      <div className="ai-overview-layout">
+        <section className="ai-panel ai-overview-welcome" aria-labelledby="ai-overview-title">
+          <header className="ai-overview-welcome-head">
+            <span className="ai-overview-mark"><BrainCircuit size={22} aria-hidden /></span>
+            <div>
+              <h1 id="ai-overview-title">Give your robot a new AI capability</h1>
+              <p>Choose an AI model, test it, then deploy and monitor it where you want it to run.</p>
+            </div>
+            <button className="btn primary" type="button" onClick={onExample}><Play size={15} aria-hidden /> Try an offline example</button>
+          </header>
+          <OverviewTargets route={route} onRoute={setRoute} />
+          <section className="ai-overview-diagram" aria-labelledby="ai-overview-flow-label">
+            <header className="ai-overview-diagram-head">
+              <h2 id="ai-overview-flow-label">Example robot data flow</h2>
+              <div className="ai-overview-diagram-tools">
+                <div className="ai-overview-inputs" role="group" aria-label="Example input">
+                  <button type="button" aria-label="Vision input" aria-pressed={input === 'vision'} onClick={() => setInput('vision')}>
+                    <Camera size={14} aria-hidden /> Vision
+                  </button>
+                  <button type="button" aria-label="Voice input" aria-pressed={input === 'voice'} onClick={() => setInput('voice')}>
+                    <Mic size={14} aria-hidden /> Voice
+                  </button>
+                </div>
+                <button type="button" className="btn" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
+                  {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />} {playing ? 'Pause flow' : 'Play flow'}
+                </button>
+              </div>
+            </header>
+            <OverviewFlow input={input} route={route} playing={playing} />
+          </section>
+        </section>
+        <OverviewTargetInspector route={route} project={project} runtimes={runtimes} onAction={onDeployment} />
+        <section className="ai-panel ai-overview-capabilities" aria-labelledby="ai-capabilities-title">
+          <h2 id="ai-capabilities-title">What should the robot do?</h2>
+          <CapabilityCards onChoose={onCapability} />
+          <div className="ai-overview-links">
+            <button className="btn" type="button" onClick={onImport}><File size={15} aria-hidden /> Import files</button>
+            <button className="btn" type="button" onClick={onTraining}><ChartNoAxesCombined size={15} aria-hidden /> Explore training</button>
+          </div>
+        </section>
       </div>
     </div>
   );
