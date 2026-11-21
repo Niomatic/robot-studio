@@ -271,23 +271,21 @@ leaving a prior release active, project changes, checksum mismatch and receipt r
 
 ### AI Overview
 
-The AI place uses the Build layout with a floating navigation pane and a sheet that fills the available
-width. The Models branch opens the model library, the Add model wizard and each project model directly.
-Overview starts with an animated SVG introduction to vision, voice, motion and language. **Add model**
-offers those four capabilities and **Import files**, which opens the file or folder form directly. The
-review checks the files and allows the user to choose the model's capability. **Explore training** opens
-the Training page from Overview.
+The AI place uses the Build layout with a floating navigation pane and one sheet that fills the
+available width. The Models branch opens the library, Add model wizard and project model pages.
+The [approved Overview design](ai-overview-review/index.html) uses five compact SVG cards for vision,
+voice, motion, language and **Import files**. Each has a short animation. Import opens the file or folder
+form directly. The review checks the files and lets the user choose the purpose. **Explore training**
+opens the Training page.
 
-The separate deployment section has an animated preview of a camera frame or voice clip through the
-selected route, with play and pause. Both illustrations respect reduced motion.
+**Where AI runs** previews the route from a robot's input to a model and back to the robot. Its selector
+illustrates an onboard board, this computer on the local network, a cloud server running your model
+and an online service with a provider-hosted model. The selection updates the preview only. The
+illustrations respect reduced motion.
 
-The destination inspector explains onboard inference, offloading to a personal computer or cloud
-server, and calling a provider-hosted API. It reads local ONNX runtime availability and the project's
-saved destinations. The local shortcut opens a model's deployment tab or reviews the offline example
-in an empty project. Board, cloud and API shortcuts can prefill the destination dialog for a model,
-or save a destination directly in an empty project. The same records remain accessible to MCP agents.
-Actual deployment from the app is supported for the included classifier on this computer. Board and
-remote integration require a deployment runner or a connection to the provider.
+On a model's **Lifecycle & deployment** tab, choose a destination and manage deployment, testing
+and monitoring. The offline status-light example is available in Models and in the Vision picker.
+The destination records remain accessible to MCP agents.
 
 ### Offload from a robot to this computer
 

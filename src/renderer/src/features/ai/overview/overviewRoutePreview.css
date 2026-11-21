@@ -1,0 +1,133 @@
+.ai-route-preview {
+  container: ai-route-preview / inline-size;
+  padding: 18px var(--ai-overview-padding, 16px);
+  border-top: 1px solid var(--line);
+}
+.ai-route-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px 14px;
+}
+.ai-route-preview .ai-route-preview-head h2 { margin: 0; font-size: 15px; }
+.ai-route-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-2);
+}
+.ai-route-options button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ai-route-options button svg { flex: none; }
+.ai-route-options button:hover { color: var(--text); background: var(--bg-3); }
+.ai-route-options button[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--bg-1);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.ai-route-example {
+  --ai-route-accent: var(--accent);
+  margin-top: 10px;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-2);
+}
+.ai-route-example[data-route="board"] { --ai-route-accent: var(--ok); }
+.ai-route-example[data-route="cloud"] { --ai-route-accent: var(--group-cover); }
+.ai-route-example[data-route="api"] { --ai-route-accent: var(--warn); }
+.ai-route-flow {
+  --ai-route-gap: clamp(24px, 4cqw, 59px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--ai-route-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.ai-route-step { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 1.3; }
+.ai-route-step strong, .ai-route-step small { display: block; }
+.ai-route-step strong { font-weight: 650; }
+.ai-route-step small { margin-top: 3px; color: var(--text-2); font-size: 11.5px; }
+.ai-route-step-icon {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.ai-route-step-runtime .ai-route-step-icon { color: var(--ai-route-accent); background: color-mix(in srgb, var(--ai-route-accent) 13%, var(--bg-1)); }
+.ai-route-step-result .ai-route-step-icon { color: var(--ok); background: var(--ok-soft); }
+.ai-route-connector {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + 4px);
+  width: calc(var(--ai-route-gap) - 8px);
+  height: 24px;
+  transform: translateY(-50%);
+  fill: none;
+  pointer-events: none;
+}
+.ai-route-trace, .ai-route-signal {
+  stroke: var(--ai-route-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ai-route-trace { opacity: .68; stroke-width: 1.45px; }
+.ai-route-signal { opacity: 0; stroke-width: 2.7px; stroke-dasharray: .14 .86; }
+
+.ai-route-preview .ai-route-summary,
+.ai-route-preview .ai-route-model-guide { margin: 10px 0 0; font-size: 12px; }
+.ai-route-summary { padding-top: 8px; border-top: 1px solid var(--line); }
+.ai-route-model-guide button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ai-route-model-guide button:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ai-route-signal { animation: ai-route-signal 830ms ease-out; }
+  .ai-route-signal[data-second] { animation-delay: 160ms; }
+}
+@keyframes ai-route-signal {
+  from { opacity: 0; stroke-dashoffset: 1.14; }
+  18%, 78% { opacity: .9; }
+  to { opacity: 0; stroke-dashoffset: .07; }
+}
+
+@container ai-route-preview (max-width: 560px) {
+  .ai-route-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .ai-route-flow { --ai-route-gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .ai-route-connector { inset-block-start: calc(100% + 2px); inset-inline-start: 8px; width: 18px; height: 14px; transform: rotate(90deg); }
+}
+
+@container ai-route-preview (max-width: 270px) {
+  .ai-route-options { grid-template-columns: minmax(0, 1fr); }
+}

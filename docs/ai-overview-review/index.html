@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Studio · AI Overview design preview</title>
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="capability-art.css">
+  <script src="capability-art.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 4v3m-8 6H2m20 0h-2M9 15h6m-6-4h.01m6 0h.01"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3m-9-6v6m-3-3h6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="i-models" viewBox="0 0 24 24"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5"/></symbol>
+    <symbol id="i-training" viewBox="0 0 24 24"><path d="M3 19h18M5 15l5-5 4 2 6-7m-5 0h5v5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14a8 8 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 7l1.5-3h5L16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-computer" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 .8-9.9 6 6 0 0 1 11.4 2 4 4 0 0 1-.2 8z"/></symbol>
+    <symbol id="i-api" viewBox="0 0 24 24"><path d="M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5zm5 8v5"/></symbol>
+    <symbol id="i-result" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m7.5 12 3 3 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header class="app-bar">
+    <div class="app-identity">
+      <span class="brand"><svg class="icon" aria-hidden="true"><use href="#i-robot"/></svg></span>
+      <span>Robot Studio</span><span class="slash" aria-hidden="true">/</span><strong>Hexapod H1</strong>
+    </div>
+    <div class="app-places" aria-label="Workspace context">
+      <span>Robot</span><span>Motion</span><span>Schematic</span><span>PCB</span><span>Code</span>
+      <strong><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg>AI</strong><span>Parts</span><span>Project</span><span>Build</span>
+    </div>
+    <div class="app-tools">
+      <span class="design-note">Design preview</span>
+      <button type="button" id="theme-toggle" class="icon-button" aria-label="Dark mode" aria-pressed="false" title="Turn on dark mode">
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <nav class="rail panel" aria-label="AI workspace">
+      <button class="nav-row" type="button" aria-current="page" data-jump="overview">
+        <svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Overview
+      </button>
+      <button class="nav-row" id="models-fold" type="button" aria-expanded="true" aria-controls="models-tree">
+        <svg class="icon" aria-hidden="true"><use href="#i-models"/></svg>Models<svg class="icon disclosure"><use href="#i-chevron"/></svg>
+      </button>
+      <ul class="model-tree" id="models-tree">
+        <li><button class="nav-row child" type="button" data-jump="add-model"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add model</button></li>
+        <li><button class="nav-row child" type="button" data-entry="example"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>Status light classifier</button></li>
+      </ul>
+      <button class="nav-row" type="button" data-entry="training">
+        <svg class="icon" aria-hidden="true"><use href="#i-training"/></svg>Training
+      </button>
+    </nav>
+
+    <div class="sheet panel" id="overview">
+      <header class="sheet-heading">
+        <span class="heading-icon"><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg></span>
+        <div>
+          <h1 tabindex="-1">AI Overview</h1>
+          <p>Add vision, voice, motion or language to your robot.</p>
+        </div>
+      </header>
+
+      <section class="add-model" id="add-model" aria-labelledby="add-heading">
+        <h2 id="add-heading" tabindex="-1">Add model</h2>
+        <div class="capability-grid">
+          <button class="capability-card capability-vision" type="button" data-entry="vision">
+            <span class="capability-art" data-art="vision" aria-hidden="true"></span>
+            <span class="capability-copy"><strong>Vision</strong><small>Recognise or locate objects.</small><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+          <button class="capability-card capability-voice" type="button" data-entry="voice">
+            <span class="capability-art" data-art="voice" aria-hidden="true"></span>
+            <span class="capability-copy"><strong>Voice recognition</strong><small>Turn speech into text.</small><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+          <button class="capability-card capability-motion" type="button" data-entry="motion">
+            <span class="capability-art" data-art="motion" aria-hidden="true"></span>
+            <span class="capability-copy"><strong>Robot motion</strong><small>Let a model guide movement.</small><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+          <button class="capability-card capability-language" type="button" data-entry="language">
+            <span class="capability-art" data-art="language" aria-hidden="true"></span>
+            <span class="capability-copy"><strong>Language &amp; text</strong><small>Understand or generate text.</small><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+          <button class="capability-card capability-import" type="button" data-entry="import">
+            <span class="capability-art" data-art="import" aria-hidden="true"></span>
+            <span class="capability-copy"><strong>Import files</strong><small>Add a model from this PC.</small><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+        </div>
+        <button class="text-link" type="button" data-entry="training">Explore training <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </section>
+
+      <section class="runtime-preview" aria-labelledby="runtime-heading">
+        <header class="preview-heading">
+          <h2 id="runtime-heading">Where AI runs</h2>
+          <div class="route-options" role="group" aria-label="Preview a data route">
+            <button type="button" class="route-option" data-route="board" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg>On the robot</button>
+            <button type="button" class="route-option" data-route="computer" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-computer"/></svg>This computer</button>
+            <button type="button" class="route-option" data-route="cloud" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>Cloud server</button>
+            <button type="button" class="route-option" data-route="api" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-api"/></svg>Online AI API</button>
+          </div>
+        </header>
+        <div class="flow-preview" data-route="computer">
+          <ol class="route-flow" aria-label="Example data flow">
+            <li class="flow-step">
+              <span class="step-icon input-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span>
+              <div><strong>Robot captures input</strong><small>Image or audio</small></div>
+              <svg class="flow-link" viewBox="0 0 58 24" aria-hidden="true">
+                <path class="flow-trace" d="M2 15C20 15 20 9 32 9s13 4 23 4m-5-4 5 4-5 4"/>
+                <path class="flow-signal" pathLength="1" d="M2 15C20 15 20 9 32 9s13 4 23 4"/>
+              </svg>
+            </li>
+            <li class="flow-step active-step">
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use id="route-icon" href="#i-computer"/></svg></span>
+              <div><strong id="route-stage">This computer</strong><small id="route-detail">Runs your model on your PC</small></div>
+              <svg class="flow-link" viewBox="0 0 58 24" aria-hidden="true">
+                <path class="flow-trace" d="M2 11c18 0 18 6 30 6s13-4 23-4m-5-4 5 4-5 4"/>
+                <path class="flow-signal" pathLength="1" d="M2 11c18 0 18 6 30 6s13-4 23-4"/>
+              </svg>
+            </li>
+            <li class="flow-step">
+              <span class="step-icon result-icon"><svg class="icon" aria-hidden="true"><use href="#i-result"/></svg></span>
+              <div><strong>Robot gets the result</strong><small>Prediction or text</small></div>
+            </li>
+          </ol>
+          <p id="route-summary" aria-live="polite">The robot sends data over Wi‑Fi or Ethernet. Your computer processes it and sends back the result.</p>
+        </div>
+        <p class="model-guide">To deploy or test a model, open it in <button type="button" class="text-link" data-jump="models-tree">Models</button>.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="entry-preview" aria-labelledby="entry-title">
+    <header><h2 id="entry-title">Model picker</h2><form method="dialog"><button class="icon-button" type="submit" aria-label="Close preview"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></header>
+    <p id="entry-description"></p>
+  </dialog>
+</body>
+</html>

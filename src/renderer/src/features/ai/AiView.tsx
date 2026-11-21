@@ -1,15 +1,12 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { listAiDestinations, type AiDestination } from '@core/ai/destinations';
-import { dispatch, useApp, useLookup } from '@/state/store';
+import { useApp, useLookup } from '@/state/store';
 import { WorkspaceDock } from '@/ui/WorkspaceDock';
 import { AddModelWizard, type AddModelStart } from './add/AddModelWizard';
 import { AiNavigation, type AiSection } from './AiNavigation';
 import { AiOverview } from './AiOverview';
 import { modelFindings } from './aiModel';
-import { DestinationDialog } from './lifecycle/DestinationDialog';
 import { ModelList } from './ModelList';
-import { OVERVIEW_ROUTES, type OverviewRouteId } from './overview/overviewRoutes';
 import { ModelSheet } from './sheet/ModelSheet';
 import { NewTaskDialog } from './train/NewTaskDialog';
 import { RunSheet } from './train/RunSheet';
@@ -25,11 +22,9 @@ import './ai-workspace.css';
 import './train/training.css';
 
 type Page =
-  | { kind: 'overview' | 'training' }
-  | { kind: 'models'; deployment?: AiDestination['kind'] }
-  | { kind: 'model'; id: string; deployment?: AiDestination['kind'] }
-  | { kind: 'task' | 'run'; id: string }
-  | { kind: 'add'; start: AddModelStart; from: 'overview' | 'models'; deployment?: AiDestination['kind'] }
+  | { kind: AiSection }
+  | { kind: 'model' | 'task' | 'run'; id: string }
+  | { kind: 'add'; start: AddModelStart; from: 'overview' | 'models' }
   | { kind: 'train'; initial?: TrainingStart; task?: string };
 
 const statusLightExample = { task: 'vision', example: 'status-light' } satisfies AddModelStart;
@@ -43,7 +38,6 @@ export function AiView() {
 
 function AiWorkspace() {
   const project = useApp((s) => s.project)!;
-  const filePath = useApp((s) => s.filePath);
   const lookup = useLookup();
   const tools = useModels();
   const training = useTraining();
@@ -51,38 +45,22 @@ function AiWorkspace() {
   const [page, setPage] = useState<Page>({ kind: 'overview' });
   const [modelsOpen, setModelsOpen] = useState(true);
   const [creatingTask, setCreatingTask] = useState(false);
-  const [creatingDestination, setCreatingDestination] = useState<AiDestination['kind']>();
   const content = useRef<HTMLDivElement>(null);
   const findings = useMemo(() => modelFindings(project, lookup, tools.state?.missing), [project, lookup, tools.state]);
-  const deployment = 'deployment' in page ? page.deployment : undefined;
-  const openModel = (id: string, target?: AiDestination['kind']) => {
+  const openModel = (id: string) => {
     setModelsOpen(true);
-    setPage({ kind: 'model', id, deployment: target });
+    setPage({ kind: 'model', id });
   };
   const openTask = (id: string) => setPage({ kind: 'task', id });
   const openRun = (id: string) => setPage({ kind: 'run', id });
   const add = (start: AddModelStart, from: 'overview' | 'models' = 'overview') => {
     setModelsOpen(true);
-    setPage({ kind: 'add', start, from, deployment: page.kind === 'models' ? page.deployment : undefined });
+    setPage({ kind: 'add', start, from });
   };
   const openSection = (kind: AiSection) => {
     if (kind === 'models') setModelsOpen(true);
+    if (content.current?.contains(document.activeElement)) content.current.focus({ preventScroll: true });
     setPage({ kind });
-  };
-  const openDeployment = (route: OverviewRouteId) => {
-    const target = OVERVIEW_ROUTES[route].kind;
-    if (!tools.models.length && route !== 'computer') {
-      setCreatingDestination(target);
-      return;
-    }
-    setModelsOpen(true);
-    setPage(tools.models.length ? { kind: 'models', deployment: target }
-      : { kind: 'add', from: 'overview', start: statusLightExample, deployment: target });
-  };
-  const saveDestination = async (destination: AiDestination) => {
-    const current = useApp.getState();
-    if (current.filePath !== filePath || current.project?.id !== project.id) return false;
-    return Boolean(await dispatch({ type: 'ai.destination.set', destination }, filePath));
   };
   const train = (initial?: TrainingStart, task?: string) => {
     training.refreshTrainers();
@@ -90,12 +68,7 @@ function AiWorkspace() {
   };
 
   useEffect(() => {
-    const region = content.current;
-    if (!region) return;
-    region.scrollTop = 0;
-    if ((page.kind === 'models' && page.deployment) || (page.kind === 'model' && page.deployment === 'workstation')) {
-      region.focus({ preventScroll: true });
-    }
+    if (content.current) content.current.scrollTop = 0;
   }, [page]);
 
   const model = page.kind === 'model' ? tools.models.find((item) => item.id === page.id) : undefined;
@@ -111,39 +84,36 @@ function AiWorkspace() {
         <AiNavigation section={section} models={tools.models} modelId={model?.id} adding={page.kind === 'add'}
           expanded={modelsOpen} running={training.running.length} onSection={openSection}
           onExpand={() => setModelsOpen((open) => !open)} onModel={(id) => {
-            if (id !== model?.id) openModel(id, page.kind === 'models' ? deployment : undefined);
+            if (id !== model?.id) openModel(id);
           }} onAdd={() => { if (page.kind !== 'add') add({}, 'models'); }} />
 
-        <div className="float ai-workspace-scroll workspace-dock-scroll" ref={content} role="region" aria-label="AI content" tabIndex={-1}>
+        <div className={`float ai-workspace-scroll workspace-dock-scroll${page.kind === 'overview' ? ' ai-overview-sheet' : ''}`}
+          ref={content} role="region" aria-label="AI content" tabIndex={-1}>
           <div className="ai-workspace-page">
             {page.kind === 'overview' && <AiOverview
-              project={project}
-              runtimes={tools.runtimes}
               onCapability={(task) => add({ task })}
-              onExample={() => add(statusLightExample)}
               onImport={() => add({ source: 'local' })}
-              onTraining={() => setPage({ kind: 'training' })}
-              onDeployment={openDeployment}
+              onTraining={() => openSection('training')}
+              onModels={() => openSection('models')}
             />}
             {page.kind === 'add' && <AddModelWizard
               tools={tools}
               start={page.start}
-              onClose={() => setPage(page.from === 'models' ? { kind: 'models', deployment } : { kind: 'overview' })}
-              onDone={(id) => openModel(id, deployment)}
+              onClose={() => setPage({ kind: page.from })}
+              onDone={openModel}
               onTrain={() => setPage({ kind: 'training' })}
             />}
             {(page.kind === 'models' || (page.kind === 'model' && !model)) && <ModelList
               models={tools.models}
               parts={project.parts}
               findings={findings}
-              choosingDeployment={Boolean(deployment)}
-              onPick={(id) => openModel(id, deployment)}
+              onPick={openModel}
               onAdd={() => add({}, 'models')}
               onExample={() => add(statusLightExample, 'models')}
             />}
             {model && <>
-              <PageBack label="Models" onBack={() => setPage({ kind: 'models', deployment })} />
-              <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} initialDeployment={deployment} />
+              <PageBack label="Models" onBack={() => setPage({ kind: 'models' })} />
+              <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} />
             </>}
             {(page.kind === 'training' || (page.kind === 'run' && !run) || (page.kind === 'task' && !task)) && <TrainingPage
               training={training}
@@ -175,8 +145,6 @@ function AiWorkspace() {
               onClose={() => setCreatingTask(false)}
               onMade={(id) => { setCreatingTask(false); openTask(id); }}
             />}
-            {creatingDestination && <DestinationDialog existing={listAiDestinations(project)} initial={creatingDestination}
-              onSave={saveDestination} onClose={() => setCreatingDestination(undefined)} />}
           </div>
         </div>
       </div>

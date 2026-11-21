@@ -1,0 +1,108 @@
+.ai-capability-card[data-animated] {
+  --card-accent: var(--accent);
+  --card-back: color-mix(in srgb, var(--card-accent) 9%, var(--bg-1));
+}
+
+.ai-capability-card[data-animated].capability-vision { --card-accent: #2676b0; }
+.ai-capability-card[data-animated].capability-speech { --card-accent: #7350bf; }
+.ai-capability-card[data-animated].capability-policy { --card-accent: #1b8c75; }
+.ai-capability-card[data-animated].capability-language { --card-accent: #a66227; }
+
+[data-theme='dark'] .ai-capability-card[data-animated].capability-vision { --card-accent: #88c8ff; }
+[data-theme='dark'] .ai-capability-card[data-animated].capability-speech { --card-accent: #bfa7ff; }
+[data-theme='dark'] .ai-capability-card[data-animated].capability-policy { --card-accent: #76d6be; }
+[data-theme='dark'] .ai-capability-card[data-animated].capability-language { --card-accent: #e9b582; }
+
+.ai-capability-card[data-animated] .ai-capability-art { background: var(--card-back); }
+.ai-capability-card[data-animated] .ai-capability-copy svg { color: var(--card-accent); }
+.ai-capability-card[data-animated]:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--card-accent) 46%, var(--line));
+}
+.capability-import .ai-capability-art > .card-art-illustration {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ai-capability-art > .card-art-illustration {
+  --art-accent: var(--card-accent, #537fce);
+  --art-surface: var(--card-back, #eef4fc);
+  --art-panel: color-mix(in srgb, var(--art-surface) 86%, white);
+  --art-device: color-mix(in srgb, var(--art-accent) 38%, #16263b);
+  --art-edge: color-mix(in srgb, var(--art-accent) 72%, #64748b);
+  --art-tint: color-mix(in srgb, var(--art-accent) 25%, var(--art-panel));
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--art-accent);
+  pointer-events: none;
+}
+
+.card-art-illustration :is(.card-art-grid, .card-art-corners, .card-art-guide, .card-art-trace, .card-art-rule, .card-art-light, .card-art-metal, .card-art-scan) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-art-grid { stroke: var(--art-edge); stroke-dasharray: 1 5; opacity: .24; }
+.card-art-corners { stroke: var(--art-edge); opacity: .48; }
+.card-art-guide { stroke: var(--art-edge); stroke-dasharray: 3 4; opacity: .66; }
+.card-art-rule { stroke: var(--art-edge); stroke-width: 1.55; }
+.card-art-light { stroke: #eef8ff; stroke-width: 1.5; opacity: .83; }
+.card-art-metal { stroke: var(--art-device); stroke-width: 3.3; }
+.card-art-trace { stroke: currentColor; stroke-width: 2; }
+.card-art-dim { opacity: .43; }
+.card-art-accent { fill: currentColor; }
+.card-art-shadow { fill: var(--art-device); opacity: .13; }
+
+.card-art-illustration :is(.card-art-panel, .card-art-outline, .card-art-plate, .card-art-tint) {
+  stroke: var(--art-edge);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.card-art-panel { fill: var(--art-panel); }
+.card-art-outline { fill: var(--art-device); }
+.card-art-plate { fill: color-mix(in srgb, var(--art-accent) 54%, var(--art-panel)); }
+.card-art-tint { fill: var(--art-tint); }
+
+.card-art-scan { stroke: currentColor; stroke-width: 1.4; opacity: .72; }
+.card-art-voice-bar,.card-art-type-dot { fill: currentColor; }
+.card-art-voice-bar { transform-box: fill-box; transform-origin: center; }
+.card-art-illustration :is(.card-art-arm, .card-art-arm-shadow, .card-art-arm-inset) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-art-arm-shadow { stroke: var(--art-device); stroke-width: 17; }
+.card-art-arm { stroke: currentColor; stroke-width: 13; }
+.card-art-arm-inset { stroke: var(--art-panel); stroke-width: 3.4; opacity: .65; }
+.card-art-motion-path { stroke-dasharray: .24 .76; opacity: .85; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-art-device-group { transition: transform .22s ease; }
+  .ai-capability-card:is(:hover, :focus-visible) .card-art-device-group { transform: translateY(-3px); }
+  .card-art-scan { animation: overview-card-scan 1.45s ease-in-out 2 alternate; }
+  .card-art-voice-bar { animation: overview-card-wave .72s ease-in-out 4 alternate; }
+  .card-art-motion-path { animation: overview-card-trajectory 1.55s ease 2; }
+  .card-art-type-dot { animation: overview-card-type 1s ease-in-out 3; }
+  .card-art-import-arrow { animation: overview-card-import 1.45s ease-in-out 2; }
+}
+
+@keyframes overview-card-scan {
+  to { transform: translateY(24px); }
+}
+@keyframes overview-card-wave {
+  from { transform: scaleY(.52); }
+  to { transform: scaleY(1.05); }
+}
+@keyframes overview-card-trajectory {
+  from { stroke-dashoffset: 1.25; }
+  to { stroke-dashoffset: .25; }
+}
+@keyframes overview-card-type {
+  35% { opacity: .32; transform: translateY(-1px); }
+}
+@keyframes overview-card-import {
+  70% { transform: translate(11px, 3px); }
+}
