@@ -27,20 +27,22 @@ function CodeBox({ text }: { text: string }) {
 export function AgentConnection() {
   const info = useApp((s) => s.info);
   if (!info) return null;
-  const json = JSON.stringify({ mcpServers: { 'robot-studio': { type: 'http', url: info.mcpUrl } } }, null, 2);
+  const json = JSON.stringify({ mcpServers: { 'robot-studio': { type: 'http', url: info.mcpCompactUrl } } }, null, 2);
   return (
     <>
       <p>
         Robot Studio runs an MCP server while it is open. Any MCP-capable agent on this computer can read the project, place and mate parts, move joints, wire the robot, lay out the board and write its code — and you watch it happen live. The
         server only listens on this computer (127.0.0.1).
       </p>
-      <h4>Endpoint (Streamable HTTP)</h4>
-      <CodeBox text={info.mcpUrl} />
+      <h4>Compact endpoint (Streamable HTTP)</h4>
+      <CodeBox text={info.mcpCompactUrl} />
       <h4>Claude Code</h4>
-      <CodeBox text={`claude mcp add --transport http robot-studio ${info.mcpUrl}`} />
-      <h4>Any client that reads an MCP JSON config</h4>
+      <CodeBox text={`claude mcp add --transport http robot-studio ${info.mcpCompactUrl}`} />
+      <h4>Streamable HTTP client configuration</h4>
       <CodeBox text={json} />
-      <h4>Tools ({info.tools.length})</h4>
+      <h4>Full endpoint (direct tool calls)</h4>
+      <CodeBox text={info.mcpUrl} />
+      <h4>Tool catalog ({info.tools.length})</h4>
       <div className="tool-grid">
         {info.tools.map((t) => (
           <div key={t.name} style={{ display: 'contents' }}>

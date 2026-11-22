@@ -10,7 +10,7 @@ export function AgentStrip() {
   const setMcpDialog = useApp((s) => s.setMcpDialog);
   const [copied, setCopied] = useState(false);
   const copy = () =>
-    void navigator.clipboard.writeText(info.mcpUrl).then(() => {
+    void navigator.clipboard.writeText(info.mcpCompactUrl).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1400);
     });
@@ -27,10 +27,10 @@ export function AgentStrip() {
         </span>
       </div>
       <button className="agent-url" title="Copy the address agents connect to" onClick={copy}>
-        <code>{info.mcpUrl}</code>
+        <code>{info.mcpCompactUrl}</code>
         {copied ? <Check size={13} className="ok" /> : <Copy size={13} />}
       </button>
-      <button className="btn" onClick={() => setMcpDialog(true)} title={`How to connect, and the ${info.tools.length} tools an agent gets`}>
+      <button className="btn" onClick={() => setMcpDialog(true)} title="Connection settings and available operations">
         How to connect
       </button>
     </div>

@@ -30,9 +30,9 @@ Eight places across the top, each a view of the same project:
 
 ## Made for AI agents
 
-While the app runs it serves MCP (Streamable HTTP) on this machine only, with nearly three
-hundred tools: everything a person can do in the window, an agent can do too. Every change
-an agent makes appears in the window as it happens and can be undone.
+While the app runs it serves MCP (Streamable HTTP) on this machine. The compact endpoint
+starts with four tools and discovers the rest on demand. Every change an agent makes
+appears in the window as it happens and can be undone.
 
 - **Design feedback.** After every change the studio analyses the design — electrical rules,
   real interference between solids, every joint moved through its travel, the robot stood
@@ -45,10 +45,17 @@ an agent makes appears in the window as it happens and can be undone.
   agent with exactly what it is about.
 
 ```bash
-claude mcp add --transport http robot-studio http://127.0.0.1:7801/mcp
+claude mcp add --transport http robot-studio http://127.0.0.1:7801/mcp/compact
 ```
 
-Claude Code also picks it up from `.mcp.json` in this folder.
+Claude Code also picks up the compact endpoint from `.mcp.json` in this folder. Clients
+that call native tools by name can keep using `http://127.0.0.1:7801/mcp`. The app's
+**Connect an AI agent** dialog shows the actual port and both addresses.
+
+Start with `execute_tool` and `{"name":"get_project_summary"}`. Use `search_tools` to
+find the next operation, `describe_tool` for its input schema, and `read_guide` for
+short pages of studio guidance. See the [agent context plan](docs/agent-context-plan.md)
+for examples, migration and context budgets.
 
 ## A tour
 
@@ -126,19 +133,17 @@ releases after you agree. Details and licences: section 2b of [AGENTS.md](AGENTS
 
 ## Run it (live)
 
-Windows is the target platform.
+On Windows, install Node.js 24 LTS, then run these commands from the repository root:
 
 ```bash
 npm install
-```
-
-```bash
 npm run dev
 ```
 
-The Robot Studio window opens. UI changes hot-reload; changes to the core, the server or
-the Electron shell restart the app automatically. The same UI is also served at
-`http://localhost:5173` for a browser.
+`npm install` downloads the Electron executable and installs the EDA and ONNX runtimes.
+`npm run dev` opens the Robot Studio window. UI changes hot-reload; changes to the core,
+the server or the Electron shell restart the app automatically. The same UI is served at
+`http://localhost:5173` for a browser. Use `npm start` to build and launch a production preview.
 
 To try changes without touching the project open in the window, leave Vite running and
 start a separate backend:
@@ -176,5 +181,5 @@ takes either. The standard is [docs/project-format.md](docs/project-format.md).
 
 ## Working on the code
 
-Read [AGENTS.md](AGENTS.md) first. It holds the product brief, the architecture, the rules
-for adding modules and features, and the current status — what exists and what does not.
+Read [AGENTS.md](AGENTS.md) first. Its links lead to the detailed briefs, architecture,
+engineering standards and status for the part of the studio you are changing.

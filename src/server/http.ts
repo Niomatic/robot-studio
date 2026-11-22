@@ -10,7 +10,7 @@ import { boardById } from '@core/boards';
 import type { Command } from '@core/commands';
 import { isHistoryScope } from '@core/history';
 import { ARCHIVE_EXTENSION } from '@core/package';
-import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type RobotPartsAction, type ServerInfo, type ServerPush } from '@core/protocol';
+import { DEFAULT_PORT, MCP_COMPACT_PATH, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type RobotPartsAction, type ServerInfo, type ServerPush } from '@core/protocol';
 import type { PcbDrcResult } from '@core/pcbDrc';
 import { WORKSPACES, type UiState, type Workspace } from '@core/types';
 import { parseView, type CodeTarget, type WindowView } from '@core/windows';
@@ -364,7 +364,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
         return;
       }
 
-      if (url.pathname === MCP_PATH) {
+      if (url.pathname === MCP_PATH || url.pathname === MCP_COMPACT_PATH) {
         if (req.method !== 'POST') {
           res.setHeader('allow', 'POST');
           return rpcError(res, 405, 'Method not allowed. This MCP endpoint is stateless: use POST.');
@@ -377,7 +377,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
         }
         // Stateless Streamable HTTP: a fresh server + transport per request, so a restart
         // of the app never leaves agents holding a dead session.
-        const server = createMcpServer(mcpCtx);
+        const server = createMcpServer(mcpCtx, undefined, url.pathname === MCP_COMPACT_PATH ? 'compact' : 'full');
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
         res.on('close', () => {
           void transport.close();
@@ -401,6 +401,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     version: opts.version,
     port,
     mcpUrl: `http://127.0.0.1:${port}${MCP_PATH}`,
+    mcpCompactUrl: `http://127.0.0.1:${port}${MCP_COMPACT_PATH}`,
     dataDir: opts.dataDir,
     libraryDir: store.libraryDir,
     tools: describeTools(mcpCtx),

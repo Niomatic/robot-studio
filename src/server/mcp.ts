@@ -85,6 +85,7 @@ import { registerFirmwareFileTools } from './mcp/firmwareFileTools';
 import { registerFirmwareTools } from './mcp/firmwareTools';
 import { registerGroupTools } from './mcp/groupTools';
 import { INSTRUCTIONS } from './mcp/instructions';
+import { COMPACT_INSTRUCTIONS, registerCompactTools, type CatalogTool } from './mcp/compactTools';
 import { registerJointTools } from './mcp/jointTools';
 import { registerMateTools } from './mcp/mateTools';
 import { registerControlTools } from './mcp/controlTools';
@@ -212,15 +213,18 @@ export interface McpContext {
   captureScreenshot?: (maxWidth: number, workspace?: string, window?: string) => Promise<{ data: Buffer; mimeType: string }>;
 }
 
-type ToolResult = { content: ({ type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string })[]; isError?: boolean };
+export type ToolResult = { content: ({ type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string })[]; isError?: boolean };
+export type McpProfile = 'full' | 'compact';
 
 /**
  * Builds a fresh MCP server bound to the store. The HTTP layer creates one per request
  * (stateless Streamable HTTP), so nothing here may keep per-connection state.
  */
-export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServer {
+export function createMcpServer(ctx: McpContext, registry?: ToolInfo[], profile: McpProfile = 'full'): McpServer {
   const { store } = ctx;
-  const server = new McpServer({ name: 'robot-studio', version: ctx.version }, { instructions: INSTRUCTIONS });
+  const compact = profile === 'compact';
+  const catalog = compact ? new Map<string, CatalogTool>() : undefined;
+  const server = new McpServer({ name: 'robot-studio', version: ctx.version }, { instructions: compact ? COMPACT_INSTRUCTIONS : INSTRUCTIONS });
 
   const summarize = (args: Record<string, unknown>): string => {
     const parts: string[] = [];
@@ -233,11 +237,11 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
     return parts.join(' ').slice(0, 220);
   };
 
-  function tool<S extends z.ZodRawShape>(
+  function bindTool<S extends z.ZodRawShape>(
     name: string,
     opts: { description: string; write?: boolean; input?: S; privateArgs?: readonly string[]; openWorld?: boolean },
     handler: (args: z.infer<z.ZodObject<S>>) => unknown | Promise<unknown>,
-  ): void {
+  ): CatalogTool {
     const write = opts.write ?? false;
     /**
      * While notes of the person are queued, every answer carries them (brief 204) — as a block of its own, so no tool's own
@@ -252,12 +256,13 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
       if (unsent.length) store.dispatch({ type: 'annotation.sent', ids: unsent }, 'mcp');
       return { ...result, content: [...result.content, { type: 'text', text: JSON.stringify(notes) }] };
     };
-    registry?.push({ name, description: opts.description.split('\n')[0], write });
-    server.registerTool(
+    return {
       name,
       // Strict (brief 170): an argument a tool does not take is refused by its name, not dropped — dropped, a call half did what was asked.
-      { description: opts.description, inputSchema: z.object(opts.input ?? {}).strict() as unknown as S, annotations: { readOnlyHint: !write, openWorldHint: opts.openWorld ?? false } },
-      (async (args: Record<string, unknown>): Promise<ToolResult> => {
+      description: opts.description,
+      inputSchema: z.strictObject(opts.input ?? {}),
+      annotations: { readOnlyHint: !write, openWorldHint: opts.openWorld ?? false },
+      invoke: async (args): Promise<ToolResult> => {
         const t0 = Date.now();
         const revBefore = store.rev;
         const excluded = opts.privateArgs;
@@ -278,9 +283,20 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
           store.log({ tool: name, summary: summarize(logged ?? {}), write, ok: false, ms: Date.now() - t0, error: message });
           return withNotes({ isError: true, content: [{ type: 'text', text: message }] });
         }
-      }) as never,
-    );
+      },
+    };
   }
+
+  const exposeTool: ToolRegistrar = (name, opts, handler) => {
+    const bound = bindTool(name, opts, handler);
+    server.registerTool(name, bound, bound.invoke);
+  };
+
+  const tool: ToolRegistrar = (name, opts, handler) => {
+    registry?.push({ name, description: opts.description.split('\n')[0], write: opts.write ?? false });
+    if (catalog) catalog.set(name, bindTool(name, opts, handler));
+    else exposeTool(name, opts, handler);
+  };
 
   const run = (cmd: Command) => store.dispatch(cmd, 'mcp');
 
@@ -360,6 +376,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   if (ctx.extensions) registerExtensionTools(tool, ctx, ctx.extensions);
   registerWindowTools(tool, ctx);
 
+  if (catalog) registerCompactTools(server, exposeTool, catalog);
   return server;
 }
 

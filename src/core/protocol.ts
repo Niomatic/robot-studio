@@ -20,6 +20,7 @@ import type { PythonEnvironmentState } from './pythonEnvironment';
 export const DEFAULT_PORT = 7801;
 export const UI_SOCKET_PATH = '/ui';
 export const MCP_PATH = '/mcp';
+export const MCP_COMPACT_PATH = `${MCP_PATH}/compact`;
 
 /** Navigation from the Parts library to the Robot view that will handle it. */
 export type RobotPartsAction = { filePath: string } & (
@@ -37,6 +38,7 @@ export interface ServerInfo {
   version: string;
   port: number;
   mcpUrl: string;
+  mcpCompactUrl: string;
   dataDir: string;
   libraryDir: string;
   tools: ToolInfo[];

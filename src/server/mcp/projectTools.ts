@@ -8,12 +8,25 @@ import { boardOfPart, projectBoards } from '@core/boards';
 import { electricalRole } from '@core/electricalRole';
 import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
 import { MAX_PROJECT_COVER_BYTES, projectCoverDataUrl } from '@core/projectCover';
+import { summarizeProject } from '@core/projectSummary';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { pictureFile } from './schematicAppearanceTools';
 
 /** MCP tools for the project as a whole: overview, name, new and sample projects, undo / redo. */
 export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   const { store } = ctx;
+
+  tool('get_project_summary', { description: 'Read the current project name, description preview, design counts, part groups and issue counts without listing individual objects.' }, () => {
+    const p = store.project;
+    const summary = summarizeProject(p, store.lookup);
+    return {
+      ...summary,
+      description: summary.description.slice(0, 500),
+      descriptionTruncated: summary.description.length > 500,
+      boards: projectBoards(p).length,
+      issues: { ...countIssues(ctx.diagnostics.state.issues), pending: ctx.diagnostics.state.pending },
+    };
+  });
 
   tool('get_project', { description: 'Overview of the live project: parts with poses, nets, mates, PCB and firmware summary, and open issues. Call this first.' }, () => {
     const p = store.project;
