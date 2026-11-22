@@ -10,7 +10,7 @@ export function AgentStrip() {
   const setMcpDialog = useApp((s) => s.setMcpDialog);
   const [copied, setCopied] = useState(false);
   const copy = () =>
-    void navigator.clipboard.writeText(info.mcpCompactUrl).then(() => {
+    void navigator.clipboard.writeText(info.mcpUrl).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1400);
     });
@@ -26,8 +26,8 @@ export function AgentStrip() {
           <em className={last ? 'seen' : ''}>{last ? `Last agent call ${ago(last.time)}.` : 'No agent has connected yet.'}</em>
         </span>
       </div>
-      <button className="agent-url" title="Copy the address agents connect to" onClick={copy}>
-        <code>{info.mcpCompactUrl}</code>
+      <button className="agent-url" title="Copy the full MCP address" onClick={copy}>
+        <code>{info.mcpUrl}</code>
         {copied ? <Check size={13} className="ok" /> : <Copy size={13} />}
       </button>
       <button className="btn" onClick={() => setMcpDialog(true)} title="Connection settings and available operations">

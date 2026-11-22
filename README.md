@@ -48,14 +48,15 @@ appears in the window as it happens and can be undone.
 claude mcp add --transport http robot-studio http://127.0.0.1:7801/mcp/compact
 ```
 
-Claude Code also picks up the compact endpoint from `.mcp.json` in this folder. Clients
-that call native tools by name can keep using `http://127.0.0.1:7801/mcp`. The app's
-**Connect an AI agent** dialog shows the actual port and both addresses.
+Claude Code also picks up the compact endpoint from `.mcp.json` in this folder. The app's
+**Connect an AI agent** dialog opens on the **Full** tab for the standard `/mcp`
+endpoint. Select **Compact** for the lighter `/mcp/compact` endpoint. The address,
+Claude Code command and JSON configuration use the selected tab and the app's actual port.
 
-Start with `execute_tool` and `{"name":"get_project_summary"}`. Use `search_tools` to
-find the next operation, `describe_tool` for its input schema, and `read_guide` for
-short pages of studio guidance. See the [agent context plan](docs/agent-context-plan.md)
-for examples, migration and context budgets.
+In Compact, start with `execute_tool` and `{"name":"get_project_summary"}`. Use
+`search_tools` to find the next operation, `describe_tool` for its input schema, and
+`read_guide` for short pages of studio guidance. See the
+[agent context plan](docs/agent-context-plan.md) for examples, migration and context budgets.
 
 ## A tour
 

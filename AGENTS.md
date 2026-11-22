@@ -18,6 +18,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 263. **Keep Robot Studio usable by smaller AI agents.** Agents such as Claude Code and models with smaller context windows must be able to start, discover what they need and use the full Studio functionality. Keep automatically loaded repository instructions and the initial MCP tool surface small. Put detailed instructions, schemas and history in references that can be opened for the task. Preserve existing capabilities and adopt context efficiency as a permanent development standard (section 8).
 
+264. **Show Full and Compact tabs in Connect an AI agent.** Select Full by default and show connection details for the standard `/mcp` endpoint. Selecting Compact shows connection details for `/mcp/compact`, which starts with fewer tools for agents with smaller context windows.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).

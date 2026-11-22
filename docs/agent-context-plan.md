@@ -8,14 +8,15 @@ capabilities, validation, approval prompts and design feedback through both MCP 
 
 | Profile | Default address | Use it for |
 | --- | --- | --- |
-| Compact | `http://127.0.0.1:7801/mcp/compact` | Claude Code and other local Streamable HTTP clients that benefit from a small tool list |
 | Full | `http://127.0.0.1:7801/mcp` | Existing scripts, native tool names and clients applying permission rules to individual tools |
+| Compact | `http://127.0.0.1:7801/mcp/compact` | Claude Code and other local Streamable HTTP clients that benefit from a small tool list |
 
-Run Robot Studio on the same computer as the MCP client. Use the address shown in
-**Connect an AI agent** if the app is using a different port. Configure one profile in an
-agent session to keep the context savings. Both profiles operate on the open project.
+Run Robot Studio on the same computer as the MCP client. **Connect an AI agent** opens
+with **Full** selected. Select **Compact** to switch the endpoint address, Claude Code
+command and JSON configuration to the lighter profile. The dialog uses the app's actual
+port. Configure one profile per agent session. Both profiles operate on the open project.
 
-| First actions | MCP tool arguments |
+| First actions in Compact | MCP tool arguments |
 | --- | --- |
 | Read project counts and issues | `execute_tool` with `{"name":"get_project_summary"}` |
 | Find relevant tools | `search_tools` with `{"query":"assembly","limit":6}` |

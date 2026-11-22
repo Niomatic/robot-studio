@@ -1,6 +1,13 @@
-import { Bot, Check, Copy, X } from 'lucide-react';
-import { useState } from 'react';
+import { Bot, Check, Copy, List, X, Zap } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useApp } from '@/state/store';
+import '@/ui/tabs.css';
+import './agentConnection.css';
+
+const profiles = [
+  { id: 'full', label: 'Full', Icon: List, description: 'Standard MCP connection with direct access to every tool.' },
+  { id: 'compact', label: 'Compact', Icon: Zap, description: 'Starts with four tools and discovers the rest on demand. Use it for smaller context windows.' },
+] as const;
 
 function CodeBox({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -26,22 +33,64 @@ function CodeBox({ text }: { text: string }) {
 /** How an agent connects to the built-in MCP server, and what it can do once connected: the dialog's body, and a page of Settings (brief 180). */
 export function AgentConnection() {
   const info = useApp((s) => s.info);
+  const [profile, setProfile] = useState<(typeof profiles)[number]['id']>('full');
+  const connectionId = useId();
   if (!info) return null;
-  const json = JSON.stringify({ mcpServers: { 'robot-studio': { type: 'http', url: info.mcpCompactUrl } } }, null, 2);
   return (
     <>
-      <p>
-        Robot Studio runs an MCP server while it is open. Any MCP-capable agent on this computer can read the project, place and mate parts, move joints, wire the robot, lay out the board and write its code — and you watch it happen live. The
-        server only listens on this computer (127.0.0.1).
-      </p>
-      <h4>Compact endpoint (Streamable HTTP)</h4>
-      <CodeBox text={info.mcpCompactUrl} />
-      <h4>Claude Code</h4>
-      <CodeBox text={`claude mcp add --transport http robot-studio ${info.mcpCompactUrl}`} />
-      <h4>Streamable HTTP client configuration</h4>
-      <CodeBox text={json} />
-      <h4>Full endpoint (direct tool calls)</h4>
-      <CodeBox text={info.mcpUrl} />
+      <p>Connect a local MCP client to the open project while Robot Studio is running.</p>
+      <nav
+        className="tabs agent-connection-profiles"
+        role="tablist"
+        aria-label="MCP connection profile"
+        onKeyDown={(event) => {
+          let next: typeof profile;
+          switch (event.key) {
+            case 'Home': next = 'full'; break;
+            case 'End': next = 'compact'; break;
+            case 'ArrowLeft':
+            case 'ArrowRight': next = profile === 'full' ? 'compact' : 'full'; break;
+            default: return;
+          }
+          event.preventDefault();
+          setProfile(next);
+          event.currentTarget.querySelector<HTMLButtonElement>(`[data-profile="${next}"]`)?.focus();
+        }}
+      >
+        {profiles.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            id={`${connectionId}-${id}-tab`}
+            type="button"
+            role="tab"
+            aria-controls={`${connectionId}-${id}-panel`}
+            aria-selected={id === profile}
+            tabIndex={id === profile ? 0 : -1}
+            data-profile={id}
+            className={`tab${id === profile ? ' on' : ''}`}
+            onClick={() => setProfile(id)}
+          >
+            <Icon size={14} />
+            {label}
+          </button>
+        ))}
+      </nav>
+      {profiles.map(({ id, description }) => {
+        const url = id === 'full' ? info.mcpUrl : info.mcpCompactUrl;
+        return (
+          <div key={id} id={`${connectionId}-${id}-panel`} role="tabpanel" aria-labelledby={`${connectionId}-${id}-tab`} hidden={id !== profile}>
+            {id === profile && <>
+              <p>{description}</p>
+              <h4>Endpoint (Streamable HTTP)</h4>
+              <CodeBox text={url} />
+              <h4>Claude Code</h4>
+              <CodeBox text={`claude mcp add --transport http robot-studio ${url}`} />
+              <h4>Streamable HTTP client configuration</h4>
+              <CodeBox text={JSON.stringify({ mcpServers: { 'robot-studio': { type: 'http', url } } }, null, 2)} />
+            </>}
+          </div>
+        );
+      })}
       <h4>Tool catalog ({info.tools.length})</h4>
       <div className="tool-grid">
         {info.tools.map((t) => (
