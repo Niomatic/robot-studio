@@ -20,6 +20,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 264. **Show Full and Compact tabs in Connect an AI agent.** Select Full by default and show connection details for the standard `/mcp` endpoint. Selecting Compact shows connection details for `/mcp/compact`, which starts with fewer tools for agents with smaller context windows.
 
+265. **Commit and push every change you make.** Every repository change, including small fixes and documentation edits, must be committed and pushed to `origin/main` as part of completing the task. This brief is the owner's standing authorization for those commits and pushes.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).
@@ -79,9 +81,10 @@ Store project files in its `project.rsproj` package and export as `.robotstudio`
 ## 7. Working rules for agents
 
 - Use `npm run typecheck`, affected headless tests and a read-only `npm run mcp:smoke` against a running app when relevant. Non-trivial logic needs a regression check. Exercise UI changes in an isolated background browser or via MCP using disposable project data. Keep the owner's desktop and project available.
-- Preserve other agents' edits and coordinate shared paths. Never commit, push or delete user data unless the owner asks. The demo MCP smoke command changes the active project, so use it only with an isolated instance. Keep saved project identifiers and existing MCP tool names stable.
+- Preserve other agents' edits and coordinate shared paths. Commit your changes, integrate them into `main` and verify they are published on `origin/main` before reporting completion (brief 265).
+- Deleting user data requires the owner's explicit request. The demo MCP smoke command changes the active project, so use it only with an isolated instance. Keep saved project identifiers and existing MCP tool names stable.
 - When the owner asks to evaluate, re-score the milestones of [progress-report.html](docs/progress-report.html) against current code and tests. Append a dated snapshot, preserve earlier snapshots and inspect the report in both themes.
-- Follow the [detailed working rules](docs/agent-guidance/working-rules.md) for parallel changes and integration.
+- Follow the [detailed working rules](docs/agent-guidance/working-rules.md) for parallel changes and integration. Brief 265 governs commits and pushes.
 
 ## 8. Code standard
 
