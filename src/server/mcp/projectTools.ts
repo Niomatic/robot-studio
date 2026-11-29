@@ -55,11 +55,11 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
   tool(
     'set_project_info',
     {
-      description: 'Rename the project, set its description, or choose the projection method of its manufacturing drawings: "first" (first-angle, ISO — the default) or "third" (third-angle, ASME).',
+      description: 'Rename the project, set its description, choose the projection method of its manufacturing drawings: "first" (first-angle, ISO — the default) or "third" (third-angle, ASME), or fasten the robot to the world: fixedBase true for a machine bolted to a bench or an arm on a table — physics then holds its base where it is built instead of letting it stand and fall.',
       write: true,
-      input: { name: z.string().optional(), description: z.string().optional(), projection: z.enum(['first', 'third']).optional() },
+      input: { name: z.string().optional(), description: z.string().optional(), projection: z.enum(['first', 'third']).optional(), fixedBase: z.boolean().optional() },
     },
-    (a) => run({ type: 'project.meta', name: a.name, description: a.description, projection: a.projection }),
+    (a) => run({ type: 'project.meta', name: a.name, description: a.description, projection: a.projection, fixedBase: a.fixedBase }),
   );
 
   tool('get_project_cover', {

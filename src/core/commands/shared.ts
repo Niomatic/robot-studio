@@ -114,6 +114,7 @@ export function removeParts(p: Project, ids: string[]): void {
   p.parts = p.parts.filter((x) => !gone.has(x.id));
   for (const n of p.nets) n.nodes = n.nodes.filter((nd) => !gone.has(nd.partId));
   p.mates = p.mates.filter((m) => !gone.has(m.a.partId) && !gone.has(m.b.partId));
+  for (const m of p.mates) if (m.joint?.transmission && gone.has(m.joint.transmission)) delete m.joint.transmission;
   p.firmware = p.firmware.filter((f) => !gone.has(f.partId));
   for (const board of projectBoards(p)) for (const id of gone) {
     const pcb = boardLayout(p, board.id);

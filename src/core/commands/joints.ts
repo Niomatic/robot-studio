@@ -1,12 +1,13 @@
 import { clampJointValue, jointOf, jointUnit, movingParts, poseAt } from '../joints';
 import { roundVec } from '../math';
+import { travelPerRev } from '../transmission';
 import type { Joint, JointType, ModuleLookup, Project } from '../types';
 import { partOf } from './shared';
 
 /** Commands on joints: mates that keep one freedom. */
 export type JointCommand =
   /** Turn a mate into a joint, change its limits, or (`joint: null`) make it rigid again. */
-  | { type: 'joint.define'; mateId: string; requireRigid?: true; joint: { type?: JointType; name?: string; min?: number; max?: number; actuator?: string | null } | null }
+  | { type: 'joint.define'; mateId: string; requireRigid?: true; joint: { type?: JointType; name?: string; min?: number; max?: number; actuator?: string | null; transmission?: string | null } | null }
   /** Put joints (by mate id or name) at new values — a pose. The parts beyond each joint move with it. */
   | { type: 'joint.move'; values: Record<string, number> };
 
@@ -14,7 +15,7 @@ type Result = Record<string, unknown>;
 
 const TYPES: JointType[] = ['revolute', 'prismatic', 'continuous'];
 
-function define(p: Project, cmd: Extract<JointCommand, { type: 'joint.define' }>): Result {
+function define(p: Project, cmd: Extract<JointCommand, { type: 'joint.define' }>, lookup: ModuleLookup): Result {
   const mate = p.mates.find((m) => m.id === cmd.mateId);
   if (!mate) throw new Error(`Mate "${cmd.mateId}" does not exist. Mates: ${p.mates.map((m) => m.id).join(', ') || 'none'}.`);
   if (cmd.requireRigid && mate.joint) throw new Error(`Mate "${cmd.mateId}" already has a joint.`);
@@ -30,7 +31,13 @@ function define(p: Project, cmd: Extract<JointCommand, { type: 'joint.define' }>
   if (p.mates.some((m) => m.id !== mate.id && m.joint?.name === name)) throw new Error(`Another joint is already called "${name}".`);
   const actuator = cmd.joint.actuator === null ? undefined : (cmd.joint.actuator ?? mate.joint?.actuator);
   if (actuator !== undefined) partOf(p, actuator);
-  const driver = actuator ? { actuator } : {};
+  // A transmission kept from before goes when the joint stops being a slide; one asked for on a turning joint is refused.
+  const transmission = cmd.joint.transmission === null || (type !== 'prismatic' && cmd.joint.transmission === undefined) ? undefined : (cmd.joint.transmission ?? mate.joint?.transmission);
+  if (transmission !== undefined) {
+    if (type !== 'prismatic') throw new Error('Only a slide (prismatic joint) has a transmission: a turning joint turns with its motor.');
+    if (!travelPerRev(lookup(partOf(p, transmission).moduleId))) throw new Error(`${transmission} cannot drive a slide: its module states no travel per turn (travel_per_rev_mm of a timing pulley, lead_mm of a lead screw).`);
+  }
+  const driver = { ...(actuator ? { actuator } : {}), ...(transmission ? { transmission } : {}) };
   let joint: Joint;
   if (type === 'continuous') {
     if (min !== undefined || max !== undefined) throw new Error('A continuous joint has no min or max.');
@@ -68,5 +75,5 @@ function move(p: Project, cmd: Extract<JointCommand, { type: 'joint.move' }>, lo
 }
 
 export function applyJointCommand(p: Project, cmd: JointCommand, lookup: ModuleLookup): Result {
-  return cmd.type === 'joint.define' ? define(p, cmd) : move(p, cmd, lookup);
+  return cmd.type === 'joint.define' ? define(p, cmd, lookup) : move(p, cmd, lookup);
 }

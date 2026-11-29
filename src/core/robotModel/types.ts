@@ -96,6 +96,8 @@ export interface RobotModel {
   /** Every parent before its children; the roots first. */
   bodies: RobotBody[];
   joints: RobotJoint[];
+  /** The roots are fastened to the world (Project.fixedBase) instead of standing free. */
+  fixedBase?: true;
   sensors?: RobotSensor[];
   meshes: Record<string, ModelMesh>;
   /** Pairs of bodies that never collide with each other: the two sides of every joint, and pairs whose shapes overlap as built. */

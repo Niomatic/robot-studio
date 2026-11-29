@@ -531,6 +531,11 @@ export type Joint = {
   value: number;
   /** The part that drives it (a servo, a motor), when it is driven. */
   actuator?: string;
+  /**
+   * A slide only: the part that turns its motor's rotation into travel — a timing pulley on a belt, a lead screw, a
+   * pinion on a rack. Its module's travel_per_rev_mm (or lead_mm) is how far the slide goes per turn of the motor.
+   */
+  transmission?: string;
 } & (
   | { type: 'continuous'; min?: never; max?: never }
   | { type: 'revolute' | 'prismatic'; min: number; max: number }
@@ -817,6 +822,11 @@ export interface Project {
   controls: ControlLink[];
   /** How the built wheel joints drive the chassis in physics. */
   driveBase?: DriveBase;
+  /**
+   * The robot is fastened to the world — a machine bolted to a bench, an arm on a table: in physics its base is held
+   * where it is built instead of standing free on the ground. Absent = it stands free.
+   */
+  fixedBase?: true;
   /** Explicitly modelled IMUs, joint encoders and foot contacts. */
   sensors?: SimulationSensor[];
   /** How commands reach the robot. Optional: old projects have none. */

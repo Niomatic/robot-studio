@@ -173,8 +173,8 @@ describe('the generated files (package C4)', () => {
     expect(text).toContain('#define JOINT_ELBOW 1');
     expect(text).toContain(`#define DEVICE_${t.driver} 1`);
     expect(text).toContain(`{"${t.driver}", "Test servo driver", 0x40},  // i2c — the module says: 0x40; A0 bridge gives 0x41`);
-    expect(text).toContain(`{"shoulder", ROBOT_REVOLUTE, -90.0f, 90.0f, 0.0f, -1, {0.0f, 0.0f, 10.0f}, {0.0f, 0.0f, 1.0f}, ROBOT_DRIVE_CHANNEL, DEVICE_${t.driver}, 7, 180.0f, 375.0f},  // ${t.s1} · ${t.driver}.PWM7`);
-    expect(text).toContain(`{"elbow", ROBOT_REVOLUTE, -120.0f, 120.0f, 0.0f, 0, {100.0f, 0.0f, 4.0f}, {0.0f, 0.0f, 1.0f}, ROBOT_DRIVE_PIN, -1, PIN_ELBOW, 180.0f, 375.0f},  // ${t.s2} · pin D9`);
+    expect(text).toContain(`{"shoulder", ROBOT_REVOLUTE, -90.0f, 90.0f, 0.0f, -1, {0.0f, 0.0f, 10.0f}, {0.0f, 0.0f, 1.0f}, ROBOT_DRIVE_CHANNEL, DEVICE_${t.driver}, 7, 180.0f, 375.0f, 0.0f},  // ${t.s1} · ${t.driver}.PWM7`);
+    expect(text).toContain(`{"elbow", ROBOT_REVOLUTE, -120.0f, 120.0f, 0.0f, 0, {100.0f, 0.0f, 4.0f}, {0.0f, 0.0f, 1.0f}, ROBOT_DRIVE_PIN, -1, PIN_ELBOW, 180.0f, 375.0f, 0.0f},  // ${t.s2} · pin D9`);
     expect(text).toContain('{"Limb 1", 2, {0, 1}, {100.0f, 100.0f}, {100.0f, 0.0f, 2.0f}},');
     // Braces and parentheses balance, and outside its comments the file is printable ASCII: nothing a name could do breaks it.
     for (const [open, close] of [['{', '}'], ['(', ')'], ['[', ']']]) expect(text.split(open).length).toBe(text.split(close).length);
@@ -188,7 +188,7 @@ describe('the generated files (package C4)', () => {
     expect(text).toContain('import pins');
     expect(text).toContain('ROBOT_NAME = "arm"');
     expect(text).toContain('JOINT = {"shoulder": 0, "elbow": 1}');
-    expect(text).toContain('{"name": "shoulder", "type": "revolute", "min": -90.0, "max": 90.0, "rest": 0.0, "parent": -1, "origin": (0.0, 0.0, 10.0), "axis": (0.0, 0.0, 1.0), "drive": None, "travel": 180.0, "speed": 375.0},');
+    expect(text).toContain('{"name": "shoulder", "type": "revolute", "min": -90.0, "max": 90.0, "rest": 0.0, "parent": -1, "origin": (0.0, 0.0, 10.0), "axis": (0.0, 0.0, 1.0), "drive": None, "travel": 180.0, "speed": 375.0, "per_rev": None},');
     expect(text).toContain('{"name": "Limb 1", "joints": (0, 1), "lengths": (100.0, 100.0), "tip": (100.0, 0.0, 2.0)},');
     expect(generatedSource(t.project, t.lookup, t.mcu, 'robot_model.py')).toBeNull();
   });

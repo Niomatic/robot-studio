@@ -127,7 +127,9 @@ export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandRepor
     const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
     const readSensors = sensorReader(mjcf.sensors, (name) => model.sensor_adr[id(mujoco.mjtObj.mjOBJ_SENSOR, name)]);
     const drives = mjcf.joints.map((j) => ({ joint: j, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, j.mj)] as number }));
-    const root = mjcf.roots.length ? (model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, `${mjcf.roots[0]}_free`)] as number) : -1;
+    // A fixed base has no free joint: nothing of it can sink or tip.
+    const freeJoint = mjcf.roots.length ? id(mujoco.mjtObj.mjOBJ_JOINT, `${mjcf.roots[0]}_free`) : -1;
+    const root = freeJoint >= 0 ? (model.jnt_qposadr[freeJoint] as number) : -1;
     const steps = Math.round(seconds / STEP_S);
     const tail = Math.round(0.5 / STEP_S);
     const sums = drives.map(() => 0);
@@ -146,7 +148,7 @@ export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandRepor
     const joints = drives.map((d, k): JointLoad => {
       const holding = sums[k] / tail;
       const stall = d.joint.stall_Nm;
-      return { id: d.joint.id, name: d.joint.name, holding: Math.round(holding * 1000) / 1000, ...(stall ? { stall_Nm: stall, load_pct: Math.round((holding / stall) * 100) } : {}), sag: Math.round(Math.abs(q[d.qpos]) * RAD * 100) / 100 };
+      return { id: d.joint.id, name: d.joint.name, holding: Math.round(holding * 1000) / 1000, ...(stall ? { stall_Nm: stall, load_pct: Math.round((holding / stall) * 100) } : {}), sag: Math.round(Math.abs(q[d.qpos]) * (d.joint.slide ? 1000 : RAD) * 100) / 100 };
     });
     const sensors = blewUp ? undefined : readSensors?.(data.sensordata);
     return {

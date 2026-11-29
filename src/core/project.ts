@@ -386,6 +386,7 @@ export function normalizeProject(raw: any): Project {
     ...(assemblySteps.length ? { assemblySteps } : {}),
     ...(purchases.length ? { purchases } : {}),
     ...(driveBase ? { driveBase } : {}),
+    ...(raw.fixedBase === true && !driveBase ? { fixedBase: true as const } : {}),
     ...(sensors.length ? { sensors } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
@@ -469,6 +470,7 @@ export function normalizeProject(raw: any): Project {
       ? j.min === undefined && j.max === undefined
       : (j.type === 'revolute' || j.type === 'prismatic') && Number.isFinite(j.min) && Number.isFinite(j.max);
     if (!validTravel || typeof j.name !== 'string' || !Number.isFinite(j.value)) delete m.joint;
+    else if (j.transmission !== undefined && (typeof j.transmission !== 'string' || j.type !== 'prismatic')) delete j.transmission;
   }
   p.firmware = p.firmware.filter((f) => ids.has(f.partId));
   for (const k of Object.keys(p.pcb.placements)) if (!ids.has(k)) delete p.pcb.placements[k];

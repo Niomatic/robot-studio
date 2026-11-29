@@ -120,6 +120,8 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
       const bore = pa.kind === 'shaft' ? pb.diameter : pa.diameter;
       // A bore is a fit; a hole is a clearance hole, and a screw is meant to be loose in it.
       if (kinds === 'hole+shaft' && shaft < bore) continue;
+      // So is a washer's bore on its screw: its standard gives it clearance (ISO 7089: Ø3.2 for M3).
+      if (shaft < bore && lookup((pa.kind === 'shaft' ? b : a).moduleId)?.category === 'fastener') continue;
       issues.push({
         severity: shaft > bore ? 'error' : 'warning',
         code: 'mate.fit',

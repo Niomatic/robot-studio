@@ -1,16 +1,18 @@
 import { z } from 'zod';
 import type { Command } from '@core/commands';
 import { jointOf, jointUnit, joints, movingParts } from '@core/joints';
+import { jointTravelPerRev } from '@core/transmission';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 /** MCP tools for joints: mates that keep one freedom, their poses and their travel. */
 export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   const { store } = ctx;
 
-  tool('list_joints', { description: 'Every joint of the robot: its id (the mate it lives on), name, type, travel limits, where it stands now, which port it turns about, the part that drives it, and the parts that move with it.' }, () => ({
+  tool('list_joints', { description: 'Every joint of the robot: its id (the mate it lives on), name, type, travel limits, where it stands now, which port it turns about, the part that drives it, the transmission of a slide with how far it travels per motor turn, and the parts that move with it.' }, () => ({
     joints: joints(store.project).map((m) => ({
       id: m.id,
       ...m.joint,
+      ...(m.joint.transmission ? { travel_per_rev_mm: jointTravelPerRev(store.project, store.lookup, m.joint) ?? null } : {}),
       unit: jointUnit(m.joint).trim(),
       about: `${m.a.partId}.${m.a.portId}`,
       child: `${m.b.partId}.${m.b.portId}`,
@@ -22,7 +24,7 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
     'set_joint',
     {
       description:
-        'Turn a mate into a joint (or change one): part B and everything mated onto it can turn about the axis of port A (revolute with limits, or continuous with no limits, in degrees by the right-hand rule) or slide along it (prismatic, mm). Give min and max for revolute and prismatic joints around the pose the new mate was made in (0). Omit both for a continuous joint, such as a wheel axle. Give the servo or motor driving it as actuator. Robot Studio tests the travel (one turn for a continuous joint) for collisions and reports jams (joint.collision).',
+        'Turn a mate into a joint (or change one): part B and everything mated onto it can turn about the axis of port A (revolute with limits, or continuous with no limits, in degrees by the right-hand rule) or slide along it (prismatic, mm). Give min and max for revolute and prismatic joints around the pose the new mate was made in (0). Omit both for a continuous joint, such as a wheel axle. Give the servo or motor driving it as actuator. A slide driven by a rotary motor also names its transmission: the timing pulley, lead screw or pinion whose module states how far it travels per turn (travel_per_rev_mm, lead_mm); null removes it. Robot Studio tests the travel (one turn for a continuous joint) for collisions and reports jams (joint.collision).',
       write: true,
       input: {
         mateId: z.string().describe('Mate to make movable, e.g. "MT3"'),
@@ -31,10 +33,11 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
         min: z.number().optional().describe('Lower travel bound, required except for continuous joints'),
         max: z.number().optional().describe('Upper travel bound, required except for continuous joints'),
         actuator: z.string().optional().describe('Part id of the servo / motor that drives the joint'),
+        transmission: z.string().nullable().optional().describe('Prismatic only: part id of the pulley / lead screw / pinion turning the motor into travel'),
         requireRigid: z.literal(true).optional().describe('Only create a new joint, refusing a mate that already has one'),
       },
     },
-    (a) => run({ type: 'joint.define', mateId: a.mateId, requireRigid: a.requireRigid, joint: { type: a.type, name: a.name, min: a.min, max: a.max, actuator: a.actuator } }),
+    (a) => run({ type: 'joint.define', mateId: a.mateId, requireRigid: a.requireRigid, joint: { type: a.type, name: a.name, min: a.min, max: a.max, actuator: a.actuator, transmission: a.transmission } }),
   );
 
   tool('remove_joint', { description: 'Make a joint rigid again (the mate stays, the parts stay where they are).', write: true, input: { joint: z.string().describe('Joint id or name') } }, (a) =>

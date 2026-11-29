@@ -86,12 +86,13 @@ function cFile(model: CodeModel, controllerName: string): string {
       '  int16_t channel;     /* the driver\'s channel, or this controller\'s pin; -1 when neither */',
       '  float travel;        /* full travel of what drives it, degrees; 0 when its module does not say */',
       '  float speed;         /* its fastest speed, degrees per second; 0 when its module does not say */',
+      '  float per_rev;       /* travel of a slide per turn of its motor, mm (belt pulley, lead screw); 0 when it has none */',
       '} RobotJoint;',
       '',
       'static const RobotJoint ROBOT_JOINTS[ROBOT_JOINT_COUNT] = {',
       ...joints.map((j) => {
         const d = driveC(model, j);
-        const cells = [quoted(j.name), JOINT_C[j.type], cFloat(j.min ?? 0), cFloat(j.max ?? 0), cFloat(j.rest), String(j.parent), cVec(j.origin, 3), cVec(j.axis, 6), d.kind, d.device, d.channel, cFloat(j.travel_deg ?? 0), cFloat(j.speed_dps ?? 0)];
+        const cells = [quoted(j.name), JOINT_C[j.type], cFloat(j.min ?? 0), cFloat(j.max ?? 0), cFloat(j.rest), String(j.parent), cVec(j.origin, 3), cVec(j.axis, 6), d.kind, d.device, d.channel, cFloat(j.travel_deg ?? 0), cFloat(j.speed_dps ?? 0), cFloat(j.per_rev_mm ?? 0)];
         return `  {${cells.join(', ')}},  // ${j.actuator ? `${j.actuator} · ` : ''}${plain(d.note)}`;
       }),
       '};',
@@ -153,6 +154,7 @@ function pyFile(model: CodeModel, controllerName: string): string {
         `"drive": ${drive}`,
         `"travel": ${j.travel_deg !== undefined ? pyFloat(j.travel_deg) : 'None'}`,
         `"speed": ${j.speed_dps !== undefined ? pyFloat(j.speed_dps) : 'None'}`,
+        `"per_rev": ${j.per_rev_mm !== undefined ? pyFloat(j.per_rev_mm) : 'None'}`,
       ];
       return `    {${cells.join(', ')}},${d.via === 'none' ? `  # ${plain(d.why)}` : ''}`;
     }),

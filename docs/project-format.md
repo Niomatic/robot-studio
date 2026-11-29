@@ -306,6 +306,18 @@ or `identified`) and a `reference`. A fitted response saves the tuned parameters
 recording reference and the `nominal_reference` for the original ratings. The recording itself is local input to the fit. Older parts still
 use their catalogue ratings and assumed simulation parameters.
 
+**Linear transmission.** A prismatic joint in `mates.json` may name its `transmission`:
+the part id of the timing pulley, lead screw or pinion that turns its motor's rotation
+into travel. That part's module states the travel per motor turn as
+`travel_per_rev_mm` (a pulley) or `lead_mm` (a screw). Physics carries the motor's
+rotary model through it (force = torque · 2π / travel per turn), and the generated
+robot model gives each joint's `per_rev` in mm. Other joints never carry the field.
+
+**Fixed base.** The manifest's `settings` may hold `fixedBase: true`: the robot is
+fastened to the world — a machine bolted to a bench, an arm on a table. Physics then
+welds its root bodies where they are built instead of standing them free on the
+ground. A project with a `driveBase` stands free and never carries the field.
+
 **Simulation sensors (L3).** `mechanical/sensors.json` holds the optional `sensors` list.
 Each declaration has a unique `id`, a display `name`, and a `kind` with its attachment.
 

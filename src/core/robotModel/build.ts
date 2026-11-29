@@ -2,6 +2,7 @@ import { Quaternion } from 'three';
 import { joints, rigidGroups, type JointMate } from '../joints';
 import { portWorld } from '../mate';
 import { outputRatings } from '../actuators';
+import { jointTravelPerRev, linearProfile } from '../transmission';
 import { quatFromEulerDeg } from '../math';
 import type { ModuleDef, ModuleLookup, PartInstance, Project, Vec3 } from '../types';
 import { applyQuat, footShape, ownBounds, partShapes, type PartShape } from './collision';
@@ -103,7 +104,8 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
     const motor = j.actuator ? byId.get(j.actuator) : undefined;
     const driver = motor ? lookup(motor.moduleId) : undefined;
     const explicit = motor?.actuator ?? driver?.actuator;
-    const profile = j.type === 'prismatic' ? undefined : explicit;
+    const perRev = jointTravelPerRev(project, lookup, j);
+    const profile = j.type !== 'prismatic' ? explicit : explicit && perRev ? linearProfile(explicit, perRev) : undefined;
     if (explicit && !profile) notes.push(`Joint ${j.name} is a slide. Its rotary motor profile needs a linear transmission and is not applied.`);
     const ratings = outputRatings(driver);
     const stall = profile?.stall_Nm ?? (j.type === 'prismatic' ? Number(driver?.specs.stall_torque_Nm) : ratings.stall);
@@ -231,10 +233,12 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
     }]));
     return resolveRobotSensors(project.sensors, byId, modelJoints, (partId) => frames.get(bodyOf[partId]), notes);
   })() : [];
+  if (project.fixedBase) notes.push('The robot is fastened to the world: its base is held where it is built.');
   return {
     name: project.name,
     bodies,
     joints: modelJoints,
+    ...(project.fixedBase ? { fixedBase: true as const } : {}),
     ...(sensors.length ? { sensors } : {}),
     meshes,
     // The two sides of a joint touch where they are joined: they never collide with each other.

@@ -8,6 +8,7 @@ interface Metadata {
   name: string;
   description: string;
   projection: Projection;
+  fixedBase: boolean;
 }
 
 const projectionLabel = { first: 'First-angle', third: 'Third-angle' };
@@ -30,9 +31,10 @@ export function ProjectIdentity() {
   const edit = useRef<HTMLButtonElement>(null);
   const id = useId();
   const { name, description, projection = 'first', createdAt, updatedAt } = project;
+  const fixedBase = project.fixedBase === true;
 
   const start = () => {
-    before.current = { name, description, projection };
+    before.current = { name, description, projection, fixedBase };
     setDraft(before.current);
     setError('');
   };
@@ -55,7 +57,8 @@ export function ProjectIdentity() {
     if (nextName !== baseline.name) command.name = nextName;
     if (draft.description !== baseline.description) command.description = draft.description.trim();
     if (draft.projection !== baseline.projection) command.projection = draft.projection;
-    if (command.name === undefined && command.description === undefined && command.projection === undefined) {
+    if (draft.fixedBase !== baseline.fixedBase) command.fixedBase = draft.fixedBase;
+    if (command.name === undefined && command.description === undefined && command.projection === undefined && command.fixedBase === undefined) {
       close();
       return;
     }
@@ -93,6 +96,12 @@ export function ProjectIdentity() {
             <option value="first">First-angle</option>
             <option value="third">Third-angle</option>
           </select>
+          <label htmlFor={`${id}-base`}>Base</label>
+          <select id={`${id}-base`} className="input" value={draft.fixedBase ? 'fixed' : 'free'} disabled={busy}
+            onChange={(event) => setDraft({ ...draft, fixedBase: event.currentTarget.value === 'fixed' })}>
+            <option value="free">Stands free</option>
+            <option value="fixed">Fixed to the world</option>
+          </select>
           <div className="project-overview-actions">
             <button className="btn primary" type="submit" disabled={busy || !connected}><Check size={15} aria-hidden="true" /> {busy ? 'Saving…' : 'Save changes'}</button>
             <button className="btn" type="button" disabled={busy} onClick={close}>Cancel</button>
@@ -111,6 +120,7 @@ export function ProjectIdentity() {
             <div><dt>Created</dt><dd>{day(createdAt)}</dd></div>
             <div><dt>Last changed</dt><dd>{day(updatedAt)}</dd></div>
             <div><dt>Drawing projection</dt><dd>{projectionLabel[projection]}</dd></div>
+            <div><dt>Base</dt><dd>{fixedBase ? 'Fixed to the world' : 'Stands free'}</dd></div>
           </dl>
         </>
       )}

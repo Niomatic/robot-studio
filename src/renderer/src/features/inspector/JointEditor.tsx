@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { JointCommand } from '@core/commands/joints';
+import { travelPerRev } from '@core/transmission';
 import type { JointType } from '@core/types';
 import { client } from '@/state/api';
 import { historyScope, useApp, useLookup } from '@/state/store';
@@ -14,6 +15,7 @@ export function JointEditor({ close }: { close(): void }) {
   const [mateId, setMateId] = useState('');
   const [type, setType] = useState<JointType>('continuous');
   const [actuator, setActuator] = useState('');
+  const [transmission, setTransmission] = useState('');
   const [name, setName] = useState('');
   const [min, setMin] = useState('');
   const [max, setMax] = useState('');
@@ -23,6 +25,7 @@ export function JointEditor({ close }: { close(): void }) {
   const parts = new Map(project.parts.map((part) => [part.id, part]));
   const selected = mates.find((mate) => mate.id === mateId);
   const units = type === 'prismatic' ? 'mm' : '°';
+  const transmissions = project.parts.filter((part) => travelPerRev(lookup(part.moduleId)));
 
   useEffect(() => {
     const current = dialog.current;
@@ -48,7 +51,7 @@ export function JointEditor({ close }: { close(): void }) {
       type: 'joint.define',
       mateId,
       requireRigid: true,
-      joint: { name, type, actuator: actuator || null, ...limits },
+      joint: { name, type, actuator: actuator || null, transmission: type === 'prismatic' && transmission ? transmission : null, ...limits },
     };
     try {
       await client.call('dispatch', { cmd, scope: historyScope() });
@@ -96,6 +99,13 @@ export function JointEditor({ close }: { close(): void }) {
               {project.parts.filter((part) => !part.route).map((part) => <option key={part.id} value={part.id}>{part.name} · {part.id}</option>)}
             </select>
           </label>
+          {type === 'prismatic' && <label>
+            Transmission
+            <select className="input" value={transmission} onChange={(event) => setTransmission(event.target.value)}>
+              <option value="">None</option>
+              {transmissions.map((part) => <option key={part.id} value={part.id}>{part.name} · {part.id} · {travelPerRev(lookup(part.moduleId))} mm per turn</option>)}
+            </select>
+          </label>}
           <label>Name (optional) <input className="input" value={name} onChange={(event) => setName(event.target.value)} /></label>
           {error && <p className="joint-editor-error" role="alert">{error}</p>}
         </div>

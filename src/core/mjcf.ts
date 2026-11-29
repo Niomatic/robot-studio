@@ -93,7 +93,8 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
       const dynamics = profile ? ` armature="${n(reflectedInertia(profile))}"` : j.type === 'continuous' ? '' : ` damping="${SERVO_MODEL.jointDamping}" armature="${SERVO_MODEL.armature}"`;
       lines.push(`${indent}  <joint name="${j.mj}" type="${j.type === 'prismatic' ? 'slide' : 'hinge'}" axis="${vec(j.axis)}" ${travel}${dynamics}/>`);
     }
-    else lines.push(`${indent}  <freejoint name="${b.name}_free"/>`);
+    // A body with no joint is welded to its parent: a root of a fixed base stays fastened to the world.
+    else if (!model.fixedBase) lines.push(`${indent}  <freejoint name="${b.name}_free"/>`);
     const i = b.inertial;
     const wheel = rollers.get(b.name);
     const hubShare = wheel ? 0.99 : 1;
@@ -166,7 +167,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
   ].join('\n');
   return {
     xml,
-    roots: roots.map((r) => r.name),
+    roots: model.fixedBase ? [] : roots.map((r) => r.name),
     joints: jointMetadata,
     ...(model.sensors?.length ? { sensors: model.sensors } : {}),
     mass_kg: model.mass_kg,

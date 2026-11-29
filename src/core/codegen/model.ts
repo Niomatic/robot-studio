@@ -1,3 +1,4 @@
+import { jointTravelPerRev } from '../transmission';
 import type { ModuleLookup, Project } from '../types';
 import { kinematicChain, type ChainJoint, type ChainLimb } from './chain';
 import { controllerReach, type BusDevice, type Drive } from './drive';
@@ -18,6 +19,8 @@ export interface CodeJoint extends ChainJoint {
   travel_deg?: number;
   speed_dps?: number;
   stall_Nm?: number;
+  /** A slide's travel per turn of its motor, mm, from its transmission (a belt pulley, a lead screw). */
+  per_rev_mm?: number;
 }
 
 export interface CodeDevice extends BusDevice {
@@ -61,6 +64,8 @@ export function codeModel(project: Project, lookup: ModuleLookup, controllerId: 
     const part = joint.actuator ? project.parts.find((p) => p.id === joint.actuator) : undefined;
     const specs = (part && lookup(part.moduleId)?.specs) ?? {};
     const [travel, speed, stall] = [positive(specs.travel_deg), positive(specs.speed_dps), positive(specs.stall_torque_Nm)];
+    const mate = project.mates.find((m) => m.id === joint.id);
+    const perRev = mate?.joint && jointTravelPerRev(project, lookup, mate.joint);
     return {
       ...joint,
       index,
@@ -69,6 +74,7 @@ export function codeModel(project: Project, lookup: ModuleLookup, controllerId: 
       ...(travel ? { travel_deg: travel } : {}),
       ...(speed ? { speed_dps: speed } : {}),
       ...(stall ? { stall_Nm: stall } : {}),
+      ...(perRev ? { per_rev_mm: perRev } : {}),
     };
   });
   const deviceIdents = uniqueIdents(reach.devices.map((d) => d.part));
