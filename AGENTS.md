@@ -14,11 +14,7 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 ### 1.1 Requirements, as stated by the owner
 
-[Owner briefs 1–262](docs/agent-guidance/README.md#owners-requirements-and-original-messages) include the original first-launch requirement in [brief 262](docs/agent-guidance/briefs-217-262.md).
-
-263. **Keep Robot Studio usable by smaller AI agents.** Agents such as Claude Code and models with smaller context windows must be able to start, discover what they need and use the full Studio functionality. Keep automatically loaded repository instructions and the initial MCP tool surface small. Put detailed instructions, schemas and history in references that can be opened for the task. Preserve existing capabilities and adopt context efficiency as a permanent development standard (section 8).
-
-264. **Show Full and Compact tabs in Connect an AI agent.** Select Full by default and show connection details for the standard `/mcp` endpoint. Selecting Compact shows connection details for `/mcp/compact`, which starts with fewer tools for agents with smaller context windows.
+[Owner briefs 1–264](docs/agent-guidance/README.md#owners-requirements-and-original-messages) include the original first-launch requirement in [brief 262](docs/agent-guidance/briefs-217-262.md).
 
 265. **Commit and push every change you make.** Every repository change, including small fixes and documentation edits, must be committed and pushed to `origin/main` as part of completing the task. This brief is the owner's standing authorization for those commits and pushes.
 
@@ -27,6 +23,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 267. **Release Robot Studio publicly under AGPL-3.0.** Make `Niomatic/robot-studio` public, with a complete wiki whose editing is limited to collaborators. Update Niomatic's GitHub homepage and niomatic.com to link the repository and show the install commands and a first prompt.
 
 268. **Publish Robot Studio projects in the public `robot-studio-projects` GitHub organization.** Give each project its own repository with renders, the Studio project, the build package and licences: CERN-OHL-S-2.0 for hardware and MIT for firmware. The first is the CNC table of brief 266, completed into a real machine with a moving table, clamps and linear carriages.
+
+269. **Build the Original Prusa i3 from its open-source repository.** Run the Studio and build `prusa3d/Original-Prusa-i3` over MCP in detail, accurately and ready to build. Work from the project's drawings, printed-part models and other published sources, and state what Prusa does not publish.
 
 ### 1.2 Original wording (Persian, verbatim)
 

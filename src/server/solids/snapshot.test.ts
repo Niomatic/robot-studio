@@ -174,6 +174,18 @@ describe('solid geometry snapshots', () => {
     await expect(solids.geometry('test.imported.plate')).rejects.toThrow(/cannot be rebuilt/);
   });
 
+  it('imports an STL mesh as a faceted solid with the mesh volume', async () => {
+    const { dir, solids, store } = setup();
+    const file = join(dir, 'plate.stl');
+    writeFileSync(file, await localKernel.exportAs(plate().solid!.features, {}, 'stl'));
+    await solids.importStep(file, { id: 'test.imported.mesh' }, 'test');
+    const feature = store.lookup('test.imported.mesh')!.solid!.features[0];
+    expect(feature.op === 'step' && feature.asset.endsWith('.stl')).toBe(true);
+    const { derived } = await solids.geometry('test.imported.mesh');
+    // 60 × 40 × 10 less a Ø8 hole, within the hole's faceting.
+    expect(derived.volume_mm3).toBeCloseTo(24000 - Math.PI * 16 * 10, -2);
+  });
+
   it('retries after a failed kernel build without poisoning the snapshot cache', async () => {
     let calls = 0;
     const kernel: KernelApi = { ...localKernel, snapshot: async (features: Feature[], assets) => {

@@ -354,3 +354,9 @@ On publishing Robot Studio projects in a GitHub organization and completing the 
 Asked, the owner chose the name «robot-studio-projects», for the agent to fill in the creation form with the owner's email, the licence «CERN-OHL-S-2.0» (firmware MIT), and «گنتری ثابت + میز متحرک Y» (a fixed gantry with a moving Y table).
 
 ---
+
+On building the Original Prusa i3 in the studio (2026-11-30, brief 269):
+
+> https://github.com/prusa3d/Original-Prusa-i3 میخوام که این پروژه رو در حقیقت بسازی با جزئیات و خیلی دقیق و قابل ساخت باشه با همین ربات استودیو ران کن و شروع بکن به ساخت دقیقش بر اساس همین اطلاعات و شماتیک ها و چیزایی که داخل این پروژه به صورت اوپن سورس هم هست، میتونه بهت کمک کنه که قشنگ بفهمی چی کار باید انجام بدی.
+
+---

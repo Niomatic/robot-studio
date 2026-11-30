@@ -5,6 +5,7 @@ import type { Vec3 } from '@core/types';
 import type { Replicad } from './occt';
 import { availableRun, externalThread, placeCutter, tapBore } from './threading';
 import { faceEntry } from './faceEntry';
+import { importStl } from './stl';
 import type { FaceHistory } from './faceHistory';
 
 type Body = import('replicad').Shape3D;
@@ -202,7 +203,8 @@ async function apply(r: Replicad, body: Body | null, f: Feature, assets: Record<
     }
     case 'step': {
       const bytes = assets[f.asset];
-      if (!bytes) throw new Error(`STEP asset "${f.asset}" is missing from the asset store.`);
+      if (!bytes) throw new Error(`Model asset "${f.asset}" is missing from the asset store.`);
+      if (f.asset.endsWith('.stl')) return add(importStl(r, bytes), f.mode);
       return add((await r.importSTEP(new Blob([bytes as BlobPart]))) as Body, f.mode);
     }
   }

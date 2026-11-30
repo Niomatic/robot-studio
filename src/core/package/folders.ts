@@ -16,7 +16,7 @@ export const FOLDERS: Record<string, { label: string; what: string }> = {
   guides: { label: 'Build guides', what: 'Guides and pictures for this robot’s manufacturing steps, by module and step.' },
   library: { label: 'Library', what: 'The standard parts this robot uses, bought: a copy of each, so the project opens anywhere.' },
   assets: { label: 'Assets', what: 'Files other files refer to.' },
-  'assets/models': { label: 'Models', what: 'Geometry imported from STEP files.' },
+  'assets/models': { label: 'Models', what: 'Geometry imported from STEP and STL files.' },
 };
 
 /** The folder a file of the package is in ('' for the project folder itself). */

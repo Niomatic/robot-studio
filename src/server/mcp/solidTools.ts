@@ -135,10 +135,10 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
     'import_step',
     {
       description:
-        'Turn a STEP file on this computer (for example a manufacturer\'s model of a motor or bearing) into a module with its real shape, size and volume. Without process/material it counts as a standard part to buy. Give ports to make it mateable, and mass_g when you know it — vendor models are often solid dummies.',
+        'Turn a STEP file on this computer (for example a manufacturer\'s model of a motor or bearing) — or an STL mesh, as open-source printed parts are often published — into a module with its real shape, size and volume. An STL becomes a faceted solid: its round holes are flat facets, so give its ports from the design\'s dimensions. Without process/material it counts as a standard part to buy. Give ports to make it mateable, and mass_g when you know it — vendor models are often solid dummies.',
       write: true,
       input: {
-        path: z.string().describe('Absolute path of a .step / .stp file'),
+        path: z.string().describe('Absolute path of a .step / .stp file or an .stl mesh'),
         name: z.string().optional(),
         moduleId: z.string().optional(),
         category: z.enum(categories).optional(),

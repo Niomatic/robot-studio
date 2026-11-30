@@ -68,7 +68,7 @@ export type Feature =
   | { op: 'shell'; thickness: number; open: PlaneName; at: number }
   | { op: 'translate'; by: Vec3 }
   | { op: 'rotate'; angle: number; axis?: Vec3; about?: Vec3 }
-  /** Geometry imported from a STEP file kept in the studio's asset store. */
+  /** Geometry imported from a STEP file — or an STL mesh, faceted — kept in the studio's asset store. */
   | { op: 'step'; asset: string; mode?: Mode }
   /** A sub-body: built on its own from its own features (so it can be turned or moved by itself), then combined. */
   | { op: 'body'; features: Feature[]; mode?: Mode };
@@ -157,7 +157,7 @@ const MAX_DEPTH = 3;
 const AXES: Axis[] = ['X', 'Y', 'Z'];
 const PLANES: PlaneName[] = ['XY', 'XZ', 'YZ'];
 const MODES: Mode[] = ['add', 'cut', 'intersect'];
-export const STEP_ASSET = /^[a-f0-9]{16,64}\.step$/;
+export const MODEL_ASSET = /^[a-f0-9]{16,64}\.(step|stl)$/;
 
 const fail = (i: number, message: string): never => {
   throw new Error(`features[${i}]: ${message}`);
@@ -365,7 +365,7 @@ function featureList(raw: unknown, budget: { left: number }, depth: number): Fea
         return { op: 'rotate', angle: finite(f.angle, i, 'angle'), ...(axis ? { axis } : {}), ...(about ? { about } : {}) };
       }
       case 'step':
-        if (typeof f.asset !== 'string' || !STEP_ASSET.test(f.asset)) fail(i, 'asset must be a STEP asset name produced by import_step.');
+        if (typeof f.asset !== 'string' || !MODEL_ASSET.test(f.asset)) fail(i, 'asset must be a STEP or STL asset name produced by import_step.');
         return { op: 'step', asset: f.asset, ...m };
       default:
         return fail(i, `unknown op "${f.op}". Use box, cylinder, sphere, extrude, revolve, hole, externalThread, fillet, chamfer, shell, translate, rotate, step or body.`);

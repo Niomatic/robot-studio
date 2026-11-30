@@ -199,17 +199,18 @@ export class SolidService {
   }
 
   /**
-   * Turns a STEP file (a vendor's model of a motor, a bearing, a bracket …) into a module.
+   * Turns a STEP file (a vendor's model of a motor, a bearing, a bracket …) or an STL mesh (an
+   * open-source printed part) into a module; an STL becomes a faceted solid.
    * The file is copied into the project's package under its content hash; the module's
    * only feature refers to that copy.
    */
   async importStep(path: string, module: Record<string, unknown>, origin: string, opts: DefineOptions = {}): Promise<Record<string, unknown>> {
-    if (!/\.(step|stp)$/i.test(path)) throw new Error('Only STEP files (.step, .stp) can be imported.');
+    if (!/\.(step|stp|stl)$/i.test(path)) throw new Error('Only STEP files (.step, .stp) and STL meshes (.stl) can be imported.');
     if (!existsSync(path)) throw new Error(`File not found: ${path}`);
     const size = statSync(path).size;
     if (size > MAX_STEP_BYTES) throw new Error(`The file is ${(size / 1e6).toFixed(0)} MB; imports are limited to ${MAX_STEP_BYTES / 1024 / 1024} MB.`);
     const bytes = readFileSync(path);
-    const asset = `${sha(bytes).slice(0, 32)}.step`;
+    const asset = `${sha(bytes).slice(0, 32)}.${/\.stl$/i.test(path) ? 'stl' : 'step'}`;
     if (!this.store.asset(asset)) this.store.putAsset(asset, bytes);
 
     const file = basename(path);

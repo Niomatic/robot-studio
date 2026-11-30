@@ -12,7 +12,7 @@ rg -n 'tools/list|MCP server' docs/agent-guidance --glob '*.md' -o
 | Section | Reference |
 | --- | --- |
 | 0 | [Original goal and preface](preface.md) |
-| 1.1 | [Briefs 1–132](briefs-01-132.md), [133–184](briefs-133-184.md), [185–216](briefs-185-216.md), [217–262](briefs-217-262.md), and [new briefs](../../AGENTS.md#1-owners-brief-what-the-product-must-be) |
+| 1.1 | [Briefs 1–132](briefs-01-132.md), [133–184](briefs-133-184.md), [185–216](briefs-185-216.md), [217–262](briefs-217-262.md), [263–264](briefs-263-264.md), and [new briefs](../../AGENTS.md#1-owners-brief-what-the-product-must-be) |
 | 1.2 | Verbatim Persian messages in their original order, [part 1](owner-wording-01.md), [part 2](owner-wording-02.md), [part 3](owner-wording-03.md), [part 4](owner-wording-04.md) |
 
 ## Design and implementation
