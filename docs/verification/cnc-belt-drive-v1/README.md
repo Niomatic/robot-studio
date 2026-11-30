@@ -64,7 +64,8 @@ with its renders, the project folder, the exported build package and a `.robotst
 
 The machine needed four catalog fixes, now in main: MGN12 rails and T8×8 screws in 100–500 mm, a `travel` axis on
 rails and the MGN12H so a carriage is jointed to its rail, the MGN12H's seals and tapped holes, and the rail's hole
-markers kept below its top. Each had made every carriage on a rail report interference.
+markers kept below its top. The seals, the missing holes and the proud markers each made every carriage on a rail
+report interference.
 
 Limits beyond the module's: the frame's corner-bracket and rail screws are named in the steps, not modelled; the
 spindle (RS-775) has its own supply and switch, as the catalog has no MOSFET module; the firmware is not compiled.
