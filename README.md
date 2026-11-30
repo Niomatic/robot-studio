@@ -33,16 +33,16 @@ claude mcp add --transport http --scope user robot-studio http://127.0.0.1:7801/
 
 Ask it, for example:
 
-> Use Robot Studio over MCP. Create a new project called "Desk Lamp" and design a two-joint robotic desk lamp arm: an
-> ESP32 and two servos, a printed base and arms with working joints, the wiring and schematic, a small carrier PCB and
-> the firmware. Run the checks, fix every issue they find, and tell me what to buy and what to print.
+> Use Robot Studio over MCP. Create a new project called "Pan-Tilt" and design a pan-tilt head: an ESP32 and two
+> servos, a printed base and brackets with working joints, the wiring and schematic, a small carrier PCB and firmware
+> that sweeps both axes slowly. Run the checks, fix every issue they find, and tell me what to buy and what to print.
 
 The [wiki](https://github.com/Niomatic/robot-studio/wiki) covers installation, other AI agents, example prompts and
 every place of the studio.
 
 ## The places
 
-Eight places across the top, each a view of the same project:
+Nine places across the top, each a view of the same project:
 
 | Place | What it is for |
 | --- | --- |
@@ -51,9 +51,10 @@ Eight places across the top, each a view of the same project:
 | **Schematic** | Several boards, each with its pages; standard symbols, wires drawn by hand, buses, KiCad's ERC on the sheet, KiCad's symbol libraries. |
 | **PCB** | Board layout on KiCad 10's own engines: Push & Shove routing, differential pairs, copper pours, teardrops, via stitching, 1–10 copper layers, DRC, fabrication files. |
 | **Code** | A JetBrains-style IDE on Monaco and clangd: build and upload with arduino-cli, run and deploy Python, a serial monitor, the robot's pins inside the code. |
+| **AI** | The robot's AI models: brought in, managed and put on the computer that runs them; the code uses them through their published interface. |
 | **Parts** | The robot's own designs — parametric templates and B-rep solids on Open CASCADE — with how each one is made. |
 | **Project** | The project package as files, each shown as what it means. |
-| **Build** | Everything it takes to build the robot, in order: buy, make, circuit boards, assemble, apps & tools. |
+| **Build** | Everything it takes to build the robot, in order: buy, make, program, assemble, apps & tools. |
 
 ## Made for AI agents
 
@@ -154,10 +155,13 @@ projects, each behind our own interface:
 | 3D view | [three.js](https://threejs.org/) with react-three-fiber |
 | Agent protocol | [Model Context Protocol](https://modelcontextprotocol.io/) SDK |
 
-Programs that are large or not needed by everybody (KiCad, the slicers, arduino-cli, the
-router's Java runtime) are found on the computer or downloaded as pinned, checksum-verified
-releases after you agree. Details and licences: section 2b of [AGENTS.md](AGENTS.md) and
-[third_party/](third_party).
+Programs that are large or not needed by everybody stay outside the app. arduino-cli with its
+board packages, PrusaSlicer and OrcaSlicer are found on the computer or downloaded as pinned,
+checksum-verified releases after you agree. KiCad and clangd are installed by you, Freerouting
+with its Java runtime is placed by hand, and KiCad's Push & Shove router helper is built from
+`native/pns`. Details: the wiki's
+[External Programs and Add-ons](https://github.com/Niomatic/robot-studio/wiki/External-Programs-and-Add-ons);
+licences: section 2b of [AGENTS.md](AGENTS.md) and [third_party/](third_party).
 
 ## Run it (live)
 
