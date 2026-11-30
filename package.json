@@ -3,6 +3,9 @@
   "productName": "Robot Studio",
   "version": "0.1.0",
   "description": "Integrated desktop environment for designing custom robots from electronic and mechanical modules, with a built-in MCP server for AI agents.",
+  "license": "AGPL-3.0-or-later",
+  "repository": "github:Niomatic/robot-studio",
+  "homepage": "https://niomatic.com",
   "private": true,
   "main": "./out/main/index.js",
   "scripts": {

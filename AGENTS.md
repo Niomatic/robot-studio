@@ -24,6 +24,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 266. **Design working machines such as a CNC table over MCP.** An agent runs the Studio, creates a new project and builds a real part from the owner's photos so that it moves and works. The first case is a two-stepper belt drive block for a CNC table. Model belt and lead-screw drives from motor rotation to slide travel, and machines fastened to a bench.
 
+267. **Release Robot Studio publicly under AGPL-3.0.** Make `Niomatic/robot-studio` public, with a complete wiki whose editing is limited to collaborators. Update Niomatic's GitHub homepage and niomatic.com to link the repository and show the install commands and a first prompt.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).

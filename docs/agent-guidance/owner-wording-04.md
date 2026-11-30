@@ -341,4 +341,10 @@ On designing a CNC table part from photos over MCP (2026-11-29, brief 266):
 
 Asked what moves in the part and what each motor does, the owner chose: «بلوک ثابت سر پروفیل» — the block is fixed at the end of the extrusion, and each motor drives its own belt loop along the extrusion to its own carriage.
 
+On releasing Robot Studio publicly (2026-11-30, brief 267):
+
+> ازت میخوام که پروژه ربات استودیو رو میخوام پابلیک بکنی، یعنی تو گیت هاب بری و پابلیکش بکنی، بعد صفحه هوم نیوماتیک توی گیت هاب رو آپدیت کنی، ویکیش رو آپدیت کنی کامل بکنی و بعد صفحه neomatic.com رو هم سایتش رو هم آپدیت بکنی. خب پابلیک شده دیگه، لینک داشته باشه به گیت هاب و مثلا دستور و پرامپتی که باید بزنم برای استفاده ازش.
+
+Asked which licence and who may edit the wiki, the owner chose «AGPL-3.0» and «فقط اعضا» (members only).
+
 ---

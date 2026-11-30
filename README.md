@@ -13,6 +13,33 @@ and the package to make it — drawings with materials and tolerances, files for
 printer, the laser, the mill and the board house, and what to buy. How far it has come is
 measured in [docs/progress-report.html](docs/progress-report.html).
 
+## Get started
+
+On Windows, install [Git](https://git-scm.com/) and [Node.js 24 LTS](https://nodejs.org/), then in PowerShell:
+
+```powershell
+git clone https://github.com/Niomatic/robot-studio.git
+cd robot-studio
+npm install
+npm run dev
+```
+
+Connect [Claude Code](https://claude.com/claude-code) to the running studio from a second terminal, then start
+`claude`:
+
+```powershell
+claude mcp add --transport http --scope user robot-studio http://127.0.0.1:7801/mcp/compact
+```
+
+Ask it, for example:
+
+> Use Robot Studio over MCP. Create a new project called "Desk Lamp" and design a two-joint robotic desk lamp arm: an
+> ESP32 and two servos, a printed base and arms with working joints, the wiring and schematic, a small carrier PCB and
+> the firmware. Run the checks, fix every issue they find, and tell me what to buy and what to print.
+
+The [wiki](https://github.com/Niomatic/robot-studio/wiki) covers installation, other AI agents, example prompts and
+every place of the studio.
+
 ## The places
 
 Eight places across the top, each a view of the same project:
@@ -183,4 +210,11 @@ takes either. The standard is [docs/project-format.md](docs/project-format.md).
 ## Working on the code
 
 Read [AGENTS.md](AGENTS.md) first. Its links lead to the detailed briefs, architecture,
-engineering standards and status for the part of the studio you are changing.
+engineering standards and status for the part of the studio you are changing. Report bugs and
+ideas in [Issues](https://github.com/Niomatic/robot-studio/issues); pull requests are welcome.
+
+## Licence
+
+Robot Studio is free software under the [GNU Affero General Public License v3.0 or later](LICENSE).
+Third-party code, libraries and models keep their own licences; each is listed with its notice in
+[third_party/](third_party).
