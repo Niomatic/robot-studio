@@ -26,6 +26,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 267. **Release Robot Studio publicly under AGPL-3.0.** Make `Niomatic/robot-studio` public, with a complete wiki whose editing is limited to collaborators. Update Niomatic's GitHub homepage and niomatic.com to link the repository and show the install commands and a first prompt.
 
+268. **Publish Robot Studio projects in the public `robot-studio-projects` GitHub organization.** Give each project its own repository with renders, the Studio project, the build package and licences: CERN-OHL-S-2.0 for hardware and MIT for firmware. The first is the CNC table of brief 266, completed into a real machine with a moving table, clamps and linear carriages.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).

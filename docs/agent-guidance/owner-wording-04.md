@@ -347,4 +347,10 @@ On releasing Robot Studio publicly (2026-11-30, brief 267):
 
 Asked which licence and who may edit the wiki, the owner chose «AGPL-3.0» and «فقط اعضا» (members only).
 
+On publishing Robot Studio projects in a GitHub organization and completing the CNC (2026-11-30, brief 268):
+
+> میخوام یه اه، ارگانیزیشن بسازی توی گیت هاب برای اینکه پروژه های ربات استودیویی که میسازم رو اونجا پوش بکنم. و پابلیک در اختیار بقیه باشه. ارگانیزیشنشو مثلا میتونی بذاری تحت عنوان ام، چه میدونم ربات استودیو پراجکتس مثلا، اوپن پراجکتس، بعد توش محتواشو پر بکنی و چیزای لازم رو بذاری. به علاوه اینکه این CNC حالا اتصال CNC که درست کردیم رو توش قرار بدی، عکس و اینا هم قاعدتا بذار که کاربر بفهمن چیه دیگه. و یه همچین چیزی اینکه یه مکانیزم این عملا. حتی میتونی تکمیلش کنی، تبدیلش کنی مثلا بهش یه صفحه چیزی هم اضافه بکنی که حرکت بکنه، یعنی شبیه یه CNC واقعی باشه دیگه، یه صفحه CNC مثلا صلیبی یا حالا هر چیزی که مناسب و اینا هست، واقعی باشه با سیستم های مهار و حالا واگن و چیزایی که لازم داره دیگه تو اون  CNC.
+
+Asked, the owner chose the name «robot-studio-projects», for the agent to fill in the creation form with the owner's email, the licence «CERN-OHL-S-2.0» (firmware MIT), and «گنتری ثابت + میز متحرک Y» (a fixed gantry with a moving Y table).
+
 ---

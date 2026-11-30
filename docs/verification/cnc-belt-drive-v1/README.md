@@ -43,3 +43,28 @@ material, stock, route and tolerances, an Arduino Nano with two TMC2209 drivers 
 - The carriages are POM sliders keyed into the rail slots, not V-wheel carriages.
 - The Add joint dialog's transmission picker and the project form's Base selector were type-checked and the Base
   fact was seen in the Project overview; the two forms were not clicked through in the owner's window.
+
+## The complete table (2026-11-30, brief 268)
+
+The module became the gantry of a fixed-gantry, moving-table CNC, built over MCP in the same project and published at
+[robot-studio-projects/cnc-dual-carriage-table](https://github.com/robot-studio-projects/cnc-dual-carriage-table)
+with its renders, the project folder, the exported build package and a `.robotstudio` release.
+
+![The complete table](complete-table.jpg)
+
+| Check | Result |
+| --- | --- |
+| Parts | 307 in 9 sub-assemblies: 245 bought (36 kinds), 62 made (19 designs with material, stock, route, tolerances, drawing) |
+| `run_checks` | 0 issues: no interference, every joint free, fixed base stands |
+| `check_joint_travel` | Carriage A −23…120, carriage B −10…63, Table Y −200…0, Spindle Z −30…28 mm: all free |
+| `check_motion` | "Independent carriages" 31 moments and "Frame the job" (tool 1 mm above the blank, inside the clamps) 57 moments: clear |
+| `simulate_stand` | fixed, 11.36 kg; Spindle Z holds the spindle with 6.7 N of 463 N (T8×8: 0.59 N·m · 2π / 8 mm) |
+| `robot_model.h` | `per_rev` 40, 40, 8, 8 mm; the four-axis firmware takes limits and steps/mm from it |
+| `get_build_plan` | buy, make and assemble ready (22 steps, every part in one step); program waits for the hardware |
+
+The machine needed four catalog fixes, now in main: MGN12 rails and T8×8 screws in 100–500 mm, a `travel` axis on
+rails and the MGN12H so a carriage is jointed to its rail, the MGN12H's seals and tapped holes, and the rail's hole
+markers kept below its top. Each had made every carriage on a rail report interference.
+
+Limits beyond the module's: the frame's corner-bracket and rail screws are named in the steps, not modelled; the
+spindle (RS-775) has its own supply and switch, as the catalog has no MOSFET module; the firmware is not compiled.
