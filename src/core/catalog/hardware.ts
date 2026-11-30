@@ -186,27 +186,31 @@ const kp08 = builtin({
   ],
 });
 
-const mgn12Rail = builtin({
-  id: 'linear.rail.mgn12-300',
-  name: 'MGN12 linear rail 300 mm',
-  domain: 'mechanical',
-  category: 'linear',
-  subcategory: 'Profile rail',
-  description: 'Miniature profile guide rail, 12 mm wide × 8 mm high, M3 counterbored holes every 25 mm. Runs along X, base on z = 0.',
-  tags: ['mgn12', 'linear rail', 'guide', 'ریل'],
-  specs: { width_mm: 12, height_mm: 8, length_mm: 300, hole_pitch_mm: 25, screw: 'M3' },
-  mass_g: 195,
-  geometry: {
-    primitives: [
-      box([300, 12, 8], [0, 0, 4], COLOR.chrome, 'metal'),
-      ...Array.from({ length: 12 }, (_, i) => cyl(3, 0.3, [-137.5 + i * 25, 0, 8.05], COLOR.darkSteel, 'metal')),
+// MGN12 rails are sold cut to length; holes every 25 mm, the end ones 12.5 mm in.
+const mgn12Rails = [100, 150, 200, 300, 400, 500].map((L) =>
+  builtin({
+    id: `linear.rail.mgn12-${L}`,
+    name: `MGN12 linear rail ${L} mm`,
+    domain: 'mechanical',
+    category: 'linear',
+    subcategory: 'Profile rail',
+    description: 'Miniature profile guide rail, 12 mm wide × 8 mm high, M3 counterbored holes every 25 mm. Runs along X, base on z = 0.',
+    tags: ['mgn12', 'linear rail', 'guide', 'ریل'],
+    specs: { width_mm: 12, height_mm: 8, length_mm: L, hole_pitch_mm: 25, screw: 'M3' },
+    mass_g: Math.round(L * 0.65),
+    geometry: {
+      primitives: [
+        box([L, 12, 8], [0, 0, 4], COLOR.chrome, 'metal'),
+        ...Array.from({ length: L / 25 }, (_, i) => cyl(3, 0.3, [-L / 2 + 12.5 + i * 25, 0, 8.05], COLOR.darkSteel, 'metal')),
+      ],
+    },
+    ports: [
+      { id: 'base', kind: 'face', position: [0, 0, 0], axis: [0, 0, -1] },
+      { id: 'top', kind: 'face', position: [0, 0, 8], axis: [0, 0, 1], note: 'Carriage rides here' },
+      { id: 'travel', kind: 'axis', position: [0, 0, 8], axis: [1, 0, 0], note: 'Along the rail, on its top: mate the travel of a carriage here and make the mate a slide' },
     ],
-  },
-  ports: [
-    { id: 'base', kind: 'face', position: [0, 0, 0], axis: [0, 0, -1] },
-    { id: 'top', kind: 'face', position: [0, 0, 8], axis: [0, 0, 1], note: 'Carriage rides here' },
-  ],
-});
+  }),
+);
 
 const mgn12Block = builtin({
   id: 'linear.carriage.mgn12h',
@@ -223,13 +227,14 @@ const mgn12Block = builtin({
       box([45.4, 27, 7], [0, 0, 6.5], COLOR.steel, 'metal'),
       box([45.4, 7, 3], [0, 10, 1.5], COLOR.steel, 'metal'),
       box([45.4, 7, 3], [0, -10, 1.5], COLOR.steel, 'metal'),
-      box([2, 27, 9], [23.7, 0, 5.5], COLOR.red, 'plastic'),
-      box([2, 27, 9], [-23.7, 0, 5.5], COLOR.red, 'plastic'),
+      // End seals: over the rail and down its sides, clear of its profile.
+      ...[23.7, -23.7].flatMap((x) => [box([2, 27, 7], [x, 0, 6.5], COLOR.red, 'plastic'), box([2, 7, 3], [x, 10, 1.5], COLOR.red, 'plastic'), box([2, 7, 3], [x, -10, 1.5], COLOR.red, 'plastic')]),
     ],
   },
   ports: [
     { id: 'rail', kind: 'face', position: [0, 0, 3], axis: [0, 0, -1], note: 'Sits on the rail top (z = 8 of the rail)' },
     { id: 'top', kind: 'face', position: [0, 0, 10], axis: [0, 0, 1], note: 'Payload mounting face' },
+    { id: 'travel', kind: 'axis', position: [0, 0, 3], axis: [1, 0, 0], note: 'Along its length, on the rail top: mated to the travel of a rail' },
   ],
 });
 
@@ -306,7 +311,7 @@ function coupling(d1: number, d2: number): ModuleDef {
   });
 }
 
-const leadScrews = [200, 300, 500].map((L) =>
+const leadScrews = [100, 150, 200, 300, 400, 500].map((L) =>
   builtin({
     id: `transmission.leadscrew.t8x8-${L}`,
     name: `Lead screw T8×8 × ${L} mm`,
@@ -451,7 +456,7 @@ export const HARDWARE: ModuleDef[] = [
   ...rods,
   sk8,
   kp08,
-  mgn12Rail,
+  ...mgn12Rails,
   mgn12Block,
   gt2Pulley(16, 5),
   gt2Pulley(20, 5),
