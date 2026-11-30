@@ -201,7 +201,8 @@ const mgn12Rails = [100, 150, 200, 300, 400, 500].map((L) =>
     geometry: {
       primitives: [
         box([L, 12, 8], [0, 0, 4], COLOR.chrome, 'metal'),
-        ...Array.from({ length: L / 25 }, (_, i) => cyl(3, 0.3, [-L / 2 + 12.5 + i * 25, 0, 8.05], COLOR.darkSteel, 'metal')),
+        // The counterbores show as dark discs flush with the top, where a carriage runs over them.
+        ...Array.from({ length: L / 25 }, (_, i) => cyl(3, 0.3, [-L / 2 + 12.5 + i * 25, 0, 7.85], COLOR.darkSteel, 'metal')),
       ],
     },
     ports: [

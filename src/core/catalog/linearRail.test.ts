@@ -29,6 +29,11 @@ it('slides an MGN12H on its rail by their travel axes, its seals clear of the ra
   run({ type: 'joint.move', values: { [mate]: 30 } });
   expect(at()).toEqual([70, 0, 8]);
 
+  // Nothing of the rail stands above its top, where the carriage runs.
+  for (const p of lookup('linear.rail.mgn12-200')!.geometry.primitives) {
+    const h = p.shape.type === 'box' ? p.shape.size[2] : p.shape.type === 'cylinder' ? p.shape.height : 0;
+    expect((p.position?.[2] ?? 0) + h / 2).toBeLessThanOrEqual(8 + 1e-9);
+  }
   // Nothing of the carriage reaches into the rail's 12 × 8 section below its top (carriage z = 3 rests on it).
   for (const p of lookup('linear.carriage.mgn12h')!.geometry.primitives) {
     if (p.shape.type !== 'box') continue;
