@@ -224,7 +224,8 @@ const mgn12Block = builtin({
   mass_g: 54,
   geometry: {
     primitives: [
-      box([45.4, 27, 7], [0, 0, 6.5], COLOR.steel, 'metal'),
+      // The four tapped M3 holes of its top, at their nominal size: a screw of the payload goes in without overlap.
+      extrude([[-22.7, -13.5], [22.7, -13.5], [22.7, 13.5], [-22.7, 13.5]], 7, [0, 0, 6.5], COLOR.steel, 'metal', { circles: [[10, 10, 1.5], [-10, 10, 1.5], [-10, -10, 1.5], [10, -10, 1.5]] }),
       box([45.4, 7, 3], [0, 10, 1.5], COLOR.steel, 'metal'),
       box([45.4, 7, 3], [0, -10, 1.5], COLOR.steel, 'metal'),
       // End seals: over the rail and down its sides, clear of its profile.
