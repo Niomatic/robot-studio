@@ -26,6 +26,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 269. **Build the Original Prusa i3 from its open-source repository.** Run the Studio and build `prusa3d/Original-Prusa-i3` over MCP in detail, accurately and ready to build. Work from the project's drawings, printed-part models and other published sources, and state what Prusa does not publish.
 
+270. **Mark projects built on others' designs as Robot Studio's.** Where the source design shows its maker's name or logo, in parts, drawings, schematics or boards, show Robot Studio's name, badge and part numbers instead. Keep crediting the source in the README with its links, sources and licence.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).
