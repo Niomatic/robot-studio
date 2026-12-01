@@ -354,14 +354,15 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(joint.moves).toEqual([arm.id]);
 
     const travel = (await call('check_joint_travel', { joints: ['swing'] })).joints[0];
-    expect(travel.collisions.map((c: any) => c.value)).toEqual([90]);
-    expect(travel.collisions[0].hit).toMatchObject({ volume_mm3: 400 }); // 10 × 10 mm of post through the 4 mm arm
-    expect(travel.free).toEqual({ from: -90, to: 75 });
+    // The arm's edge reaches the post at about 81.5°: the 15° steps find 90°, and halving the gap back to 75° finds 82.5°.
+    expect(travel.collisions.map((c: any) => c.value)).toEqual([82.5, 90]);
+    expect(travel.collisions[1].hit).toMatchObject({ volume_mm3: 400 }); // 10 × 10 mm of post through the 4 mm arm
+    expect(travel.free).toEqual({ from: -90, to: 80.63 });
 
     const checks = await call('run_checks');
     const jam = checks.issues.find((i: any) => i.code === 'joint.collision');
     expect(jam).toMatchObject({ severity: 'error', joint: mate.id, parts: expect.arrayContaining([arm.id, post.id]) });
-    expect(jam.message).toMatch(/swing .* cannot use its travel .* at 90°/);
+    expect(jam.message).toMatch(/swing .* cannot use its travel .* between 82.5° and 90°/);
 
     // moving into the post is refused by nothing — it is reported, with the place
     const moved = await call('move_joints', { values: { swing: 90 } });

@@ -67,7 +67,11 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
       const done = ctx.travel.sweep(store.project, store.lookup, () => store.rev !== rev, only);
       const reports = await Promise.race([done, new Promise<null>((resolve) => setTimeout(() => resolve(null), 45_000).unref?.())]);
       if (!reports) return { pending: true, hint: 'Still testing; the results are remembered, so calling again continues where it was. Name fewer joints for a quicker answer.' };
-      return { checked_every: '15° (revolute and continuous) or 1/8 of the travel (prismatic)', joints: reports };
+      return {
+        checked_every:
+          '15° (revolute and continuous) or 1/8 of the travel (prismatic); also in the middle of every stretch where a moving part\'s box crosses another part\'s box between two steps, so a thin part passing a thin part is not stepped over; and where a collision starts and ends to within 1/8 of a step',
+        joints: reports,
+      };
     },
   );
 }

@@ -1,5 +1,7 @@
 import type { Interference } from '@core/interference';
 import { jointUnit, joints, movingParts, poseAt, posedBetween, travelSamples, type JointMate, type PosedJoint } from '@core/joints';
+import { portWorld } from '@core/mate';
+import { crossingSamples, meetingWindows } from '@core/travelWindows';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { mechanicalInputs, type Analyzer } from './Analyzer';
 import type { InterferenceAnalyzer, PlacedPart } from './InterferenceAnalyzer';
@@ -8,6 +10,8 @@ import type { InterferenceAnalyzer, PlacedPart } from './InterferenceAnalyzer';
 const STEP_DEG = 15;
 /** Prismatic joints are tested at this many points of their travel. */
 const SLIDE_POINTS = 8;
+/** Where a collision starts and ends is found to within this fraction of a step. */
+const EDGE_STEPS = 8;
 
 /** What testing one joint across its travel found. */
 export interface TravelReport {
@@ -41,24 +45,49 @@ export class JointSweepAnalyzer implements Analyzer {
     const { joint } = mate;
     const moving = new Set(movingParts(project, mate));
     const crosses = (a: string, b: string) => moving.has(a) !== moving.has(b);
+    const parts: PlacedPart[] = [];
+    for (const part of project.parts) {
+      const def = lookup(part.moduleId);
+      // shortcut: screws and nuts ride inside the parts they hold and are only tested in the pose the robot stands in; test them here too if a design ever lets a fastener stick out into a neighbour's path.
+      if (def && part.visible !== false && !part.route && def.category !== 'fastener') parts.push({ id: part.id, def, pose: part });
+    }
     const step = joint.type === 'prismatic' ? Math.max((joint.max - joint.min) / SLIDE_POINTS, 0.5) : STEP_DEG;
     const samples = travelSamples(joint, step);
+    // A thin part crossing a thin part between two steps is never seen at a step: test where their boxes meet too.
+    // shortcut: judged by whole-part boxes, so a thin tab of a part with a long box can still cross a thin part between steps; split by primitives if a design shows it.
+    const base = project.parts.find((p) => p.id === mate.a.partId);
+    const port = base && lookup(base.moduleId)?.ports?.find((p) => p.id === mate.a.portId);
+    if (port) {
+      const windows = meetingWindows(joint, portWorld(base, port), parts.filter((p) => moving.has(p.id)), parts.filter((p) => !moving.has(p.id)), samples[0], samples[samples.length - 1]);
+      samples.push(...crossingSamples(samples, windows));
+    }
     const collisions: TravelReport['collisions'] = [];
-    for (const value of samples) {
-      if (isStale()) break;
+    const test = async (value: number) => {
       const poses = poseAt(project, lookup, { [mate.id]: value });
-      const placed: PlacedPart[] = [];
-      for (const part of project.parts) {
-        const def = lookup(part.moduleId);
-        // shortcut: screws and nuts ride inside the parts they hold and are only tested in the pose the robot stands in; test them here too if a design ever lets a fastener stick out into a neighbour's path.
-        if (def && part.visible !== false && !part.route && def.category !== 'fastener') placed.push({ id: part.id, def, pose: poses.get(part.id)! });
-      }
-      const { hits } = await this.interference.check(placed, isStale, crosses);
-      if (!hits.length) continue;
+      const { hits } = await this.interference.check(parts.map((p) => ({ ...p, pose: poses.get(p.id)! })), isStale, crosses);
+      if (!hits.length) return;
       const hit = hits.reduce((worst, h) => (h.volume_mm3 > worst.volume_mm3 ? h : worst));
       const posed = posedBetween(project, mate.id, hit.a, hit.b);
       collisions.push({ value, hit, ...(posed.length ? { posed } : {}) });
+    };
+    for (const value of samples) {
+      if (isStale()) break;
+      await test(value);
     }
+    // Close in on where each collision starts and ends: halve every gap between a value that collides and one that does not.
+    for (let gaps = true; gaps && !isStale(); ) {
+      samples.sort((a, b) => a - b);
+      const hit = new Set(collisions.map((c) => c.value));
+      const halves = samples.slice(1).flatMap((v, i) => (hit.has(v) !== hit.has(samples[i]) && v - samples[i] > step / EDGE_STEPS ? [Math.round(((v + samples[i]) / 2) * 100) / 100] : []));
+      gaps = halves.length > 0;
+      for (const value of halves) {
+        if (isStale()) break;
+        samples.push(value);
+        await test(value);
+      }
+    }
+    samples.sort((a, b) => a - b);
+    collisions.sort((a, b) => a.value - b.value);
     const blocked = new Set(collisions.map((c) => c.value));
     let free: TravelReport['free'] = null;
     if (!blocked.has(joint.value)) {
