@@ -35,6 +35,9 @@ holding a left and a right part were split into their bodies first; thin print-h
 | Spool holder | on the middle of the frame's top bar: three crush ribs on the top edge, jaw over the front face, tooth under the bar; tube along X behind the frame | Spool-holder.stl and kit guide Electronics step 43; in front of the frame it hit the X carriage above Z 183. Sets the frame's top bar to 39.6 mm |
 | PSU cover | on the PSU's terminal end, its screw bosses on the PSU | kit guide Electronics step 28; the PSU drawn 96.6 wide from the cover's inside, 2 mm off the frame so the cover's wall clears it |
 | Fan shroud | round the heater block, centred under the nozzle, on the hotend fan's lower front M3x20 screw; printed in ASA | Prusa's kit guide (E-axis steps 37–38); its tab sits in the cover's slot (0.9 mm³ snug fit) |
+| Print-fan-support | its M3x10 boss on the cover's front face at the cover's M3 nut 7 mm left of centre, the inclined hole down toward the nozzle | `print-fan-support.scad`: the inclined hole is `rotate([48,0,0])`, which makes it parallel to the cover's diagonal hole only with the boss on the front face; kit guide E-axis step 41 |
+| Print fan | a 5015 blower held by two M3x20: one through the support's inclined hole, one into the cover's diagonal hole; its outlet in the shroud's socket | the two holes come out 57.14 mm apart (SOFASCO DB5015 and Mechatronics B5015 drawings: 57.3 ± 0.3), each 0.27 mm off its screw; its back on the shroud's back plate, 0.3 off the support and 0.8 off the cover's boss, which the screws close; kit guide E-axis steps 44–45 |
+| FS-lever | on the body's Ø2.8 M3x18 hole (body (−16, 37)), on the pocket floor, turned 180° about the body's vertical axis; drawn at −10°, where the magnets push it against its stop | a voxel search over Prusa's STLs: the only clear pose, free from −10.5° to +1°; its 10x6x2 magnet then sits level with the body's 20x6x2 magnet slot (kit guide E-axis step 6: they repel) |
 | Travel | X 255, Y 216.5 (−4…212.5), Z 210 | `MK3S.h`; Z stops at 212 against z-axis-top |
 | Drives | X, Y GT2 16T (32 mm/turn, 100 steps/mm), Z Tr8×8 (400 steps/mm) | `MK3S.h` `DEFAULT_AXIS_STEPS_PER_UNIT {100,100,3200/8,280}` |
 | Print settings | PETG, 0.2 mm, 20 % grid, no supports | Prusa's parts list in the repository |
@@ -43,14 +46,15 @@ holding a left and a right part were split into their bodies first; thin print-h
 
 | Check | Result |
 | --- | --- |
-| Project | 102 parts in 9 sub-assemblies, 101 mates, 32 nets |
-| `check_joint_travel` | X −125…130, Y −104.45…112.05, Z 0…210 mm: all free |
-| `run_checks` | 0 errors, 9 warnings: the four LM8UU pressed 0.1 mm into the x-ends (Prusa's Ø14.8 bore), the Z screw covers gripping the screws, 0.6 mm³ of the simplified hotend, the fan shroud's 0.9 mm³ snug tab. The X carriage back is drawn 0.2 mm out from where its screws clamp the three bearings |
+| Project | 105 parts in 9 sub-assemblies, 104 mates, 35 nets (the print fan on Einsy FAN1, the hotend fan on FAN0 as `MK3S.h` drives it) |
+| `check_joint_travel` | X −125…130, Y −104.45…112.05, Z 0…210 mm: all free. It samples a prismatic joint every 1/8 of its travel (27 mm on Y), so it missed the U-bolts below: `run_checks` swept every 12 mm on Y, X every 15 mm at Z 0 and 210 and Z every 10 mm with the bed forward, plus each U-bolt's crossing of the frame: no errors |
+| U-bolts | drawn before with a straight 23 mm bottom bar, which hit the main frame's window edge by 16.5 mm³ as the Y carriage crossed it (Y ≈ 77…86). Now drawn as bent Ø3 wire: the round bottom dips below the edge only inside the frame's 12 mm notches (38.2 above the table at their sides, 1.2 above the edge) |
+| `run_checks` | 0 errors, 9 warnings: the four LM8UU pressed 0.1 mm into the x-ends (Prusa's Ø14.8 bore), the Z screw covers gripping the screws, 0.6 mm³ of the simplified hotend, the fan shroud's 0.9 mm³ snug tab. The print fan slides into the shroud with 0.01 mm to spare. The X carriage back is drawn 0.2 mm out from where its screws clamp the three bearings |
 | `simulate_stand` | stands on its feet, 6.6 kg, tilt 0; Z holds 9.8 N at 3 % of the Tr8×8 drive |
-| `get_build_plan` | buy ready: 20 kinds, 47 pieces; every printed part with material, print face and settings |
+| `get_build_plan` | buy ready: 24 kinds, 56 pieces; every printed part with material, print face and settings |
 
 ![Build pose](v_build.jpg)
-![Extruder](v_ext.jpg)
+![Extruder with the print fan and its support](v_ext.jpg)
 ![LCD](v_lcd.jpg)
 ![Einsy box on its hinges and the PSU with its cover](v_electronics.jpg)
 
@@ -76,14 +80,12 @@ The public repository's README keeps Prusa as the source with its links and the 
 - Einsy RAMBo connectors as named pins (both Z motors in parallel on the Z driver); PSU outline 175 × 96.6 × 40.
 - Rubber feet 20 mm, MK52 connector tab 15 mm, LCD board 150 × 53.5 with a 98 × 48 display (fitted to Prusa's cover).
 - The hotend model's heater block runs front to back, fitted to the fan shroud's opening.
+- Print fan: Prusa publishes no drawing. Outline, Ø4 holes and 20 × 15 outlet from the SOFASCO DB5015 and Mechatronics
+  B5015 drawings; the outlet ends 24.48 mm from the impeller axis, where the shroud's socket stops it (B5015: 25.4).
 
-## Not placed
+## Not drawn
 
-- **Print fan (5015) and print-fan-support:** the kit guide says the fan slides into the shroud and is held by two
-  M3x20 screws (one into the cover's diagonal hole) and the support by an M3x10 with its inclined part toward the
-  nozzle. The 5015's hole spacing and outlet are not in Prusa's files, and no pose satisfied the guide's relations
-  without colliding.
-- **Filament-sensor lever:** pivots on an M3x18 in the body (guide, step 6); no pose cleared both the body and the
-  idler.
+- The filament sensor's other parts: the IR sensor board, the Adapter-printer with its steel ball, and the two magnets
+  (10x6x2 in the lever, 20x6x2 in the body). The lever is placed; its sensor is not modelled yet.
 - Screws, nuts and cables are not drawn; belts are drawn as their free runs. The firmware is Prusa Firmware 3.14.1
   (MK3S variant), not regenerated by the Studio.
