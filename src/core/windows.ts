@@ -31,7 +31,7 @@ export interface CodeTarget extends CodeFile {
  * What a window of its own shows: a place, one source file — or one piece of the robot being edited by itself
  * (brief 175): a sub-assembly with what is in it, or one part alone.
  */
-export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { design: string } | { newDesign: string } | { drawing: string } | { board: string };
+export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { design: string } | { newDesign: string } | { drawing: string } | { board: string } | { sourceControl: true };
 
 export const isDesign = (view: WindowView | null): view is { design: string } | { newDesign: string } => !!view && ('design' in view || 'newDesign' in view);
 
@@ -40,6 +40,10 @@ export const isDrawing = (view: WindowView | null): view is { drawing: string } 
 
 /** A circuit board as it is made, by itself (brief 214) — ordered, soldered by its guide, checked —: it takes no place out of the main window. */
 export const isBoardMaking = (view: WindowView | null): view is { board: string } => !!view && 'board' in view;
+
+/** The project's Git history by itself (brief 271), opened from the top bar's Git button: it takes no place out of the main window. */
+export const SOURCE_CONTROL = 'source-control';
+export const isSourceControl = (view: WindowView | null): view is { sourceControl: true } => !!view && 'sourceControl' in view;
 
 /** A view that edits a piece of the robot: it belongs to the Robot place, and takes no place out of the main window. */
 export const isEditor = (view: WindowView | null): view is { assembly: string } | { part: string } => !!view && ('assembly' in view || 'part' in view);
@@ -68,12 +72,14 @@ export function viewKey(view: WindowView): string {
   if ('newDesign' in view) return `new-design:${view.newDesign}`;
   if ('drawing' in view) return `drawing:${view.drawing}`;
   if ('board' in view) return `board:${view.board}`;
+  if ('sourceControl' in view) return SOURCE_CONTROL;
   return 'assembly' in view ? `assembly:${view.assembly}` : `part:${view.part}`;
 }
 
 /** The view a name stands for; null for anything that is not the name of one (it comes from an address, a file, an agent). */
 export function parseView(key: unknown): WindowView | null {
   if (typeof key !== 'string') return null;
+  if (key === SOURCE_CONTROL) return { sourceControl: true };
   if (key.startsWith('place:')) {
     const place = PLACES.find((p) => p === key.slice(6));
     return place ? { place } : null;

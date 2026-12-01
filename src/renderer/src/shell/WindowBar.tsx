@@ -1,4 +1,4 @@
-import { Bot, Box, CircuitBoard, DraftingCompass, FileCode, Folder, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
+import { Bot, Box, CircuitBoard, DraftingCompass, FileCode, Folder, GitBranch, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { isDesign, isEditor, type WindowView } from '@core/windows';
 import { workspaceInfo } from '@/app/workspaces';
@@ -39,9 +39,9 @@ export function WindowBar({ view }: { view: WindowView }) {
   const moduleId = 'design' in view ? view.design : 'drawing' in view ? view.drawing : undefined;
   const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : 'board' in view ? s.project!.boards?.find((b) => b.id === view.board)?.name : s.project!.customModules.find((m) => m.id === moduleId)?.name));
   const place = 'place' in view ? workspaceInfo(view.place) : null;
-  const Icon = place?.icon ?? ('assembly' in view ? Folder : 'part' in view || isDesign(view) ? Box : 'drawing' in view ? DraftingCompass : 'board' in view ? CircuitBoard : FileCode);
-  const name = place ? place.label : 'file' in view ? view.file.path : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'board' in view ? 'Circuit board' : isDesign(view) ? 'Part design' : 'Part'));
-  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : isDesign(view) ? '3D Design' : 'drawing' in view ? 'Drawing' : 'board' in view ? 'Making' : null;
+  const Icon = place?.icon ?? ('sourceControl' in view ? GitBranch : 'assembly' in view ? Folder : 'part' in view || isDesign(view) ? Box : 'drawing' in view ? DraftingCompass : 'board' in view ? CircuitBoard : FileCode);
+  const name = place ? place.label : 'file' in view ? view.file.path : 'sourceControl' in view ? 'Source Control' : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'board' in view ? 'Circuit board' : isDesign(view) ? 'Part design' : 'Part'));
+  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : isDesign(view) ? '3D Design' : 'drawing' in view ? 'Drawing' : 'board' in view ? 'Making' : 'sourceControl' in view ? 'Git' : null;
 
   // The taskbar and Alt+Tab tell the windows apart by this.
   useEffect(() => {
@@ -72,7 +72,7 @@ export function WindowBar({ view }: { view: WindowView }) {
         <button className="icon-btn" disabled={!canRedo} title={`Redo in ${historyName} (Ctrl+Y)`} onClick={() => runEditorHistory('redo', redo)}>
           <Redo2 size={16} />
         </button>
-        <button className="icon-btn" title={place ? 'Back into the main window' : 'file' in view ? 'Back into the main window, in Code' : isDesign(view) ? 'Close and return to Parts' : 'Close, and show it in the robot in the main window'} onClick={() => void request('window.dock')}>
+        <button className="icon-btn" title={place ? 'Back into the main window' : 'file' in view ? 'Back into the main window, in Code' : 'sourceControl' in view ? 'Close, and show the Project place, where Git is a tab' : isDesign(view) ? 'Close and return to Parts' : 'Close, and show it in the robot in the main window'} onClick={() => void request('window.dock')}>
           <PanelTopClose size={16} />
         </button>
       </div>

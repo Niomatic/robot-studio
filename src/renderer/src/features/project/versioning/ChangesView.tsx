@@ -1,6 +1,8 @@
 import { File, FileCode, ListFilter } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { areaTotals, versionArea, type VersionArea } from '@core/versioning/areas';
 import { client } from '@/state/api';
+import { AreaBar, AreaIcon, LineCounts, areaInfo } from './areas';
 import { CHANGE_LABEL, patchLines, type VersionChange, type VersionDiff, type VersionTarget } from './model';
 
 interface Props extends VersionTarget {
@@ -14,6 +16,7 @@ interface Props extends VersionTarget {
 export function ChangesView({ projectId, revision, ready, head, commit, refresh, onWorkingCount }: Props) {
   const [result, setResult] = useState<{ changes: VersionChange[] } | { error: string } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [area, setArea] = useState<VersionArea | null>(null);
   const changes = result && 'changes' in result ? result.changes : [];
   const picked = changes.find((change) => change.path === selected);
 
@@ -21,7 +24,7 @@ export function ChangesView({ projectId, revision, ready, head, commit, refresh,
     if (!ready) return;
     let current = true;
     const timer = window.setTimeout(() => {
-      client.call<{ changes: VersionChange[] }>('project.version.changes', { projectId, revision, commit }).then(
+      client.call<{ changes: VersionChange[] }>('project.version.changes', { projectId, revision, commit, stats: true }).then(
         (next) => {
           if (!current) return;
           setResult(next);
@@ -38,9 +41,33 @@ export function ChangesView({ projectId, revision, ready, head, commit, refresh,
   }, [ready, head, projectId, revision, commit, refresh, onWorkingCount]);
 
   if (onWorkingCount && result && 'changes' in result && !changes.length) return null;
+  // Files are grouped by the engineering area they belong to (brief 271): the mechanics, electronics and code of one change apart.
+  const totals = areaTotals(changes);
+  // An area left with no change (after a commit) shows them all again.
+  const only = totals.some((total) => total.area === area) ? area : null;
+  const shown = only ? totals.filter((total) => total.area === only) : totals;
+  const sum = (key: 'added' | 'deleted') => changes.some((change) => change[key] !== undefined) ? totals.reduce((n, total) => n + total[key], 0) : undefined;
 
   return (
     <section className="version-changes" aria-label={commit ? 'Files in commit' : 'Uncommitted changes'}>
+      {changes.length > 0 && (
+        <div className="version-areas">
+          <div className="version-areas-head">
+            <strong>{changes.length} {changes.length === 1 ? 'file' : 'files'} changed</strong>
+            <LineCounts added={sum('added')} deleted={sum('deleted')} />
+            <AreaBar totals={totals} />
+          </div>
+          <div className="version-area-filters" role="group" aria-label="Show the files of one area">
+            <button type="button" aria-pressed={!only} onClick={() => setArea(null)}>All areas <span>{changes.length}</span></button>
+            {totals.map((total) => (
+              <button key={total.area} type="button" aria-pressed={only === total.area} title={areaInfo(total.area).detail}
+                onClick={() => setArea(only === total.area ? null : total.area)}>
+                <AreaIcon area={total.area} /> {areaInfo(total.area).label} <span>{total.files}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="version-list">
         <h3 className="version-list-heading"><ListFilter size={15} aria-hidden="true" /> {commit ? 'Commit files' : 'Uncommitted files'}
           {result && 'changes' in result && <span className="version-count">{changes.length}</span>}
@@ -49,22 +76,32 @@ export function ChangesView({ projectId, revision, ready, head, commit, refresh,
         {result && 'error' in result && <p className="version-list-empty project-version-error" role="alert">{result.error}</p>}
         {result && 'changes' in result && !changes.length && <p className="version-list-empty">{commit ? 'No file changes in this commit.' : 'Working project is clean.'}</p>}
         <ul className="version-file-list">
-          {changes.map((change) => {
-            const slash = change.path.lastIndexOf('/');
-            const Icon = change.binary ? File : FileCode;
-            return (
-              <li key={change.path}>
-                <button type="button" className="version-file-row" title={change.path} aria-pressed={picked === change} onClick={() => setSelected(change.path)}>
-                  <Icon size={15} aria-hidden="true" />
-                  <span className="version-file-name"><strong>{change.path.slice(slash + 1)}</strong>{slash >= 0 && <small>{change.path.slice(0, slash)}</small>}</span>
-                  <span className={`version-file-mark ${change.status}`} title={CHANGE_LABEL[change.status]}>
-                    <span aria-hidden="true">{CHANGE_LABEL[change.status][0]}</span>
-                    <span className="sr-only">{CHANGE_LABEL[change.status]}</span>
-                  </span>
-                </button>
+          {shown.map((total) => (
+            <Fragment key={total.area}>
+              <li className="version-area-head">
+                <AreaIcon area={total.area} /><h4>{areaInfo(total.area).label}</h4>
+                <LineCounts added={total.added || undefined} deleted={total.deleted || undefined} />
+                <span className="version-count">{total.files}</span>
               </li>
-            );
-          })}
+              {changes.filter((change) => (change.area ?? versionArea(change.path)) === total.area).map((change) => {
+                const slash = change.path.lastIndexOf('/');
+                const Icon = change.binary ? File : FileCode;
+                return (
+                  <li key={change.path}>
+                    <button type="button" className="version-file-row" title={change.path} aria-pressed={picked === change} onClick={() => setSelected(change.path)}>
+                      <Icon size={15} aria-hidden="true" />
+                      <span className="version-file-name"><strong>{change.path.slice(slash + 1)}</strong>{slash >= 0 && <small>{change.path.slice(0, slash)}</small>}</span>
+                      <LineCounts added={change.added} deleted={change.deleted} />
+                      <span className={`version-file-mark ${change.status}`} title={CHANGE_LABEL[change.status]}>
+                        <span aria-hidden="true">{CHANGE_LABEL[change.status][0]}</span>
+                        <span className="sr-only">{CHANGE_LABEL[change.status]}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </Fragment>
+          ))}
         </ul>
       </div>
       <div className="version-file-detail">

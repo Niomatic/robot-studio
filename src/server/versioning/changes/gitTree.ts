@@ -44,6 +44,23 @@ export async function readGitBlob(repo: string, entry: GitTreeEntry, maxBytes: n
   return bytes;
 }
 
+/** Several blobs through one `cat-file --batch`, in the order asked. */
+export async function readGitBlobs(repo: string, entries: readonly GitTreeEntry[]): Promise<Buffer[]> {
+  if (!entries.length) return [];
+  const total = entries.reduce((sum, entry) => sum + (entry.size ?? 0) + 64, 0);
+  const output = await runGitBytes(['cat-file', '--batch'], repo, total + 1024, entries.map((entry) => gitObjectId(entry.hash)).join('\n') + '\n');
+  const blobs: Buffer[] = [];
+  let at = 0;
+  for (const entry of entries) {
+    const end = output.indexOf(0x0a, at);
+    const [hash, type, size] = output.subarray(at, end).toString('utf8').split(' ');
+    if (hash !== entry.hash.toLowerCase() || type !== 'blob' || Number(size) !== entry.size) throw new Error('Git returned an incomplete project file.');
+    blobs.push(output.subarray(end + 1, end + 1 + entry.size!));
+    at = end + 2 + entry.size!;
+  }
+  return blobs;
+}
+
 /** A Git branch can also contain files maintained outside the project. */
 export async function packageTreePaths(repo: string, head: string, tree?: ReadonlyMap<string, GitTreeEntry>): Promise<Set<string>> {
   const entry = (tree ?? await listGitTree(repo, head)).get(MANIFEST_NAME);

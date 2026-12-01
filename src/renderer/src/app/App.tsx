@@ -16,8 +16,9 @@ import { EditorWindow } from '@/features/editor/EditorWindow';
 import { DesignWindow } from '@/features/editor/DesignWindow';
 import { DrawingWindow } from '@/features/drawing/DrawingWindow';
 import { BoardWindow } from '@/features/build/board/BoardWindow';
+import { SourceControlWindow } from '@/features/project/versioning/SourceControlWindow';
 import { PrintHandoffDialog } from '@/features/build/workshop/PrintHandoffDialog';
-import { isBoardMaking, isDesign, isDrawing, isEditor } from '@core/windows';
+import { isBoardMaking, isDesign, isDrawing, isEditor, isSourceControl } from '@core/windows';
 import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
@@ -53,6 +54,7 @@ export function App() {
   const design = isDesign(own) ? own : null;
   const drawing = isDrawing(own) ? own.drawing : null;
   const making = isBoardMaking(own) ? own.board : null;
+  const sourceControl = isSourceControl(own);
   return (
     // capture_view waits for data-workspace on this element: keep it.
     <div className={`app ${own ? 'own-window' : ''}`} data-connected={connected} data-port={port} data-workspace={workspace}>
@@ -60,7 +62,7 @@ export function App() {
       <main className="stage">
         <div className="workspace">
           <ErrorBoundary name={home ? 'Home' : settings ? 'Settings' : 'This place'} resetKey={home ? 'home' : settings ? 'settings' : workspace}>
-            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : design ? <DesignWindow moduleId={'design' in design ? design.design : undefined} /> : drawing ? <DrawingWindow moduleId={drawing} /> : making ? <BoardWindow boardId={making} /> : <View />}
+            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : design ? <DesignWindow moduleId={'design' in design ? design.design : undefined} /> : drawing ? <DrawingWindow moduleId={drawing} /> : making ? <BoardWindow boardId={making} /> : sourceControl ? <SourceControlWindow /> : <View />}
           </ErrorBoundary>
         </div>
       </main>

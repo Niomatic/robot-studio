@@ -94,6 +94,10 @@ it.skipIf(!gitAvailable)('records and reads one project history through UI and M
     expect(git(['show', `${codeCommit.id}:${path}`])).toBe('#define SPEED 7\n');
     expect(git(['show', `${codeCommit.id}:mechanical/assembly.json`])).toContain(`"id": "${partId}"`);
     expect(await ask('project.version.changes', { ...codeScope, commit: codeCommit.id })).toMatchObject({ changes: working.changes });
+    // Areas and changed lines (brief 271): the same counts for the working change and the commit that recorded it.
+    const counted = await ask<{ changes: { path: string; area: string; added?: number; deleted?: number }[] }>('project.version.changes', { ...reviewTarget, commit: codeCommit.id, stats: true });
+    expect(counted.changes.find((change) => change.path === path)).toMatchObject({ area: 'code', added: 1, deleted: 0 });
+    expect(counted.changes.find((change) => change.path === 'mechanical/assembly.json')).toMatchObject({ area: 'mechanical', added: expect.any(Number) });
 
     await call('set_project_info', { name: 'Design change after code' });
     const updated = await call<Status>('get_project_versions');
@@ -102,6 +106,21 @@ it.skipIf(!gitAvailable)('records and reads one project history through UI and M
     expect(await call('get_project_git_history', { ...history, scope: 'code' })).toMatchObject({ history: [{ id: codeCommit.id }], more: false });
     expect(await ask('project.version.history', { ...history, scope: 'code', offset: 1 })).toEqual({ history: [], more: false });
     expect(await ask('project.version.history', history)).toMatchObject({ history: [{ id: designCommit.id }, { id: codeCommit.id }, { id: checkpoint.id }] });
+    await ask('project.version.createBranch', { ...target(updated), branch: 'gripper' });
+    await call('set_project_info', { name: 'On the gripper branch' });
+    const branched = await call<Status>('get_project_versions');
+    const gripper = await call<{ id: string }>('checkpoint_project', { ...target(branched), message: 'Gripper idea' });
+    const graph = await call<{ commits: { id: string; parents: string[] }[]; more: boolean }>('get_project_git_graph', { ...target(branched), offset: 0 });
+    expect(graph.more).toBe(false);
+    expect(graph.commits.map(({ id, parents }) => [id, parents])).toEqual([
+      [gripper.id, [designCommit.id]], [designCommit.id, [codeCommit.id]], [codeCommit.id, [checkpoint.id]], [checkpoint.id, []],
+    ]);
+    const live = await ask<Status>('project.version.status');
+    const edited = await ask<{ changes: { path: string; area: string; added?: number; deleted?: number }[] }>('project.version.changes', { ...target(live), stats: true });
+    expect(edited.changes).toEqual([]);
+    await call('set_project_info', { name: 'Working edit' });
+    const dirty = await ask<{ changes: { path: string; area: string; added?: number; deleted?: number }[] }>('project.version.changes', { ...target(await ask<Status>('project.version.status')), stats: true });
+    expect(dirty.changes).toEqual([{ path: 'project.rsproj', status: 'modified', binary: false, area: 'project', added: 2, deleted: 2 }]);
     await call('delete_firmware', { partId, path: file });
     const deletion = { ...target(await ask<Status>('project.version.status')), scope: 'code' };
     expect(await ask('project.version.changes', deletion)).toMatchObject({ changes: [{ path, status: 'deleted' }] });

@@ -15,6 +15,8 @@ export interface RemoteStatus {
   ahead: number;
   behind: number;
   diverged: boolean;
+  /** When this project last fetched from or pushed to the remote branch. */
+  syncedAt?: string;
 }
 
 export interface RemoteTestResult {
@@ -109,12 +111,15 @@ export class ProjectRemotes {
     const ref = await trackingRef(repo, remote);
     const [head, incoming] = await Promise.all([objectId(repo, 'HEAD'), objectId(repo, ref)]);
     if (!incoming) return { ...empty, remote };
+    // Fetch and push both rewrite the tracking reference, so its file's time is the last exchange with the remote.
+    const tracked = await entry(join(repo, ref));
+    const synced = tracked ? { syncedAt: tracked.mtime.toISOString() } : {};
     if (!head) {
       const behind = Number(await localCommand(repo, ['rev-list', '--count', incoming]));
-      return { ahead: 0, behind, diverged: false, remote, incoming };
+      return { ahead: 0, behind, diverged: false, remote, incoming, ...synced };
     }
     const [ahead, behind] = (await localCommand(repo, ['rev-list', '--left-right', '--count', `${head}...${incoming}`])).split(/\s+/).map(Number);
-    return { remote, incoming, ahead, behind, diverged: ahead > 0 && behind > 0 };
+    return { remote, incoming, ahead, behind, diverged: ahead > 0 && behind > 0, ...synced };
   }
 
   async push(repo: string, target: RemoteTarget & { head: string }): Promise<void> {

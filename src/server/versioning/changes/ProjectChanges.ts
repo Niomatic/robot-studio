@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { checkPath } from '@core/package';
 import { runGitBytes } from '../GitRepository';
 import { gitPatch, MAX_DIFF_FILE } from './gitPatch';
-import { firstGitParent, gitObjectId, listGitTree, packageTreePaths, readGitBlob, type GitTreeEntry } from './gitTree';
+import { firstGitParent, listGitTree, packageTreePaths, readGitBlob, type GitTreeEntry } from './gitTree';
+import { committedNumstat, workingNumstat, type LineStat } from './lineStats';
 
 export { listGitTree, packageTreePaths, readGitBlob, type GitTreeEntry } from './gitTree';
 
@@ -53,12 +54,8 @@ function same(before?: GitTreeEntry, after?: GitTreeEntry): boolean {
 
 /** Git supplies binary detection for committed files without a child process per changed path. */
 async function committedBinaries(repo: string, head: string, parent?: string, directory?: string): Promise<Set<string>> {
-  const bases = parent ? [gitObjectId(parent)] : [];
-  const output = await runGitBytes([
-    'diff-tree', '--root', '--no-commit-id', '--no-renames', '--no-ext-diff', '--no-textconv', '--numstat', '-r', '-z',
-    ...bases, gitObjectId(head), '--', ...(directory ? [directory] : []),
-  ], repo, 8 * 1024 * 1024);
-  return new Set(output.toString('utf8').split('\0').filter((line) => line.startsWith('-\t-\t')).map((line) => line.slice(4)));
+  const stats = await committedNumstat(repo, head, parent, directory);
+  return new Set([...stats].filter(([, stat]) => !stat).map(([path]) => path));
 }
 
 async function preview(repo: string, file: ProjectChange, before?: FileVersion, after?: FileVersion): Promise<ProjectDiff> {
@@ -125,6 +122,19 @@ export class ProjectChanges {
       files.push({ ...file, binary: file.binary || binaries.has(path) });
     }
     return files;
+  }
+
+  /** Changed lines of each text file among `files`, the working changes against `head`. */
+  async workingLines(repo: string, head: string | undefined, snapshot: ReadonlyMap<string, Uint8Array>, files: readonly ProjectChange[]): Promise<Map<string, LineStat>> {
+    const { tree } = await this.baseOf(repo, head);
+    return workingNumstat(repo, files.filter((file) => !file.binary).map(({ path, status }) => ({
+      path, before: status === 'added' ? undefined : tree.get(path), after: snapshot.get(path),
+    })));
+  }
+
+  /** Changed lines of each text file a commit changes against its first parent. */
+  async commitLines(repo: string, head: string, directory?: string): Promise<Map<string, LineStat | null>> {
+    return committedNumstat(repo, head, await firstGitParent(repo, head), directory);
   }
 
   async historicalDiff(repo: string, head: string, path: string, parent?: string): Promise<ProjectDiff> {

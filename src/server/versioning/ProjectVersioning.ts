@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { readSavedPackage } from '../package/snapshot';
 import type { ProjectStore } from '../store';
-import { ProjectChanges } from './changes/ProjectChanges';
+import { versionArea } from '@core/versioning/areas';
+import { ProjectChanges, type ProjectChange } from './changes/ProjectChanges';
+import type { LineStat } from './changes/lineStats';
 import { GitRepository } from './GitRepository';
 import { ProjectRemotes } from './remotes/ProjectRemotes';
 import { installVersion, readRevision } from './workspace';
@@ -23,9 +25,12 @@ export const remoteInput = { ...branchInput, url: z.string().trim().min(1).max(2
 export const remoteTestInput = { ...remoteInput, head: commit.optional() };
 export const pushInput = { ...remoteInput, head: commit };
 export const revisionInput = { ...versionTarget, commit };
-export const changesInput = { ...versionTarget, commit: commit.optional(), scope };
-export const diffInput = { ...changesInput, path: z.string().min(1).max(240) };
-export const historyInput = { ...versionTarget, offset: z.number().int().min(0).max(1_000_000), scope };
+const changeTarget = { ...versionTarget, commit: commit.optional(), scope };
+export const changesInput = { ...changeTarget, stats: z.boolean().optional() };
+export const diffInput = { ...changeTarget, path: z.string().min(1).max(240) };
+const offset = z.number().int().min(0).max(1_000_000);
+export const historyInput = { ...versionTarget, offset, scope };
+export const graphInput = { ...versionTarget, offset };
 const targetSchema = z.strictObject(versionTarget);
 const checkpointSchema = z.strictObject(checkpointInput);
 const branchSchema = z.strictObject(branchInput);
@@ -36,8 +41,14 @@ const revisionSchema = z.strictObject(revisionInput);
 const changesSchema = z.strictObject(changesInput);
 const diffSchema = z.strictObject(diffInput);
 const historySchema = z.strictObject(historyInput);
+const graphSchema = z.strictObject(graphInput);
 type Target = z.output<typeof targetSchema>;
 type Current = Target & { folder: string };
+
+/** Each change with its engineering area, and its changed lines when they were counted (null: binary). */
+function described(changes: ProjectChange[], lines?: ReadonlyMap<string, LineStat | null>) {
+  return changes.map((change) => ({ ...change, area: versionArea(change.path), ...(lines?.get(change.path) ?? {}) }));
+}
 
 /** Both clients capture one live revision before handing work to Git. */
 export class ProjectVersioning {
@@ -83,11 +94,25 @@ export class ProjectVersioning {
     const { folder } = this.current();
     const directory = target.scope && CODE_DIRECTORY;
     const repo = await this.git.requireRepository(folder);
-    if (target.commit) return { changes: await this.changeset.between(repo, target.commit, directory) };
+    if (target.commit) {
+      const changes = await this.changeset.between(repo, target.commit, directory);
+      return { changes: described(changes, target.stats ? await this.changeset.commitLines(repo, target.commit, directory) : undefined) };
+    }
     this.checkCurrent(target);
     const snapshot = this.store.versionSnapshot(directory);
     const { branch, head } = await this.git.currentBranch(repo);
-    return { branch, head, changes: await this.changeset.list(repo, head ?? undefined, snapshot, directory) };
+    const changes = await this.changeset.list(repo, head ?? undefined, snapshot, directory);
+    const lines = target.stats ? await this.changeset.workingLines(repo, head ?? undefined, snapshot, changes) : undefined;
+    return { branch, head, changes: described(changes, lines) };
+  }
+
+  /** Every local branch with the linked remote's branch, as a page of commits with their parents (brief 271). */
+  async graph(input: unknown) {
+    const target = graphSchema.parse(input);
+    this.checkCurrent(target);
+    const repo = await this.git.requireRepository(this.current().folder);
+    const { incoming } = await this.remotes.status(repo);
+    return this.git.graph(repo, incoming ? [incoming] : [], target.offset);
   }
 
   async history(input: unknown) {

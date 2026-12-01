@@ -1,16 +1,34 @@
-import { ChevronDown, FolderOpen, GitCommitHorizontal } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, FolderOpen, GitBranch } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { layoutGraph } from '@core/versioning/graph';
 import { client } from '@/state/api';
+import { useApp } from '@/state/store';
+import { ago } from '@/features/home/ago';
 import { ChangesView } from './ChangesView';
-import type { VersionCommit, VersionStatus, VersionTarget, VersionWrite } from './model';
+import { GraphCell } from './CommitGraph';
+import type { VersionGraphCommit, VersionStatus, VersionTarget, VersionWrite } from './model';
+import { ProviderMark, gitProvider } from './remoteProviders';
 
 const stamp = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
+type Page = { commits: VersionGraphCommit[]; more: boolean };
+type Ref = { name: string; kind: 'head' | 'branch' | 'remote' };
 
 function commitTime(date: string) {
   const timestamp = Date.parse(date);
   return Number.isFinite(timestamp) ? stamp.format(timestamp) : date;
 }
 
+/** The labels Git clients pin to commits: the local branches, the current one first, and the remote's branch. */
+function refsOf(status: VersionStatus): Map<string, Ref[]> {
+  const refs = new Map<string, Ref[]>();
+  const add = (id: string, ref: Ref) => refs.set(id, [...(refs.get(id) ?? []), ref]);
+  for (const { name, head } of status.branches ?? []) add(head, { name, kind: name === status.branch ? 'head' : 'branch' });
+  if (status.incoming && status.remote) add(status.incoming, { name: `origin/${status.remote.branch}`, kind: 'remote' });
+  for (const list of refs.values()) list.sort((a, b) => Number(b.kind === 'head') - Number(a.kind === 'head'));
+  return refs;
+}
+
+/** History as a graph (brief 271): every local branch and the remote's, the files of the selected commit by area. */
 export function HistoryView({ status, target, connected, refresh, busy, write }: {
   status: VersionStatus;
   target: VersionTarget;
@@ -20,28 +38,45 @@ export function HistoryView({ status, target, connected, refresh, busy, write }:
   write: VersionWrite;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [older, setOlder] = useState<{ history: VersionCommit[]; more: boolean } | null>(null);
+  const [graph, setGraph] = useState<Page | { error: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const active = useRef(true);
-  const first = status.history;
-  const list = [...first, ...(older?.history ?? [])];
-  const revision = list.find(({ id }) => id === selected) ?? list[0];
   useEffect(() => {
     active.current = true;
     return () => { active.current = false; };
   }, []);
+  // The graph follows the branches, not each edit: it is read again when Git reports a change.
+  useEffect(() => {
+    if (!connected) return;
+    let current = true;
+    void client.call<Page>('project.version.graph', { projectId: target.projectId, revision: useApp.getState().revision, offset: 0 }).then(
+      (page) => { if (current) setGraph(page); },
+      (error: Error) => { if (current) setGraph({ error: error.message }); },
+    );
+    return () => { current = false; };
+  }, [connected, refresh, target.projectId]);
+
+  const commits = graph && 'commits' in graph ? graph.commits : [];
+  const rows = useMemo(() => layoutGraph(commits), [commits]);
+  const lanes = Math.max(1, ...rows.map((row) => row.width));
+  const refs = useMemo(() => refsOf(status), [status]);
+  const revision = commits.find(({ id }) => id === selected) ?? commits.find(({ id }) => id === status.head) ?? commits[0];
+  const provider = status.remote && gitProvider(status.remote.url);
+
+  if (graph && 'error' in graph) return <p className="version-list-empty project-version-error" role="alert">{graph.error}</p>;
+  if (!graph) return <p className="version-empty-state" role="status">Reading the commit graph…</p>;
   if (!revision) return <p className="version-empty-state">The first commit will appear here.</p>;
 
   async function loadOlder() {
     setLoading(true);
     setLoadError('');
     try {
-      const result = await client.call<{ history: VersionCommit[]; more: boolean }>('project.version.history', { ...target, offset: list.length });
+      const page = await client.call<Page>('project.version.graph', { projectId: target.projectId, revision: useApp.getState().revision, offset: commits.length });
       if (active.current) {
-        const known = new Set(list.map(({ id }) => id));
-        const history = result.history.filter(({ id }) => !known.has(id));
-        setOlder({ history: [...(older?.history ?? []), ...history], more: result.more && history.length > 0 });
+        const known = new Set(commits.map(({ id }) => id));
+        const older = page.commits.filter(({ id }) => !known.has(id));
+        setGraph({ commits: [...commits, ...older], more: page.more && older.length > 0 });
       }
     } catch (error) {
       if (active.current) setLoadError((error as Error).message);
@@ -51,23 +86,31 @@ export function HistoryView({ status, target, connected, refresh, busy, write }:
   }
 
   return (
-    <div className="version-history-body">
+    <div className="version-history-body git-history">
       <div className="version-commit-list">
-        <ol className="project-commits" aria-label="Commit history">
-          {list.map((commit) => (
+        <ol className="project-commits git-graph-list" aria-label="Commit graph">
+          {commits.map((commit, index) => (
             <li key={commit.id}>
-              <button type="button" aria-pressed={revision.id === commit.id} onClick={() => setSelected(commit.id)}>
-                <GitCommitHorizontal size={16} aria-hidden="true" />
+              <button type="button" aria-pressed={revision.id === commit.id} onClick={() => setSelected(commit.id)}
+                title={`${commit.summary}\n${commit.author} · ${commitTime(commit.date)}`}>
+                <GraphCell row={rows[index]} lanes={lanes} head={commit.id === status.head} merge={commit.parents.length > 1} />
                 <span className="project-commit-copy">
-                  <strong>{commit.summary}</strong>
-                  <small><span>{commit.author}</span><time dateTime={commit.date}>{commitTime(commit.date)}</time></small>
+                  <strong>
+                    {refs.get(commit.id)?.map((ref) => (
+                      <span key={ref.name} className={`git-ref ${ref.kind}`}>
+                        {ref.kind === 'remote' && provider ? <ProviderMark provider={provider.id} /> : <GitBranch size={11} aria-hidden="true" />}{ref.name}
+                      </span>
+                    ))}
+                    <span className="git-commit-summary">{commit.summary}</span>
+                  </strong>
+                  <small><span>{commit.author}</span><time dateTime={commit.date}>{ago(commit.date)}</time></small>
                 </span>
-                <code title={commit.id}>{commit.id.slice(0, 8)}</code>
+                <code>{commit.id.slice(0, 7)}</code>
               </button>
             </li>
           ))}
         </ol>
-        {(older?.more ?? first.length >= 30) && (
+        {graph.more && (
           <button type="button" className="btn ghost version-more-history" disabled={busy || loading} onClick={() => void loadOlder()}>
             <ChevronDown size={15} aria-hidden="true" /> {loading ? 'Loading commits…' : 'Load older commits'}
           </button>
@@ -75,8 +118,16 @@ export function HistoryView({ status, target, connected, refresh, busy, write }:
         {loadError && <p className="version-list-empty project-version-error" role="alert">{loadError}</p>}
       </div>
       <div className="version-history-selection">
-        <div className="version-history-actions">
-          <span>Commit <code title={revision.id}>{revision.id.slice(0, 8)}</code></span>
+        <div className="git-commit-head">
+          <div>
+            <h3>{revision.summary}</h3>
+            <p>
+              <span>{revision.author}</span>
+              <time dateTime={revision.date}>{commitTime(revision.date)}</time>
+              <code title={revision.id}>{revision.id.slice(0, 10)}</code>
+              {revision.parents.length > 1 && <span>Merge of {revision.parents.length} parents</span>}
+            </p>
+          </div>
           <button type="button" className="btn" disabled={busy} onClick={() => void write('openRevision', { commit: revision.id }, 'Opened a copy of the revision.')}>
             <FolderOpen size={15} aria-hidden="true" /> Open revision as copy
           </button>

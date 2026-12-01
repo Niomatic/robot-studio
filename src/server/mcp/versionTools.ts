@@ -1,4 +1,4 @@
-import { branchInput, changesInput, checkpointInput, diffInput, historyInput, pushInput, remoteInput, remoteTestInput, revisionInput, versionTarget } from '../versioning/ProjectVersioning';
+import { branchInput, changesInput, checkpointInput, diffInput, graphInput, historyInput, pushInput, remoteInput, remoteTestInput, revisionInput, versionTarget } from '../versioning/ProjectVersioning';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 export function registerVersionTools(tool: ToolRegistrar, ctx: McpContext): void {
@@ -22,7 +22,7 @@ export function registerVersionTools(tool: ToolRegistrar, ctx: McpContext): void
   }, (args) => versions.commit(args));
 
   tool('get_project_git_changes', {
-    description: 'List added, modified and deleted robot package files. Omit commit for working changes and their branch and base commit, or name a full commit ID to compare it with its parent. Set scope to "code" to see only the code folder. Get projectId and revision from get_project_versions.',
+    description: 'List added, modified and deleted robot package files. Omit commit for working changes and their branch and base commit, or name a full commit ID to compare it with its parent. Set scope to "code" to see only the code folder. Each file names its area (mechanical, electronics, code, ai, library, project); set stats to true for added and deleted lines of text files. Get projectId and revision from get_project_versions.',
     input: changesInput,
   }, (args) => versions.changes(args));
 
@@ -30,6 +30,11 @@ export function registerVersionTools(tool: ToolRegistrar, ctx: McpContext): void
     description: 'Page through Git history for the current branch, 30 commits at a time. Set scope to "code" for commits that touch the code folder.',
     input: historyInput,
   }, (args) => versions.history(args));
+
+  tool('get_project_git_graph', {
+    description: 'Page through the commit graph of every local branch and the linked remote branch, 100 commits at a time, children before parents. Each commit lists its parent IDs, so forks and merges can be followed. Branch heads and the remote commit are in get_project_versions.',
+    input: graphInput,
+  }, (args) => versions.graph(args));
 
   tool('get_project_git_diff', {
     description: 'Read the text patch or binary status of a changed robot package file. Omit commit for working changes. Set scope to "code" to restrict the comparison to the code folder.',

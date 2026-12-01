@@ -39,6 +39,8 @@ src/
                     no-connect flags, placement by connections — the commands it is made of, one Undo step) (brief 196)
     assembly.ts     questions about the robot → sub-assembly → part tree
                     (the parts inside a sub-assembly as one set; the hierarchy a part or a sub-assembly sits in, brief 175)
+    versioning/     Source Control by engineering area (brief 271): areas (a package path's area: mechanical, electronics,
+                    code, ai, library, project, and their totals), graph (a commit graph's lanes, forks and merges, pure)
     share.ts        structural sharing of plain data (brief 175): a project told with the objects of the one before wherever
                     nothing changed (shared), and a copy that shares nothing, several times faster than structuredClone (clonePlain)
     settings.ts     the settings of the studio (brief 180): one table — key, page, heading, what it changes, its kind, its

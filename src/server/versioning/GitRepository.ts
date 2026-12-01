@@ -6,7 +6,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import { checkPath, MANIFEST_NAME } from '@core/package';
-import { listGitTree, packageTreePaths, type GitTreeEntry } from './changes/gitTree';
+import { gitObjectId, listGitTree, packageTreePaths, type GitTreeEntry } from './changes/gitTree';
 
 const exec = promisify(execFile);
 const BRANCH = 'main';
@@ -14,11 +14,13 @@ const BRANCH_REF = 'refs/heads/';
 const METADATA_DIR = '.robotstudio';
 const REPO_CONFIG = '[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = true\n';
 const HISTORY_LIMIT = 30;
+const GRAPH_LIMIT = 100;
 const TIMEOUT_MS = 60_000;
 const COMMAND_OPTIONS = { cwd: dirname(process.execPath), windowsHide: true, shell: false };
 const GIT_OPTIONS = ['--no-pager', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false'];
 
 type Version = { id: string; summary: string; author: string; date: string };
+type GraphVersion = Version & { parents: string[] };
 type Identity = { name: string; email: string };
 type Branch = { name: string; head: string };
 type WorkingBranch = { branch: string; head: string | null };
@@ -240,6 +242,21 @@ export class GitRepository {
       history.push({ id, summary, author, date });
     }
     return { history: history.slice(0, HISTORY_LIMIT), more: history.length > HISTORY_LIMIT };
+  }
+
+  /** Every local branch and the given tips (the remote's branch), newest first with children before parents, a page at a time. */
+  async graph(repo: string, tips: readonly string[], offset: number): Promise<{ commits: GraphVersion[]; more: boolean }> {
+    const heads = [...new Set([...(await branches(repo)).map(({ head }) => head), ...tips])].map(gitObjectId);
+    if (!heads.length) return { commits: [], more: false };
+    const fields = (await runGitBytes([
+      'log', '-z', '--date-order', `--skip=${offset}`, `--max-count=${GRAPH_LIMIT + 1}`, '--format=%H%x00%P%x00%s%x00%an%x00%aI', ...heads, '--',
+    ], repo, 1024 * 1024)).toString('utf8').split('\0');
+    const commits: GraphVersion[] = [];
+    for (let i = 0; i + 4 < fields.length; i += 5) {
+      const [id, parents, summary, author, date] = fields.slice(i, i + 5);
+      commits.push({ id, parents: parents ? parents.split(' ') : [], summary, author, date });
+    }
+    return { commits: commits.slice(0, GRAPH_LIMIT), more: commits.length > GRAPH_LIMIT };
   }
 
   async requireRepository(folder: string): Promise<string> {

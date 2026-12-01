@@ -7,6 +7,7 @@ import { tearOff } from '@/features/windows/tearOff';
 import { scopeName } from '@core/history';
 import { redo, undo, useApp, useHistory } from '@/state/store';
 import { useBarRows } from './barRows';
+import { GitMenu } from './GitMenu';
 import { AgentPill, HealthPill } from './Pills';
 import { ProjectMenu } from './ProjectMenu';
 
@@ -69,6 +70,8 @@ export function TopBar() {
         <button className="icon-btn" disabled={!canRedo} title={`Redo in ${scopeName(historyPlace)} (Ctrl+Y)`} onClick={() => void redo()}>
           <Redo2 size={16} />
         </button>
+        {/* Where the project's Git stands (brief 271); Source Control opens from it in a window of its own. */}
+        <GitMenu />
         <button className="icon-btn" title={theme === 'dark' ? 'Light window' : 'Dark window'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>

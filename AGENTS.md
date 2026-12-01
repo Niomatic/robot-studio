@@ -28,6 +28,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 270. **Mark projects built on others' designs as Robot Studio's.** Where the source design shows its maker's name or logo, in parts, drawings, schematics or boards, show Robot Studio's name, badge and part numbers instead. Keep crediting the source in the README with its links, sources and licence.
 
+271. **Show the project's Git in the top bar and in a Source Control window.** A Git button beside the theme and Settings shows the last commit, the remote with its host, what is left to push or pull, and uncommitted changes with their lines by area: Mechanical, Schematic & PCB and Code. It opens a Source Control window with changes by area and a commit graph of the branches.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).

@@ -564,6 +564,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'project.version.commit': (p: unknown) => versions.commit(p),
     'project.version.changes': (p: unknown) => versions.changes(p),
     'project.version.history': (p: unknown) => versions.history(p),
+    'project.version.graph': (p: unknown) => versions.graph(p),
     'project.version.diff': (p: unknown) => versions.diff(p),
     'project.version.remote': (p: unknown) => versions.configure(p),
     'project.version.testRemote': (p: unknown) => versions.testRemote(p),

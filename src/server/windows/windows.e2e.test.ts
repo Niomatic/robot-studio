@@ -238,7 +238,7 @@ describe('windows of their own', () => {
 
     await expect(main.ask('window.open', { view: 'place:controls' })).rejects.toThrow(/Not something a window can show/);
     await expect(tool('open_window', { file: { partId: 'NOPE', path: 'main.ino' } })).rejects.toThrow(/no part NOPE/);
-    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly, part, design, newDesign, drawing or board/);
+    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly, part, design, newDesign, drawing, board or sourceControl/);
     await expect(tool('open_window', { place: 'pcb', part })).rejects.toThrow(/exactly one of/);
     await expect(tool('close_window', { id: 'place:pcb' })).rejects.toThrow(/No window/);
 
@@ -295,6 +295,21 @@ describe('windows of their own', () => {
 
     await main.ask('dispatch', { cmd: { type: 'assembly.remove', id: assembly } });
     for (const win of [editor, alone, main]) await win.close();
+  });
+
+  it('opens Source Control by itself and docks it to the Project place (brief 271)', async () => {
+    const main = await openWindow();
+    shell.length = 0;
+    expect(await tool('open_window', { sourceControl: true })).toEqual({ id: 'source-control', view: { sourceControl: true } });
+    expect(shell).toEqual(['open {"sourceControl":true}']);
+    const git = await openWindow('source-control');
+    expect((await tool<{ id: string }[]>('list_windows')).map((w) => w.id)).toEqual(['main', 'source-control']);
+    shell.length = 0;
+    await git.ask('window.dock');
+    expect((await git.last('close'))?.type).toBe('close');
+    expect(server.store.ui.workspace).toBe('project');
+    expect(shell).toEqual(['close source-control', 'focus main']);
+    for (const win of [git, main]) await win.close();
   });
 
   it('opens an unplaced design and saves changes to the shared module with its own undo history', async () => {

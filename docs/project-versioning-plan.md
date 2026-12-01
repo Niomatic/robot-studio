@@ -151,6 +151,35 @@ studio manages the bare repository's configuration.
   references before normalization can drop them. Pin library definitions and
   identify toolchain versions for reproducible manufacturing releases.
 
+### Git in the top bar and the Source Control window (brief 271)
+
+- **Top bar.** A Git button sits beside the theme and Settings. Its badge counts the uncommitted files, read
+  1.5 s after edits settle; a dot marks commits to push or pull. Its panel shows the branch, the last commit with
+  its author and age, the remote with its host's mark, commits to push and pull, when the project last fetched or
+  pushed, the commit origin is at, and the working changes by area with their lines. Fetch runs from the panel.
+  **Open Source Control** opens the window; **Set up Git** opens it on a project without history.
+- **Source Control window.** The view `source-control` shows the Project place's Git tab by itself. Agents open it
+  with `open_window {"sourceControl": true}`.
+- **Engineering areas.** `src/core/versioning/areas.ts` assigns each package path to Mechanical (mechanical/,
+  made parts in custom/, guides/, imported models), Schematic & PCB (electrical/, a board's module in custom/),
+  Code (code/, controls/, extensions/), AI, Library or Project. Changes carry their `area`. With `stats: true`
+  they also carry the lines added and removed: from `diff-tree --numstat` for a commit, and for working changes
+  from one `git diff --no-index --numstat` over two scratch folders, the committed bytes read through one
+  `cat-file --batch`. Files over the 2 MB diff limit and binary files have no line count.
+- **Commit graph.** `project.version.graph` and MCP `get_project_git_graph` page through every local branch and
+  the remote's tracked commit in date order, 100 commits at a time, with parents. `src/core/versioning/graph.ts`
+  lays them out in lanes. History draws each lane in its own colour, the current commit as a ring, and labels the
+  branch heads and `origin/<branch>`.
+- **Last sync.** The remote status adds `syncedAt`, the time of the tracking reference that Fetch and Push rewrite.
+
+Verification on 2026-12-01: `npm run typecheck`; the area and lane tests; the versioning end-to-end test now
+counts lines for a commit and a working edit and reads the graph after a branch; the windows test opens and docks
+Source Control. An isolated sandbox with a Hexapod H1 history (two branches, a simulated GitHub origin two
+commits behind, edits in three areas) was inspected in dark and light themes at 1400 and 980 px: the top-bar panel,
+the grouped changes with their diffs, and the graph. After a commit over MCP the badge cleared and the push dot
+appeared. On that 468-part project the working change list took about 75 ms, the line counts about 130 ms more
+in Git processes, and the graph about 225 ms. Hosted Fetch from the panel was not exercised against a real host.
+
 ## V1 verification
 
 - 58 focused tests passed, covering package capture, native Git, UI/MCP requests,

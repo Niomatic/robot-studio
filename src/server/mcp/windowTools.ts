@@ -89,7 +89,7 @@ export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void 
   tool(
     'open_window',
     {
-      description: 'Open a window of its own. Give exactly one of place, file, assembly, part, design (a custom part definition), newDesign (true, an empty draft in the same CAD editor), drawing or board. A window that is open already is brought forward. The main window keeps at least one place. Needs the desktop app. Open a window when the person asks.',
+      description: 'Open a window of its own. Give exactly one of place, file, assembly, part, design (a custom part definition), newDesign (true, an empty draft in the same CAD editor), drawing, board or sourceControl. A window that is open already is brought forward. The main window keeps at least one place. Needs the desktop app. Open a window when the person asks.',
       input: {
         place: z.enum(PLACES as [Place, ...Place[]]).optional().describe('The place to take out ("assembly" is Robot, "mechanical" is Parts)'),
         file: z.object({ partId: z.string().describe('The controller, e.g. U1'), path: z.string().describe('Its file, e.g. main.ino') }).optional(),
@@ -99,11 +99,12 @@ export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void 
         newDesign: z.literal(true).optional(),
         drawing: z.string().optional().describe('Module id of a made part: its manufacturing drawing, to see and edit (brief 211)'),
         board: z.string().optional().describe('Id of a circuit board, e.g. PCB1: how it is made — ordered, soldered, checked (brief 214)'),
+        sourceControl: z.literal(true).optional().describe('Git for this project: changes by area, the commit graph and the remote (brief 271)'),
       },
     },
     (a) => {
-      const views: WindowView[] = [...(a.place ? [{ place: a.place }] : []), ...(a.file ? [{ file: a.file }] : []), ...(a.assembly ? [{ assembly: a.assembly }] : []), ...(a.part ? [{ part: a.part }] : []), ...(a.design ? [{ design: a.design }] : []), ...(a.newDesign ? [{ newDesign: randomUUID() }] : []), ...(a.drawing ? [{ drawing: a.drawing }] : []), ...(a.board ? [{ board: a.board }] : [])];
-      if (views.length !== 1) throw new Error('Give exactly one of place, file, assembly, part, design, newDesign, drawing or board.');
+      const views: WindowView[] = [...(a.place ? [{ place: a.place }] : []), ...(a.file ? [{ file: a.file }] : []), ...(a.assembly ? [{ assembly: a.assembly }] : []), ...(a.part ? [{ part: a.part }] : []), ...(a.design ? [{ design: a.design }] : []), ...(a.newDesign ? [{ newDesign: randomUUID() }] : []), ...(a.drawing ? [{ drawing: a.drawing }] : []), ...(a.board ? [{ board: a.board }] : []), ...(a.sourceControl ? [{ sourceControl: true as const }] : [])];
+      if (views.length !== 1) throw new Error('Give exactly one of place, file, assembly, part, design, newDesign, drawing, board or sourceControl.');
       return windows.open(viewKey(views[0]));
     },
   );

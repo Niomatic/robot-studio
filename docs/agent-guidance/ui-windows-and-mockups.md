@@ -78,6 +78,9 @@ it. What is built, and what has to stay true:
 - **A part design opens from Parts** (brief 222): "design:<moduleId>", opened by double-click, Edit design or
   `open_window {"design": …}`. The window edits the shared definition, even before an instance is placed.
   Saving rebuilds the solid and updates every instance. Its history is `edit:design:<moduleId>`.
+- **Source Control is a window too** (brief 271): "source-control", opened from the top bar's Git button or by an agent
+  (`open_window {"sourceControl": true}`). It shows the Project place's Git tab by itself and takes no place out of the main
+  window; "Back into the main window" shows the Project place.
 - **So is a circuit board as it is made** (brief 214): "board:<boardId>", opened from Make or by an agent (`open_window {"board": …}`),
   to keep beside the bench. It is no place either; "Back into the main window" shows Build.
 - **Closing puts it back; the layout is remembered.** A window of its own that is closed

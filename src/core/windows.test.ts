@@ -36,6 +36,13 @@ describe('the name of what a window shows', () => {
     expect(parseView('new-design:')).toBeNull();
     expect(heldPlaces([win(draft)])).toEqual([]);
   });
+
+  it('names the Source Control window, which holds no place', () => {
+    expect(viewKey({ sourceControl: true })).toBe('source-control');
+    expect(parseView('source-control')).toEqual({ sourceControl: true });
+    expect(heldPlaces([win({ sourceControl: true })])).toEqual([]);
+    expect(parseView('source-control:x')).toBeNull();
+  });
 });
 
 describe('where a place is shown', () => {

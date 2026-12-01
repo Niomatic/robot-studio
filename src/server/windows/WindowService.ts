@@ -66,7 +66,7 @@ export class WindowService extends EventEmitter {
   /** Takes a view out into a window of its own; one that is out already comes forward. */
   open(key: unknown, atCursor = false): StudioWindow {
     const view = parseView(key);
-    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1"), a part design ("design:custom.arm"), a manufacturing drawing ("drawing:custom.arm") or a circuit board as it is made ("board:PCB1").');
+    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1"), a part design ("design:custom.arm"), a manufacturing drawing ("drawing:custom.arm"), a circuit board as it is made ("board:PCB1") or Source Control ("source-control").');
     const id = viewKey(view);
     if (!this.list.some((w) => w.id === id)) {
       if ('place' in view && !fallbackPlace([...heldPlaces(this.list), view.place])) throw new Error('One place has to stay in the main window.');
@@ -142,6 +142,8 @@ export class WindowService extends EventEmitter {
     if (isDesign(view)) return this.show('mechanical', { origin: 'window', focus: true });
     // A drawing, or a board as it is made, goes back to where it is made.
     if ('drawing' in view || 'board' in view) return this.show('build', { origin: 'window', focus: true });
+    // Source Control is also a tab of the Project place.
+    if ('sourceControl' in view) return this.show('project', { origin: 'window', focus: true });
     // What was edited by itself is shown in the robot again: the sub-assembly opened, or the part selected.
     this.show('assembly', { origin: 'window', focus: true });
     this.store.setUi('assembly' in view ? { focus: view.assembly } : { selection: [view.part] }, 'window');
