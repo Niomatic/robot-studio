@@ -138,6 +138,13 @@ describe('drawings: from a solid to a sheet, through MCP', () => {
     expect(await issues('drawing.unmatched')).toEqual([]);
   });
 
+  it('numbers the drawing by the part number when the part has one', async () => {
+    expect((await call('get_drawing', { moduleId: plate })).title.number).toBe(plate);
+    const specs = (await call('get_module', { moduleId: plate })).specs;
+    await call('update_module', { moduleId: plate, changes: { specs: { ...specs, part_number: 'RS-I3-007' } } });
+    expect((await call('get_drawing', { moduleId: plate })).title.number).toBe('RS-I3-007');
+  });
+
   it('follows the projection method of the project', async () => {
     await call('set_project_info', { projection: 'third' });
     const third = await call('get_drawing', { moduleId: plate });

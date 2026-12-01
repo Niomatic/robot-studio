@@ -25,7 +25,7 @@ import { extent, type Frame, type ViewId } from './views';
  */
 
 export interface DrawingInput {
-  def: Pick<ModuleDef, 'id' | 'name' | 'mass_g' | 'manufacturing' | 'solid'>;
+  def: Pick<ModuleDef, 'id' | 'name' | 'mass_g' | 'manufacturing' | 'solid'> & Partial<Pick<ModuleDef, 'specs'>>;
   bounds: Bounds;
   frame: Frame;
   projection: Projection;
@@ -290,7 +290,8 @@ export function composeDrawing(input: DrawingInput & { setup?: DrawingSetup }): 
 
   const title: TitleFields = {
     title: def.name,
-    number: def.id,
+    // A made part's own part number when it has one; its module id otherwise.
+    number: typeof def.specs?.part_number === 'string' && def.specs.part_number.trim() ? def.specs.part_number.trim() : def.id,
     revision: made?.revision ?? '–',
     material: made?.material ?? '–',
     process: made ? PROCESS_LABEL[made.process] : '–',
