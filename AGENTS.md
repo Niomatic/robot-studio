@@ -30,6 +30,8 @@ Reply to the owner in Persian. Keep code, identifiers, UI strings and repository
 
 271. **Show the project's Git in the top bar and in a Source Control window.** A Git button beside the theme and Settings shows the last commit, the remote with its host, what is left to push or pull, and uncommitted changes with their lines by area: Mechanical, Schematic & PCB and Code. It opens a Source Control window with changes by area and a commit graph of the branches.
 
+272. **Open robot design to children, engineers and researchers.** Provide an illustrated [grant brief](docs/grant-brief.md) for reuse.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 Find the original messages by date or brief number in the [indexed references](docs/agent-guidance/README.md#owners-requirements-and-original-messages).
